@@ -1,0 +1,16 @@
+{
+  "name": "Lumina Church OS",
+  "short_name": "Lumina",
+  "description": "The official app for Lumina Church members.",
+  "start_url": "/app",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

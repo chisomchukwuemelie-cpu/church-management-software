@@ -1,0 +1,448 @@
+
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(uuid())
+  name          String?
+  email         String    @unique
+  passwordHash  String
+  role          String    @default("USER") // ADMIN, USER
+  createdAt     DateTime  @default(now())
+}
+// Enums not supported in SQLite, using Strings
+// Gender: MALE, FEMALE
+// MemberStatus: VISITOR, MEMBER, WORKER, LEADER, MINISTER
+// MaritalStatus: SINGLE, MARRIED, DIVORCED, WIDOWED
+
+model Household {
+  id        String   @id @default(uuid())
+  name      String   // e.g. "The Smith Family"
+  address   String?
+  city      String?
+  state     String?
+  postalCode String?
+  
+  members   Member[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+
+
+model Member {
+  id            String    @id @default(uuid())
+  memberCode    String?   @unique // e.g. MEM-2024-001
+  firstName     String
+  lastName      String
+  middleName    String?
+  title         String?   // Mr, Mrs, Dr, pastor etc
+  email         String?   @unique
+  phone         String?
+  address       String?
+  city          String?
+  state         String?
+  postalCode    String?
+  occupation    String?
+  nationality   String?
+  dob           DateTime?
+  gender        String?   // MALE, FEMALE
+  maritalStatus String?   // SINGLE, MARRIED...
+  anniversary   DateTime?
+  avatar        String?
+  previousChurch String?
+  
+  status        String @default("VISITOR") // VISITOR, MEMBER, REGULAR, ARCHIVED
+  joinedAt      DateTime  @default(now())
+  
+  // Family & Household
+  householdId   String?
+  household     Household? @relation(fields: [householdId], references: [id])
+  isHouseholdHead Boolean @default(false)
+
+  // Relations
+  departmentMembers DepartmentMember[]
+  homeCellId       String?
+  homeCell         HomeCell?         @relation(fields: [homeCellId], references: [id])
+  
+  attendances      Attendance[]
+  transactions     Transaction[]
+  notes            Note[]
+  chatMessages     ChatMessage[]
+  initiatedCalls   Call[]
+  followUps        FollowUp[]
+  feedback         Feedback[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Note {
+  id        String   @id @default(uuid())
+  content   String
+  type      String   @default("GENERAL") // GENERAL, PASTORAL, VISITATION, CALL, EMAIL
+  
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  
+  authorId  String?  // ID of the User who created the note
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Department {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  leaderId    String?  // Optional link to a Member who leads
+  
+  members     DepartmentMember[]
+  reports     DepartmentReport[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model DepartmentMember {
+  id           String     @id @default(uuid())
+  memberId     String
+  departmentId String
+  role         String     @default("MEMBER") // MEMBER, LEADER, ASSISTANT
+
+  member       Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, departmentId])
+}
+
+model DepartmentReport {
+  id           String     @id @default(uuid())
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  
+  title        String
+  content      String
+  date         DateTime   @default(now())
+  authorId     String?
+  
+  metrics      String?    // JSON string for custom metrics
+  
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model HomeCell {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  leaderId  String?
+  
+  members   Member[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "Sunday Service", "Bible Study"
+  type        String   // SUNDAY, MIDWEEK, OUTREACH, PROGRAM, REHEARSAL, CELL_MEETING
+  date        DateTime
+  location    String?
+  description String?
+  
+  attendances Attendance[]
+  reports     MeetingReport[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MeetingReport {
+  id          String   @id @default(uuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  summary     String
+  attendanceCount Int @default(0)
+  decisions   String?  // Key decisions made
+  actionItems String?  // Action items
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Attendance {
+  id        String   @id @default(uuid())
+  eventId   String
+  memberId  String
+  status    String   @default("PRESENT") // PRESENT, ABSENT, EXCUSED
+  
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, memberId])
+}
+
+model FollowUp {
+  id          String   @id @default(uuid())
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  
+  type        String   @default("VISIT") // VISIT, CALL, MESSAGE, EMAIL
+  status      String   @default("PENDING") // PENDING, COMPLETED, NO_ANSWER
+  notes       String?
+  scheduledFor DateTime?
+  completedAt DateTime?
+  
+  assignedToId String? // Member ID of the person assigned to follow up
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Transaction {
+  id            String   @id @default(uuid())
+  amount        Float
+  type          String   // TITHE, OFFERING, SEED_FAITH, MISSION, PROJECT, WELFARE, SALARY, UTILITY, MAINTENANCE, OTHER
+  category      String   @default("INCOME") // INCOME, EXPENSE
+  paymentMethod String   @default("CASH") // CASH, TRANSFER, POS, CHECK
+  status        String   @default("COMPLETED") // PENDING, COMPLETED, VOID
+  date          DateTime @default(now())
+  description   String?
+  
+  memberId      String?
+  member        Member?  @relation(fields: [memberId], references: [id])
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model ServiceReport {
+  id            String   @id @default(uuid())
+  date          DateTime @default(now())
+  serviceType   String   @default("SUNDAY_SERVICE") // SUNDAY, MIDWEEK, SPECIAL
+  
+  // Attendance Breakdown
+  menCount      Int      @default(0)
+  womenCount    Int      @default(0)
+  childrenCount Int      @default(0)
+  totalAttendance Int    @default(0)
+  
+  // Visitor Flow
+  firstTimers   Int      @default(0)
+  secondTimers  Int      @default(0)
+  newConverts   Int      @default(0)
+  
+  notes         String?
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Message {
+  id              String   @id @default(uuid())
+  recipientType   String   // ALL, DEPARTMENT, INDIVIDUAL, BIRTHDAY
+  recipientFilter String?  // Department ID or 'TODAY' for birthdays
+  recipientCount  Int      @default(0)
+  body            String
+  status          String   @default("SENT") // SENT, FAILED
+  sentAt          DateTime @default(now())
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  dueDate     DateTime?
+  type        String   @default("GENERAL") // DAILY, WEEKLY, YEARLY, GENERAL
+  status      String   @default("PENDING") // PENDING, COMPLETED, ARCHIVED
+  priority    String   @default("MEDIUM")  // LOW, MEDIUM, HIGH
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Settings {
+  id              String   @id @default(uuid())
+  
+  // Profile
+  firstName       String   @default("Church")
+  lastName        String   @default("Administrator")
+  email           String   @default("admin@church.org")
+  bio             String?
+
+  // Notifications
+  emailDigest     Boolean  @default(true)
+  newMemberAlerts Boolean  @default(true)
+  eventReminders  Boolean  @default(false)
+  systemUpdates   Boolean  @default(true)
+  
+  // App Preference
+  darkMode        Boolean  @default(false)
+
+  // Social Links
+  facebook        String?
+  instagram       String?
+  youtube         String?
+  twitter         String?
+  whatsapp        String?
+
+  updatedAt       DateTime @updatedAt
+}
+
+model Media {
+    id          String   @id @default(uuid())
+    title       String
+    description String?
+    type        String   @default("SERMON") // SERMON, VIDEO
+    url         String   // YouTube link or hosted URL
+    thumbnail   String?
+    preacher    String?  // For sermons
+    series      String?  // For sermon series
+    date        DateTime @default(now())
+    
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+}
+
+model Resource {
+    id          String   @id @default(uuid())
+    title       String
+    author      String
+    type        String   @default("BOOK") // BOOK, EBOOK, AUDIOBOOK, PDF
+    description String?
+    coverUrl    String?
+    purchaseUrl String?  // Link to buy or download
+    isFree      Boolean  @default(false)
+    
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+}
+
+model Channel {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   @default("PUBLIC") // PUBLIC, DEPARTMENT, HOMECELL, PRIVATE
+  targetId    String?  // ID of Department or HomeCell
+  
+  messages    ChatMessage[]
+  calls       Call[]
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  content   String
+  type      String   @default("TEXT") // TEXT, IMAGE, PRAYER
+  
+  channelId String
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  
+  senderId  String
+  sender    Member   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Call {
+  id          String    @id @default(uuid())
+  channelId   String
+  channel     Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  
+  startedAt   DateTime  @default(now())
+  endedAt     DateTime?
+  
+  initiatorId String
+  initiator   Member    @relation(fields: [initiatorId], references: [id])
+  
+  status      String    @default("ACTIVE") // ACTIVE, ENDED
+  type        String    @default("AUDIO") // AUDIO, VIDEO
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Devotional {
+  id          String   @id @default(uuid())
+  title       String
+  scripture   String   // e.g. "John 3:16"
+  content     String
+  author      String?
+  date        DateTime @default(now())
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PrayerRequest {
+  id          String   @id @default(uuid())
+  content     String
+  isAnonymous Boolean  @default(false)
+  authorId    String?  // Optional linked member
+  
+  prayedCount Int      @default(0)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Announcement {
+  id          String   @id @default(uuid())
+  title       String
+  content     String
+  scope       String   @default("GLOBAL") // GLOBAL, DEPARTMENT, LEADERS
+  expiresAt   DateTime?
+  
+  authorId    String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Feedback {
+  id          String   @id @default(uuid())
+  content     String
+  category    String   @default("GENERAL") // GENERAL, SERVICE, FACILITIES, OTHER
+  isAnonymous Boolean  @default(false)
+  
+  memberId    String?
+  member      Member?  @relation(fields: [memberId], references: [id])
+  
+  status      String   @default("PENDING") // PENDING, REVIEWED, RESOLVED
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Appointment {
+  id          String   @id @default(uuid())
+  title       String
+  type        String   @default("COUNSELING") // COUNSELING, MEETING, VISIT, OTHER
+  
+  startTime   DateTime
+  endTime     DateTime
+  
+  notes       String?
+  status      String   @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED
+  
+  hostId      String?  // User ID (Pastor/Admin)
+  attendeeId  String?  // Member ID
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

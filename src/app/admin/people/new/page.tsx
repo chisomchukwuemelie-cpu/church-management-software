@@ -1,0 +1,305 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeft, Save, Sparkles, User, Mail, Phone, Calendar } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { createPerson } from "@/app/actions/people";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+export default function AddPersonPage() {
+    const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    const [formData, setFormData] = useState({
+        title: "",
+        firstName: "",
+        lastName: "",
+        middleName: "",
+        email: "",
+        phone: "",
+        gender: "",
+        status: "VISITOR"
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        setFormData(prev => ({
+            ...prev,
+            [e.target.name]: e.target.value
+        }));
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsLoading(true);
+
+        const res = await createPerson(formData);
+
+        if (res.success) {
+            toast.success("Person created successfully");
+            // Redirect to the new profile
+            if (res.member) {
+                router.push(`/admin/people/${res.member.id}`);
+            } else {
+                router.push("/admin/people");
+            }
+        } else {
+            toast.error(res.error || "Failed to create person");
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-slate-50/50 p-6 flex justify-center">
+            <div className="w-full max-w-2xl space-y-6">
+
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div>
+                        <Link href="/admin/people" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 mb-2 transition-colors">
+                            <ArrowLeft className="w-4 h-4" />
+                            Cancel & Back
+                        </Link>
+                        <h1 className="text-2xl font-bold text-slate-900">Add New Person</h1>
+                    </div>
+                </div>
+
+                {/* Form Card */}
+                <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <form onSubmit={handleSubmit} className="p-8 space-y-8">
+
+                        {/* Identity Section */}
+                        <div className="space-y-4">
+                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                <User className="w-4 h-4 text-indigo-500" />
+                                Basic Identity
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Title</label>
+                                    <select
+                                        name="title"
+                                        value={formData.title}
+                                        onChange={handleChange}
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                    >
+                                        <option value="">Select...</option>
+                                        <option value="Mr">Mr.</option>
+                                        <option value="Mrs">Mrs.</option>
+                                        <option value="Ms">Ms.</option>
+                                        <option value="Dr">Dr.</option>
+                                        <option value="Pastor">Pastor</option>
+                                    </select>
+                                </div>
+                                <div></div> {/* Spacer */}
+
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">First Name <span className="text-red-500">*</span></label>
+                                    <input
+                                        required
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        type="text"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        placeholder="e.g. John"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Last Name <span className="text-red-500">*</span></label>
+                                    <input
+                                        required
+                                        name="lastName"
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        type="text"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        placeholder="e.g. Doe"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr className="border-slate-100" />
+
+                        {/* Contact Section */}
+                        <div className="space-y-4">
+                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                <Mail className="w-4 h-4 text-indigo-500" />
+                                Contact Details
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Email Address</label>
+                                    <input
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        type="email"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        placeholder="john@example.com"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Phone Number</label>
+                                    <input
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        type="tel"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        placeholder="(555) 123-4567"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr className="border-slate-100" />
+
+
+                        {/* Status Section */}
+                        <div className="space-y-4">
+                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                <Sparkles className="w-4 h-4 text-indigo-500" />
+                                Membership Status
+                            </h2>
+                            <div className="grid grid-cols-2 gap-4">
+                                {["VISITOR", "MEMBER", "REGULAR"].map((status) => (
+                                    <div
+                                        key={status}
+                                        onClick={() => setFormData(prev => ({ ...prev, status }))}
+                                        className={cn(
+                                            "cursor-pointer p-4 rounded-xl border transition-all text-center",
+                                            formData.status === status
+                                                ? "border-indigo-500 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-500/20"
+                                                : "border-slate-200 hover:border-indigo-200 hover:bg-slate-50"
+                                        )}
+                                    >
+                                        <p className="font-bold text-sm">{status}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <hr className="border-slate-100" />
+
+                        {/* Personal Details (Occupation, Marital) */}
+                        <div className="space-y-4">
+                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                <User className="w-4 h-4 text-indigo-500" />
+                                Personal Details
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Occupation / Skills</label>
+                                    <input
+                                        name="occupation"
+                                        value={(formData as any).occupation || ""}
+                                        onChange={handleChange}
+                                        type="text"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        placeholder="e.g. Software Engineer"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Marital Status</label>
+                                    <select
+                                        name="maritalStatus"
+                                        value={(formData as any).maritalStatus || ""}
+                                        onChange={handleChange}
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                    >
+                                        <option value="">Select...</option>
+                                        <option value="SINGLE">Single</option>
+                                        <option value="MARRIED">Married</option>
+                                        <option value="DIVORCED">Divorced</option>
+                                        <option value="WIDOWED">Widowed</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr className="border-slate-100" />
+
+                        {/* Address Section */}
+                        <div className="space-y-4">
+                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+                                <Calendar className="w-4 h-4 text-indigo-500" /> {/* Using Calendar icon as placeholder, or Home if imported */}
+                                Residential Address
+                            </h2>
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Street Address</label>
+                                    <input
+                                        name="address"
+                                        value={(formData as any).address || ""}
+                                        onChange={handleChange}
+                                        type="text"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        placeholder="123 Church St"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-semibold text-slate-500 uppercase">City</label>
+                                        <input
+                                            name="city"
+                                            value={(formData as any).city || ""}
+                                            onChange={handleChange}
+                                            type="text"
+                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-xs font-semibold text-slate-500 uppercase">State</label>
+                                        <input
+                                            name="state"
+                                            value={(formData as any).state || ""}
+                                            onChange={handleChange}
+                                            type="text"
+                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr className="border-slate-100" />
+
+                        {/* Spiritual Background */}
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <label className="text-xs font-semibold text-slate-500 uppercase">Previous Church Background</label>
+                                <input
+                                    name="previousChurch"
+                                    value={(formData as any).previousChurch || ""}
+                                    onChange={handleChange}
+                                    type="text"
+                                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                    placeholder="e.g. Baptist Church, None"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Submit Button */}
+                        <div className="pt-4">
+                            <button
+                                type="submit"
+                                disabled={isLoading}
+                                className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 active:scale-[0.99] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
+                            >
+                                {isLoading ? "Creating..." : (
+                                    <>
+                                        <Save className="w-5 h-5" />
+                                        Create Person
+                                    </>
+                                )}
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    );
+}
