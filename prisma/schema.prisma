@@ -9,18 +9,82 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+
+model Tenant {
+  id          String   @id @default(uuid())
+  name        String
+  subdomain   String?  @unique
+  logo        String?
+  active      Boolean  @default(true)
+  
+  // Relations
+  users         User[]
+  households    Household[]
+  members       Member[]
+  departments   Department[]
+  homeCells     HomeCell[]
+  events        Event[]
+  transactions  Transaction[]
+  serviceReports ServiceReport[]
+  messages      Message[]
+  tasks         Task[]
+  settings      Settings?
+  media         Media[]
+  resources     Resource[]
+  channels      Channel[]
+  devotionals   Devotional[]
+  prayerRequests PrayerRequest[]
+  announcements Announcement[]
+  feedback      Feedback[]
+  appointments  Appointment[]
+  
+  subscription  Subscription?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Plan {
+  id          String   @id @default(uuid())
+  name        String   @unique // FREE, PRO, PREMIUM
+  price       Float    @default(0)
+  interval    String   @default("MONTHLY") // MONTHLY, YEARLY
+  features    String?  // JSON string of inclusive features
+  
+  subscriptions Subscription[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Subscription {
+  id            String    @id @default(uuid())
+  tenantId      String    @unique
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  planId        String
+  plan          Plan      @relation(fields: [planId], references: [id])
+  
+  status        String    @default("ACTIVE") // ACTIVE, CANCELLED, PAST_DUE
+  startDate     DateTime  @default(now())
+  endDate       DateTime? // For renewals
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
 model User {
   id            String    @id @default(uuid())
   name          String?
   email         String    @unique
   passwordHash  String
   role          String    @default("USER") // ADMIN, USER
+  
+  tenantId      String?
+  tenant        Tenant?   @relation(fields: [tenantId], references: [id])
+  
   createdAt     DateTime  @default(now())
 }
-// Enums not supported in SQLite, using Strings
-// Gender: MALE, FEMALE
-// MemberStatus: VISITOR, MEMBER, WORKER, LEADER, MINISTER
-// MaritalStatus: SINGLE, MARRIED, DIVORCED, WIDOWED
 
 model Household {
   id        String   @id @default(uuid())
@@ -32,11 +96,12 @@ model Household {
   
   members   Member[]
   
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
-
-
 
 model Member {
   id            String    @id @default(uuid())
@@ -81,6 +146,9 @@ model Member {
   followUps        FollowUp[]
   feedback         Feedback[]
 
+  tenantId      String?
+  tenant        Tenant?   @relation(fields: [tenantId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -108,6 +176,9 @@ model Department {
   members     DepartmentMember[]
   reports     DepartmentReport[]
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -147,6 +218,10 @@ model HomeCell {
   leaderId  String?
   
   members   Member[]
+
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -158,10 +233,16 @@ model Event {
   date        DateTime
   location    String?
   description String?
+
+  status      String   @default("APPROVED") // APPROVED, PENDING, REJECTED
+  requestedBy String?  // Member ID if requested
   
   attendances Attendance[]
   reports     MeetingReport[]
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -222,6 +303,9 @@ model Transaction {
   memberId      String?
   member        Member?  @relation(fields: [memberId], references: [id])
   
+  tenantId      String?
+  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -244,6 +328,9 @@ model ServiceReport {
   
   notes         String?
   
+  tenantId      String?
+  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -257,6 +344,9 @@ model Message {
   status          String   @default("SENT") // SENT, FAILED
   sentAt          DateTime @default(now())
   
+  tenantId        String?
+  tenant          Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -270,6 +360,9 @@ model Task {
   status      String   @default("PENDING") // PENDING, COMPLETED, ARCHIVED
   priority    String   @default("MEDIUM")  // LOW, MEDIUM, HIGH
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -299,6 +392,9 @@ model Settings {
   twitter         String?
   whatsapp        String?
 
+  tenantId        String? @unique
+  tenant          Tenant? @relation(fields: [tenantId], references: [id])
+
   updatedAt       DateTime @updatedAt
 }
 
@@ -313,6 +409,9 @@ model Media {
     series      String?  // For sermon series
     date        DateTime @default(now())
     
+    tenantId    String?
+    tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt
 }
@@ -327,6 +426,9 @@ model Resource {
     purchaseUrl String?  // Link to buy or download
     isFree      Boolean  @default(false)
     
+    tenantId    String?
+    tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
     createdAt   DateTime @default(now())
     updatedAt   DateTime @updatedAt
 }
@@ -340,6 +442,9 @@ model Channel {
   messages    ChatMessage[]
   calls       Call[]
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -385,6 +490,9 @@ model Devotional {
   author      String?
   date        DateTime @default(now())
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -397,6 +505,9 @@ model PrayerRequest {
   
   prayedCount Int      @default(0)
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -410,6 +521,9 @@ model Announcement {
   
   authorId    String?
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -425,6 +539,9 @@ model Feedback {
   
   status      String   @default("PENDING") // PENDING, REVIEWED, RESOLVED
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -443,6 +560,9 @@ model Appointment {
   hostId      String?  // User ID (Pastor/Admin)
   attendeeId  String?  // Member ID
   
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

@@ -11,6 +11,11 @@ export default function SettingsPage() {
     const [activeTab, setActiveTab] = useState("General");
     const { theme, setTheme } = useTheme();
     const [loading, setLoading] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     // Profile State
     const [profile, setProfile] = useState({
@@ -151,7 +156,7 @@ export default function SettingsPage() {
                                     <p className="text-sm text-gray-500">Customize your interface theme.</p>
                                 </div>
                                 <div className="flex bg-gray-100 dark:bg-gray-900 p-1 rounded-lg border border-gray-200 dark:border-gray-700">
-                                    {(["light", "dark", "system"] as const).map((t) => (
+                                    {mounted && (["light", "dark", "system"] as const).map((t) => (
                                         <button
                                             key={t}
                                             onClick={() => setTheme(t)}
@@ -165,6 +170,9 @@ export default function SettingsPage() {
                                             {t}
                                         </button>
                                     ))}
+                                    {!mounted && (
+                                        <div className="px-4 py-2 rounded-md text-sm font-medium text-gray-400">Loading...</div>
+                                    )}
                                 </div>
                             </div>
                         </div>

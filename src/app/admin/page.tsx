@@ -66,8 +66,12 @@ export default function DashboardPage() {
       {/* HERDER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight text-slate-900 mb-6 drop-shadow-sm">Church Management, &apos;Simplified&apos;</h1>
-          <p className="text-slate-400 mt-1 font-medium">Welcome back, Admin. Here&apos;s what&apos;s happening at Lumina.</p>
+          <h1 className="text-5xl md:text-6xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-500 mb-6 drop-shadow-sm animate-fade-in-down">
+            Church Management, <span className="text-indigo-600 dark:text-indigo-400">Simplified.</span>
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium text-lg max-w-2xl leading-relaxed animate-fade-in-up delay-100">
+            Welcome back, Admin. You have full control over the <span className="text-indigo-600 font-bold">Lumina</span> ecosystem.
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <Link href="/settings" className="p-2.5 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground hover:border-slate-300 transition-all shadow-sm">
@@ -84,10 +88,10 @@ export default function DashboardPage() {
       <ChurchHealthDashboard />
 
       {/* MAIN CONTENT ROW */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
         {/* GROWTH CHART */}
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <ChartCard
             title="Growth Trends"
             description="Membership and visitor growth over the last 6 months"
@@ -144,12 +148,12 @@ export default function DashboardPage() {
         </div>
 
         {/* SIDE PANELS */}
-        <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6">
           <BirthdayWidget />
           <QuickTasksWidget />
 
           {/* UPCOMING EVENTS MINI */}
-          <div className="bg-card text-card-foreground p-6 rounded-xl shadow-sm border border-border">
+          <div className="bg-card text-card-foreground p-6 rounded-xl shadow-sm border border-border md:col-span-2 xl:col-span-1">
             <div className="flex items-center gap-2 mb-4">
               <Calendar className="h-5 w-5 text-primary" />
               <h3 className="font-semibold text-lg">Upcoming</h3>

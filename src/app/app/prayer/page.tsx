@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getPrayerRequests, createPrayerRequest, prayForRequest } from "@/app/actions/community";
+import { getPrayerRequests, createPrayerRequest, prayForRequest } from "@/app/actions/prayer";
 import { Heart, Plus, Sparkles, User, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";

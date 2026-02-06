@@ -113,7 +113,7 @@ export default function MemberAppHome() {
             )}
 
             {/* Featured Cards (Dynamic Banners) */}
-            <div className="px-6 relative z-20 space-y-4">
+            <div className="px-6 relative z-20 grid grid-cols-1 md:grid-cols-2 gap-6">
                 {banners.length > 0 ? (
                     banners.map((banner) => (
                         <div key={banner.id} className="block relative w-full aspect-[2/1] rounded-[2rem] overflow-hidden group cursor-pointer shadow-2xl shadow-indigo-900/30 border border-white/5">
@@ -151,7 +151,7 @@ export default function MemberAppHome() {
             </div>
 
             {/* Quick Actions Grid */}
-            <div className="px-6 grid grid-cols-2 gap-4 relative z-20">
+            <div className="px-6 grid grid-cols-2 md:grid-cols-4 gap-4 relative z-20">
                 <Link href="/app/bible" className="p-6 bg-slate-900/40 backdrop-blur-md border border-white/5 rounded-[2rem] hover:bg-slate-800/60 transition-all cursor-pointer group hover:scale-[1.02] hover:shadow-xl hover:shadow-emerald-900/10">
                     <div className="w-12 h-12 bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform border border-emerald-500/10">
                         <BookOpen className="w-6 h-6 text-emerald-400 drop-shadow-md" />

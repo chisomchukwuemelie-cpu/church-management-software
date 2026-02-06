@@ -40,6 +40,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                     name: user.name,
                     email: user.email,
                     role: user.role,
+                    tenantId: (user as any).tenantId,
                 };
             }
         })
@@ -50,27 +51,30 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
     callbacks: {
         authorized({ auth, request: { nextUrl } }) {
             const isLoggedIn = !!auth?.user;
-            const isOnDashboard = nextUrl.pathname !== "/login";
+            const isPublicRoute = nextUrl.pathname === "/" ||
+                nextUrl.pathname === "/login" ||
+                nextUrl.pathname === "/signup" ||
+                nextUrl.pathname === "/register-church" ||
+                nextUrl.pathname === "/demo";
 
-            if (isOnDashboard) {
-                if (isLoggedIn) return true;
-                return false; // Redirect unauthenticated users to login page
-            } else if (isLoggedIn) {
-                return Response.redirect(new URL("/", nextUrl));
-            }
-            return true;
+            if (isPublicRoute) return true;
+            if (isLoggedIn) return true;
+            return false;
         },
         jwt({ token, user }) {
             if (user) {
+                // console.log("AUTH DEBUG >>> JWT Callback (Initial). User Role:", user.role);
                 token.id = user.id;
-                (token as any).role = (user as any).role;
+                token.role = user.role;
+                token.tenantId = user.tenantId;
             }
             return token;
         },
         session({ session, token }) {
             if (session.user && token.id) {
-                (session.user as any).id = token.id as string;
-                (session.user as any).role = (token as any).role as string;
+                session.user.id = token.id as string;
+                session.user.role = token.role as string;
+                session.user.tenantId = token.tenantId as string;
             }
             return session;
         }

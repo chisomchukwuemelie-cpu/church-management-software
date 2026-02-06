@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { getResources, createResource, deleteResource } from "@/app/actions/resources";
-import { BookOpen, Plus, Trash2, Link as LinkIcon, ShoppingBag, Loader2, FileText, Headphones } from "lucide-react";
+import { BookOpen, Plus, Trash2, Link as LinkIcon, ShoppingBag, Loader2, FileText, Headphones, ExternalLink } from "lucide-react";
 import { format } from "date-fns";
 
 export default function ResourcesPage() {

@@ -133,7 +133,7 @@ export default function FinancePage() {
 
             {view === 'OVERVIEW' ? (
                 <>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         {/* Key Metrics Cards (Same as before) */}
                         {/* Key Metrics Cards */}
                         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm relative overflow-hidden group">
@@ -177,9 +177,9 @@ export default function FinancePage() {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
                         {/* Charts */}
-                        <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <div className="xl:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                             <h3 className="font-bold text-slate-900 mb-6 flex items-center gap-2">
                                 <TrendingUp className="w-5 h-5 text-indigo-500" />
                                 Cash Flow History (12 Months)

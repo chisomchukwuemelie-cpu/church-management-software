@@ -1,5 +1,5 @@
 import { analyzeVisitorJourney, getGrowthAnalytics } from "@/app/actions/analytics";
-import { getChurchHealthKPIs } from "@/app/actions/kpi";
+import { getChurchKPIs } from "@/app/actions/kpi";
 import ReportsDashboard from "@/components/reports/ReportsDashboard";
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic"; // Ensure fresh data on every request
 export default async function ReportsPage() {
     // Parallel data fetching for performance
     const [growthData, visitorData, kpiData] = await Promise.all([
-        getGrowthAnalytics("MONTHLY"),
+        getGrowthAnalytics("month"),
         analyzeVisitorJourney(),
-        getChurchHealthKPIs("MONTHLY")
+        getChurchKPIs("month")
     ]);
 
     return (

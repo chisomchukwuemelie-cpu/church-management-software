@@ -45,7 +45,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function ReportsDashboard({ growthData, visitorData, kpiData: initialKpis }: ReportsDashboardProps) {
-    const [timeframe, setTimeframe] = useState<KPITimeframe>("MONTHLY");
+    const [timeframe, setTimeframe] = useState<KPITimeframe>("month");
     const [activeTab, setActiveTab] = useState<"ANALYTICS" | "KPIS" | "DEPT_REPORTS" | "MEETING_REPORTS" | "FOLLOW_UPS">("ANALYTICS");
 
     // KPI State
@@ -92,15 +92,15 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                 </div>
                 {(activeTab === "ANALYTICS" || activeTab === "KPIS") && (
                     <div className="flex items-center gap-2 bg-card p-1 rounded-lg border">
-                        {(["MONTHLY", "QUARTERLY", "YEARLY"] as const).map((tf) => {
-                            if (activeTab === "ANALYTICS" && (tf === "QUARTERLY" || tf === "YEARLY")) return null;
+                        {(["week", "month", "quarter", "year"] as const).map((tf) => {
+                            if (activeTab === "ANALYTICS" && (tf === "quarter" || tf === "year" || tf === "week")) return null; // Analytics view might typically just show monthly trend, or we can enable all. Keeping consistent for now.
                             return (
                                 <button
                                     key={tf}
                                     onClick={() => setTimeframe(tf as KPITimeframe)}
                                     className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${timeframe === tf ? "bg-primary text-primary-foreground shadow-sm" : "hover:bg-muted text-muted-foreground"}`}
                                 >
-                                    {tf.charAt(0) + tf.slice(1).toLowerCase()}
+                                    {tf.charAt(0).toUpperCase() + tf.slice(1)}
                                 </button>
                             );
                         })}
@@ -356,10 +356,10 @@ function getDemoGrowthData() {
 
 function getDemoVisitorData(): VisitorStatus[] {
     return [
-        { memberId: "1", name: "Sarah Johnson", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 5, consecutiveStreaks: 4, status: "ReadyForMembership" },
-        { memberId: "2", name: "Michael Chen", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 1, consecutiveStreaks: 1, status: "Fresh" },
-        { memberId: "3", name: "David Okon", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 25), visitCount: 3, consecutiveStreaks: 0, status: "AtRisk" },
-        { memberId: "4", name: "Emily Davis", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 3, consecutiveStreaks: 2, status: "Returning" },
-        { memberId: "5", name: "James Wilson", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 5), visitCount: 8, consecutiveStreaks: 5, status: "Regular" },
+        { memberId: "1", name: "Sarah Johnson", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 5, status: "ReadyForMembership" },
+        { memberId: "2", name: "Michael Chen", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 1, status: "Fresh" },
+        { memberId: "3", name: "David Okon", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 25), visitCount: 3, status: "AtRisk" },
+        { memberId: "4", name: "Emily Davis", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 3, status: "Returning" },
+        { memberId: "5", name: "James Wilson", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 5), visitCount: 8, status: "Regular" },
     ];
 }

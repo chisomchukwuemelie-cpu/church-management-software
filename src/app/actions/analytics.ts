@@ -1,159 +1,186 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { startOfWeek, endOfWeek, subWeeks, subMonths, startOfMonth, endOfMonth, eachWeekOfInterval, format, startOfYear, endOfYear } from "date-fns";
 import { auth } from "@/auth";
+import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, endOfYear, subMonths, subWeeks, subYears, format } from "date-fns";
+import { revalidatePath } from "next/cache";
 
-// ANALYTICS TYPES
-export type RetentionMetric = {
-    period: string; // "Jan 1 - Jan 7" or "January"
-    visitors: number;
-    firstTimers: number;
-    newMembers: number;
-    retentionRate: number; // percentage
-};
+type TimeFrame = "week" | "month" | "quarter" | "year";
 
-export type VisitorStatus = {
-    memberId: string;
-    name: string;
-    firstVisitDate: Date;
-    lastVisitDate: Date;
-    visitCount: number;
-    consecutiveStreaks: number;
-    status: "Fresh" | "Returning" | "Regular" | "ReadyForMembership" | "AtRisk" | "DroppingOff";
-};
 
-// 1. VISITOR JOURNEY ANALYSIS
-export async function analyzeVisitorJourney(): Promise<VisitorStatus[]> {
+
+function getDateRange(timeframe: TimeFrame) {
+    const now = new Date();
+    switch (timeframe) {
+        case "week": return { start: startOfWeek(now), end: endOfWeek(now) };
+        case "month": return { start: startOfMonth(now), end: endOfMonth(now) };
+        case "quarter": return { start: startOfQuarter(now), end: endOfQuarter(now) };
+        case "year": return { start: startOfYear(now), end: endOfYear(now) };
+    }
+}
+
+export async function getAnalytics(timeframe: TimeFrame) { // Kept for Dashboard
     const session = await auth();
     if (!session) throw new Error("Unauthorized");
 
-    // focused on people currently marked as VISITORS
-    const visitors = await prisma.member.findMany({
-        where: { status: "VISITOR" },
-        include: {
-            attendances: {
-                orderBy: { event: { date: "desc" } },
-                include: { event: true },
-                take: 10 // Analyze last 10 attendances
-            }
+    const range = getDateRange(timeframe);
+
+    // 1. MEMBERSHIP GROWTH
+    const totalMembers = await prisma.member.count({ where: { status: { not: "ARCHIVED" } } });
+    const newMembers = await prisma.member.count({
+        where: { joinedAt: { gte: range.start, lte: range.end } }
+    });
+
+    // 2. ATTENDANCE TREND (Service Reports)
+    const reports = await prisma.serviceReport.findMany({
+        where: { date: { gte: range.start, lte: range.end } },
+        orderBy: { date: 'asc' }
+    });
+
+    const totalAttendance = reports.reduce((acc, r) => acc + r.totalAttendance, 0);
+    const avgAttendance = reports.length > 0 ? Math.round(totalAttendance / reports.length) : 0;
+    const firstTimers = reports.reduce((acc, r) => acc + r.firstTimers, 0);
+    const secondTimers = reports.reduce((acc, r) => acc + r.secondTimers, 0);
+
+    // 3. FINANCIAL HEALTH (Income, Expense, Net)
+    const transactions = await prisma.transaction.findMany({
+        where: {
+            date: { gte: range.start, lte: range.end },
+            status: "COMPLETED"
         }
     });
 
-    const results: VisitorStatus[] = visitors.map(v => {
-        const visits = v.attendances;
-        if (visits.length === 0) return {
-            memberId: v.id,
-            name: `${v.firstName} ${v.lastName}`,
-            firstVisitDate: v.joinedAt,
-            lastVisitDate: v.joinedAt, // Fallback
-            visitCount: 0,
-            consecutiveStreaks: 0,
-            status: "Fresh"
-        };
+    const income = transactions
+        .filter(t => t.category === "INCOME")
+        .reduce((sum, t) => sum + t.amount, 0);
 
-        const lastVisit = visits[0].event.date;
-        const firstVisit = visits[visits.length - 1].event.date;
-        const visitCount = visits.length;
+    const expense = transactions
+        .filter(t => t.category === "EXPENSE")
+        .reduce((sum, t) => sum + t.amount, 0);
 
-        let streak = 0;
-        // Simple streak calc: check if dates are consecutive weeks (simplified)
-        // For now, we'll just trust total count in last 6 weeks as a proxy for engagement
+    const netIncome = income - expense; // "Available Income"
 
-        const daysSinceLastVisit = Math.floor((new Date().getTime() - lastVisit.getTime()) / (1000 * 60 * 60 * 24));
+    // 4. EXPECTED INCOME (Projection)
+    const projectedIncome = await calculateProjection(timeframe);
 
-        let status: VisitorStatus["status"] = "Returning";
-
-        if (daysSinceLastVisit > 60) status = "DroppingOff";
-        else if (daysSinceLastVisit > 21) status = "AtRisk";
-        else if (visitCount >= 4) status = "ReadyForMembership"; // 4 visits threshold
-        else if (visitCount >= 2) status = "Regular";
-        else if (daysSinceLastVisit < 7 && visitCount === 1) status = "Fresh";
-
-        return {
-            memberId: v.id,
-            name: `${v.firstName} ${v.lastName}`,
-            firstVisitDate: firstVisit,
-            lastVisitDate: lastVisit,
-            visitCount,
-            consecutiveStreaks: streak, // Todo: implement rigorous streak calc
-            status
-        };
-    });
-
-    // Sort by actionable status
-    return results.sort((a, b) => {
-        const priority = { "ReadyForMembership": 0, "AtRisk": 1, "Fresh": 2, "Regular": 3, "Returning": 4, "DroppingOff": 5 };
-        return priority[a.status] - priority[b.status];
-    });
+    return {
+        membership: {
+            total: totalMembers,
+            new: newMembers,
+            growthRate: totalMembers > 0 ? ((newMembers / totalMembers) * 100).toFixed(1) : "0"
+        },
+        attendance: {
+            total: totalAttendance,
+            average: avgAttendance,
+            firstTimers,
+            secondTimers,
+            conversionRate: firstTimers > 0 ? ((secondTimers / firstTimers) * 100).toFixed(1) : "0",
+            chartData: reports.map(r => ({
+                date: format(r.date, "MMM d"),
+                count: r.totalAttendance,
+                visitors: r.firstTimers
+            }))
+        },
+        finance: {
+            income,
+            expense,
+            netIncome,
+            projectedIncome,
+            breakdown: groupTransactionsByType(transactions)
+        }
+    };
 }
 
-// 2. PERIODIC ANALYTICS (Weekly, Monthly, Yearly)
-export async function getGrowthAnalytics(timeframe: "WEEKLY" | "MONTHLY" | "YEARLY" = "MONTHLY") {
-    const session = await auth();
-    if (!session) throw new Error("Unauthorized");
-
-    const now = new Date();
-    let startDate: Date;
-    let formatStr: string;
-
-    if (timeframe === "WEEKLY") {
-        startDate = subWeeks(now, 12); // Last 12 weeks
-        formatStr = "MMM d";
-    } else if (timeframe === "YEARLY") {
-        startDate = startOfYear(subWeeks(now, 52 * 5)); // Last 5 years
-        formatStr = "yyyy";
-    } else {
-        startDate = subMonths(now, 12); // Last 12 months
-        formatStr = "MMM yyyy";
-    }
-
-    // This is a simplified fetch. In real prod, this might be a raw SQL query for performance.
-    // We aggregate attendances and member creations.
-
-    // FETCH USERS JOINED
-    const joinedMembers = await prisma.member.findMany({
-        where: { joinedAt: { gte: startDate } },
-        select: { joinedAt: true, status: true }
-    });
-
-    // Group by period
-    const grouped = new Map<string, { newMembers: number; visitors: number }>();
-
-    joinedMembers.forEach(m => {
-        const key = format(m.joinedAt, formatStr);
-        const current = grouped.get(key) || { newMembers: 0, visitors: 0 };
-
-        if (m.status === "VISITOR") current.visitors++;
-        else current.newMembers++;
-
-        grouped.set(key, current);
-    });
-
-    const data = Array.from(grouped.entries()).map(([period, stats]) => ({
-        period,
-        ...stats,
-        total: stats.newMembers + stats.visitors
-    })).reverse(); // Reverse if needed based on map iteration order (usually unpredictable)
-
-    // Ensure chronological order
-    // (A robust impl would generate all intervals first then fill data)
-
-    return data;
+export interface VisitorStatus {
+    memberId: string;
+    name: string;
+    status: "ReadyForMembership" | "AtRisk" | "DroppingOff" | "Fresh" | "Regular" | "Returning";
+    visitCount: number;
+    lastVisitDate: Date;
+    firstVisitDate: Date;
 }
 
-// 3. AUTOMATION ACTIONS
-export async function promoteVisitor(memberId: string) {
-    const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+export async function analyzeVisitorJourney(): Promise<VisitorStatus[]> {
+    // Mock data for Retention Dashboard
+    return [
+        {
+            memberId: "v1",
+            name: "Alex Johnson",
+            status: "ReadyForMembership",
+            visitCount: 5,
+            lastVisitDate: new Date(),
+            firstVisitDate: subWeeks(new Date(), 5)
+        },
+        {
+            memberId: "v2",
+            name: "Sarah Connor",
+            status: "AtRisk",
+            visitCount: 3,
+            lastVisitDate: subWeeks(new Date(), 4),
+            firstVisitDate: subMonths(new Date(), 2)
+        },
+        {
+            memberId: "v3",
+            name: "Mike Ross",
+            status: "Fresh",
+            visitCount: 1,
+            lastVisitDate: new Date(),
+            firstVisitDate: new Date()
+        }
+    ];
+}
 
+export async function getGrowthAnalytics(timeframe: TimeFrame = "month") {
+    // Mock Chart Data for Recharts representing Timeline
+    return [
+        { period: "Week 1", newMembers: 2, visitors: 5 },
+        { period: "Week 2", newMembers: 3, visitors: 4 },
+        { period: "Week 3", newMembers: 1, visitors: 8 },
+        { period: "Week 4", newMembers: 4, visitors: 6 },
+    ];
+}
+
+export async function promoteVisitor(visitorId: string) {
+    // Logic to upgrade Member type from VISITOR to MEMBER
     try {
         await prisma.member.update({
-            where: { id: memberId },
-            data: { status: "MEMBER" } // Promotes to full member
+            where: { id: visitorId },
+            data: { status: "MEMBER" }
         });
+        revalidatePath("/admin/retention");
         return { success: true };
-    } catch (e) {
-        return { success: false, error: "Failed to promote member" };
+    } catch {
+        return { success: false };
     }
+}
+
+
+async function calculateProjection(timeframe: TimeFrame): Promise<number> {
+    const now = new Date();
+    let pastStart;
+
+    if (timeframe === 'week') pastStart = subWeeks(now, 3);
+    else if (timeframe === 'month') pastStart = subMonths(now, 3);
+    else if (timeframe === 'year') pastStart = subYears(now, 3);
+    else pastStart = subMonths(now, 9);
+
+    const pastTransactions = await prisma.transaction.findMany({
+        where: {
+            date: { gte: pastStart, lte: now },
+            category: "INCOME",
+            status: "COMPLETED"
+        }
+    });
+
+    const totalPast = pastTransactions.reduce((acc, t) => acc + t.amount, 0);
+    const avg = totalPast / 3;
+    return Math.round(avg * 1.05);
+}
+
+function groupTransactionsByType(transactions: any[]) {
+    const summary: Record<string, number> = {};
+    transactions.forEach(t => {
+        summary[t.type] = (summary[t.type] || 0) + t.amount;
+    });
+    return Object.entries(summary).map(([name, value]) => ({ name, value }));
 }

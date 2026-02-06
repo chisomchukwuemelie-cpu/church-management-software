@@ -21,6 +21,7 @@ import {
     ShieldCheck
 } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
+import { useSession } from "next-auth/react";
 
 const routes = [
     {
@@ -34,6 +35,12 @@ const routes = [
         icon: Zap,
         href: "/app",
         color: "text-indigo-500",
+    },
+    {
+        label: "Analytics & Growth",
+        icon: BarChart3,
+        href: "/admin/analytics",
+        color: "text-amber-500",
     },
     {
         label: "People Directory",
@@ -73,7 +80,7 @@ const routes = [
     },
     {
         label: "Child Check-in",
-        icon: ShieldCheck, // Changed from Zap to ShieldCheck (import needed)
+        icon: ShieldCheck,
         href: "/admin/check-in",
         color: "text-cyan-500",
     },
@@ -88,12 +95,26 @@ const routes = [
         icon: Settings,
         href: "/settings",
     },
+    {
+        label: "Billing & Subscription",
+        icon: CreditCard,
+        href: "/admin/billing",
+        color: "text-green-500",
+    },
+    {
+        label: "System & Creator",
+        icon: ShieldCheck,
+        href: "/admin/system",
+        color: "text-red-500",
+    },
 ];
 
 export function Sidebar() {
     const pathname = usePathname();
+    const { data: session } = useSession();
+    const role = (session?.user as any)?.role;
 
-    if (pathname === "/" || pathname === "/login" || pathname === "/signup") return null;
+    if (pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname === "/register-church") return null;
 
     return (
         <div className="space-y-4 py-4 flex flex-col h-full bg-[#0f172a]/95 backdrop-blur-xl text-white border-r border-slate-800 shadow-2xl relative overflow-hidden z-50">
@@ -123,29 +144,39 @@ export function Sidebar() {
                             className={cn(
                                 "group flex items-center p-3 text-sm font-medium rounded-xl transition-all duration-200 relative overflow-hidden",
                                 pathname === route.href
-                                    ? "text-white bg-indigo-600/20 shadow-inner shadow-indigo-500/10 ring-1 ring-indigo-500/30 backdrop-blur-md"
-                                    : "text-slate-300 hover:text-white hover:bg-white/5"
+                                    ? "text-white bg-indigo-600/10 shadow-[0_0_20px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/50 backdrop-blur-md"
+                                    : "text-slate-400 hover:text-white hover:bg-white/5"
                             )}
                         >
                             <route.icon className={cn("h-4 w-4 mr-3 transition-colors duration-300",
-                                pathname === route.href ? route.color : "text-slate-400 group-hover:text-white"
+                                pathname === route.href ? "text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]" : "text-slate-500 group-hover:text-white"
                             )} />
-                            <span className="relative z-10">{route.label}</span>
+                            <span className={cn("relative z-10 font-medium tracking-wide", pathname === route.href && "text-glow")}>{route.label}</span>
                             {pathname === route.href && (
-                                <div className="absolute left-0 top-0 h-full w-1 bg-indigo-500 rounded-r-full shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                                <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-indigo-400 to-indigo-600 rounded-r-full shadow-[0_0_15px_rgba(99,102,241,0.6)]" />
                             )}
                         </Link>
                     ))}
                 </div>
             </div>
-            <div className="px-6 py-4 border-t border-slate-800/50 bg-slate-900/30 backdrop-blur-sm">
+            <div className="px-6 py-4 border-t border-slate-800/50 bg-slate-900/30 backdrop-blur-sm space-y-2">
+                {role === "SUPER_ADMIN" && (
+                    <Link href="/super-admin" className="flex items-center gap-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer group mb-2">
+                        <ShieldCheck className="h-5 w-5 text-red-500" />
+                        <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-red-500 truncate">Super Admin</p>
+                            <p className="text-[10px] text-red-500/60 uppercase tracking-widest font-bold">Platform Control</p>
+                        </div>
+                    </Link>
+                )}
+
                 <Link href="/settings" className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer border border-transparent hover:border-slate-700/50 group">
                     <div className="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
-                        A
+                        {session?.user?.name?.[0] || "U"}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate group-hover:text-indigo-200">Admin User</p>
-                        <p className="text-xs text-slate-400 truncate">admin@lumina.org</p>
+                        <p className="text-sm font-medium text-white truncate group-hover:text-indigo-200">{session?.user?.name || "User"}</p>
+                        <p className="text-xs text-slate-400 truncate">{session?.user?.email}</p>
                     </div>
                     <Settings className="h-4 w-4 text-slate-500 group-hover:text-white transition-colors" />
                 </Link>

@@ -19,7 +19,7 @@ export default function RetentionDashboardPage() {
     const [visitors, setVisitors] = useState<VisitorStatus[]>([]);
     const [growthData, setGrowthData] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [timeframe, setTimeframe] = useState<"WEEKLY" | "MONTHLY" | "YEARLY">("MONTHLY");
+    const [timeframe, setTimeframe] = useState<"week" | "month" | "year">("month");
 
     const loadData = async () => {
         setLoading(true);
@@ -60,9 +60,9 @@ export default function RetentionDashboardPage() {
                     <p className="text-slate-500">Analyze church growth trends and manage visitor follow-up.</p>
                 </div>
                 <div className="flex bg-white p-1 rounded-lg border border-slate-200">
-                    <button onClick={() => setTimeframe("WEEKLY")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "WEEKLY" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Weekly</button>
-                    <button onClick={() => setTimeframe("MONTHLY")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "MONTHLY" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Monthly</button>
-                    <button onClick={() => setTimeframe("YEARLY")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "YEARLY" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Yearly</button>
+                    <button onClick={() => setTimeframe("week")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "week" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Weekly</button>
+                    <button onClick={() => setTimeframe("month")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "month" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Monthly</button>
+                    <button onClick={() => setTimeframe("year")} className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${timeframe === "year" ? "bg-indigo-50 text-indigo-600 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Yearly</button>
                 </div>
             </div>
 

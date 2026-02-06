@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Send, Users, MessageSquare, Megaphone, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { sendBroadcast } from "@/app/actions/communications";
 import { toast } from "sonner";
+import AnnouncementsTab from "@/components/admin/communications/AnnouncementsTab";
 
 export default function CommunicationsPage() {
     const [tab, setTab] = useState("BROADCAST");
@@ -35,7 +36,7 @@ export default function CommunicationsPage() {
                 await new Promise(r => setTimeout(r, 1500)); // Simulate SMTP delay
             }
 
-            const res = await sendBroadcast(recipientType, message);
+            const res = await sendBroadcast({ type: channel, recipients: recipientType, message });
             if (res.success) {
                 toast.success(`Message sent via ${channel} to ${res.count} recipients`);
                 setMessage("");
@@ -51,6 +52,7 @@ export default function CommunicationsPage() {
 
     return (
         <div className="p-8 max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+            {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                     <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600">Communications</h1>
@@ -70,9 +72,9 @@ export default function CommunicationsPage() {
             </div>
 
             {tab === "BROADCAST" && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                     {/* Compose */}
-                    <div className="lg:col-span-2 space-y-4">
+                    <div className="xl:col-span-2 space-y-4">
                         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                             <h2 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
                                 <Send className="w-5 h-5 text-indigo-500" />
@@ -205,11 +207,12 @@ export default function CommunicationsPage() {
                 </div>
             )}
 
-            {/* Placeholder for other tabs */}
-            {tab !== "BROADCAST" && (
+            {tab === "ANNOUNCEMENTS" && <AnnouncementsTab />}
+
+            {tab === "INBOX" && (
                 <div className="flex flex-col items-center justify-center py-20 text-slate-400">
-                    <AlertCircle className="w-12 h-12 mb-4 opacity-50" />
-                    <p>Feature under maintenance. Please use Broadcast.</p>
+                    <MessageSquare className="w-12 h-12 mb-4 opacity-50" />
+                    <p>Inbox feature coming soon.</p>
                 </div>
             )}
         </div>

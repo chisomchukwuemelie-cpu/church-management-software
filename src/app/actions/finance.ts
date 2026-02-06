@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfQuarter, endOfQuarter, startOfYear, endOfYear, subMonths, format, subWeeks } from "date-fns";
 import { auth } from "@/auth";
+import { revalidatePath } from "next/cache";
 
 export type FinancePeriod = "WEEKLY" | "MONTHLY" | "QUARTERLY" | "YEARLY";
 
@@ -172,16 +173,28 @@ export async function createTransaction(data: {
     date?: Date;
 }) {
     const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+    // Allow anonymous giving? Maybe, but for "Member Hub" we expect auth.
+    // If not auth, we just don't link memberId.
+
+    let memberId = undefined;
+    if (session?.user?.email) {
+        const member = await prisma.member.findFirst({
+            where: { email: session.user.email },
+            select: { id: true }
+        });
+        if (member) memberId = member.id;
+    }
 
     try {
         await prisma.transaction.create({
             data: {
                 ...data,
                 date: data.date || new Date(),
-                status: "COMPLETED"
+                status: "COMPLETED",
+                memberId // Link to member if found
             }
         });
+        revalidatePath("/app/give");
         return { success: true };
     } catch (e: any) {
         console.error("Create Transaction Error:", e);
@@ -198,8 +211,65 @@ export async function voidTransaction(id: string) {
             where: { id },
             data: { status: "VOID" }
         });
+        revalidatePath("/app/give");
         return { success: true };
     } catch (e) {
         return { success: false, error: "Failed to void transaction" };
     }
+}
+
+// 4. MEMBER SPECIFIC ACTIONS
+export async function getMemberTransactions() {
+    const session = await auth();
+    if (!session?.user?.email) return [];
+
+    const member = await prisma.member.findFirst({
+        where: { email: session.user.email },
+        select: { id: true }
+    });
+
+    if (!member) return [];
+
+    return await prisma.transaction.findMany({
+        where: {
+            memberId: member.id,
+            status: "COMPLETED"
+        },
+        orderBy: { date: "desc" },
+        take: 20
+    });
+}
+
+export async function getMemberFinancialSummary() {
+    const session = await auth();
+    if (!session?.user?.email) return { totalGiven: 0, lastGiftDate: null };
+
+    const member = await prisma.member.findFirst({
+        where: { email: session.user.email },
+        select: { id: true }
+    });
+
+    if (!member) return { totalGiven: 0, lastGiftDate: null };
+
+    const transactions = await prisma.transaction.findMany({
+        where: {
+            memberId: member.id,
+            category: "INCOME",
+            status: "COMPLETED",
+            date: {
+                gte: startOfYear(new Date())
+            }
+        }
+    });
+
+    const totalGiven = transactions.reduce((sum, t) => sum + t.amount, 0);
+    const lastGift = await prisma.transaction.findFirst({
+        where: { memberId: member.id, category: "INCOME", status: "COMPLETED" },
+        orderBy: { date: "desc" }
+    });
+
+    return {
+        totalGiven,
+        lastGiftDate: lastGift?.date || null
+    };
 }

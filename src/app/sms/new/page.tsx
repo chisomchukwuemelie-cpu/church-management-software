@@ -28,7 +28,7 @@ export default async function NewMessagePage() {
         const body = formData.get("body") as string;
         const recipientFilter = formData.get("recipientFilter") as string;
 
-        await sendBroadcast(recipientType, body, recipientFilter);
+        await sendBroadcast({ type: "SMS", recipients: recipientType, message: body });
         redirect("/sms");
     }
 

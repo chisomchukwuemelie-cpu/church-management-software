@@ -1,34 +1,39 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
-import { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
+import { revalidatePath } from "next/cache";
 
-export async function getMedia(type?: string) {
-    const session = await auth();
-    if (!session) return [];
+// Alias for compatibility if some files import 'getMedia'
+export async function getMedia(filter?: { type?: string; series?: string; limit?: number }) {
+    return getMediaLibrary(filter);
+}
+
+export async function getMediaLibrary(filter?: { type?: string; series?: string; limit?: number }) {
     try {
-        const where: Prisma.MediaWhereInput = type ? { type } : {};
-        return await prisma.media.findMany({
-            where,
-            orderBy: { date: "desc" }
+        const media = await prisma.media.findMany({
+            where: {
+                type: filter?.type || "SERMON",
+                series: filter?.series ? { contains: filter.series } : undefined
+            },
+            orderBy: { date: 'desc' },
+            take: filter?.limit || 20
         });
-    } catch (error) {
-        console.error("Failed to fetch media:", error);
+        return media;
+    } catch (e) {
+        console.error("Error fetching media:", e);
         return [];
     }
 }
 
 export async function createMedia(data: {
     title: string;
-    description?: string;
     type: string;
     url: string;
     thumbnail?: string;
     preacher?: string;
-    series?: string;
     date: Date;
+    series?: string;
 }) {
     const session = await auth();
     if (!session) return { success: false, error: "Unauthorized" };
@@ -36,36 +41,39 @@ export async function createMedia(data: {
     try {
         await prisma.media.create({
             data: {
-                title: data.title,
-                description: data.description,
-                type: data.type,
-                url: data.url,
-                thumbnail: data.thumbnail,
-                preacher: data.preacher,
-                series: data.series,
-                date: data.date
+                ...data,
+
             }
         });
-        revalidatePath("/media");
+        revalidatePath("/admin/media");
+        revalidatePath("/app/sermons");
         return { success: true };
-    } catch (error) {
-        console.error("Failed to create media:", error);
+    } catch (e) {
+        console.error("Create media error:", e);
         return { success: false, error: "Failed to create media" };
     }
 }
 
 export async function deleteMedia(id: string) {
-    const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
-
     try {
-        await prisma.media.delete({
-            where: { id }
-        });
-        revalidatePath("/media");
+        await prisma.media.delete({ where: { id } });
+        revalidatePath("/admin/media");
+        revalidatePath("/app/sermons");
         return { success: true };
-    } catch (error) {
-        console.error("Failed to delete media:", error);
-        return { success: false, error: "Failed to delete media" };
+    } catch (e) {
+        return { success: false, error: "Failed to delete" };
+    }
+}
+
+export async function getSeriesList() {
+    try {
+        const items = await prisma.media.findMany({
+            where: { series: { not: null } },
+            select: { series: true },
+            distinct: ['series']
+        });
+        return items.map(i => i.series).filter(Boolean) as string[];
+    } catch (e) {
+        return [];
     }
 }

@@ -2,16 +2,29 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { auth } from "@/auth";
 
 // 1. CHANNELS
-export async function getChannels(memberId: string) {
-    // Logic: Fetch PUBLIC channels + Department/Homecell channels the member belongs to
-    // For now, we'll just fetch ALL PUBLIC channels + simple check
-    // In a real app, we'd query DepartmentMember table etc.
+export async function getChannels(memberId?: string) {
+    const session = await auth();
+    let currentMemberId = memberId;
 
-    // Fetch member's department and homecell IDs first (mocking for simplicity or doing a deeper query)
+    if (session?.user?.email) {
+        const member = await prisma.member.findUnique({
+            where: { email: session.user.email },
+            include: { departmentMembers: true }
+        });
+        if (member) {
+            currentMemberId = member.id;
+        }
+    }
+
+    if (!currentMemberId) return [];
+
+    // Re-fetch member if we only had the ID (or use the one we found)
+    // To get department IDs
     const member = await prisma.member.findUnique({
-        where: { id: memberId },
+        where: { id: currentMemberId },
         include: { departmentMembers: true }
     });
 
@@ -31,8 +44,6 @@ export async function getChannels(memberId: string) {
         }
     });
 
-    // MOCK: Ensure we always return these "Default" spiritual channels for the demo user
-    // In a real app, these would be seeded in the DB as PUBLIC channels
     const defaultChannels = [
         { id: "chan-teens", name: "Teens Church 🌟", type: "PUBLIC", _count: { messages: 12 } },
         { id: "chan-testimony", name: "Testimonies 🙌", type: "PUBLIC", _count: { messages: 5 } },
@@ -40,8 +51,6 @@ export async function getChannels(memberId: string) {
         { id: "chan-general", name: "General Fellowship", type: "PUBLIC", _count: { messages: 42 } },
     ];
 
-    // Merge mock with real DB results (avoiding duplicates if they existed)
-    // For this demo, we'll just prioritize showing our 'spiritual' mock channels + any real ones created
     const realChannelIds = new Set(channels.map((c: { id: string }) => c.id));
     const merged = [
         ...channels,
@@ -49,6 +58,15 @@ export async function getChannels(memberId: string) {
     ];
 
     return merged;
+}
+
+export async function getCurrentMemberShort() {
+    const session = await auth();
+    if (!session?.user?.email) return null;
+    return await prisma.member.findUnique({
+        where: { email: session.user.email },
+        select: { id: true, firstName: true, lastName: true, avatar: true }
+    });
 }
 
 
@@ -99,16 +117,29 @@ export async function getMessages(channelId: string) {
 
 export async function postMessage(channelId: string, senderId: string, content: string) {
     try {
+        const session = await auth();
+        let realSenderId = senderId;
+
+        if (session?.user?.email) {
+            const member = await prisma.member.findUnique({ where: { email: session.user.email } });
+            if (member) realSenderId = member.id;
+        }
+
+        // If still mock ID and not found in DB, this will fail. 
+        // We assume for demo, if using MOCK_USER_ID, it might fail if we don't have a real user.
+        // But the previous steps allow linking so we good.
+
         await prisma.chatMessage.create({
             data: {
                 channelId,
-                senderId,
+                senderId: realSenderId,
                 content
             }
         });
-        revalidatePath(`/app/community`); // In a real app with websockets, we wouldn't rely solely on revalidate
+        revalidatePath(`/app/community`);
         return { success: true };
     } catch (e) {
+        console.error("Post Message Error", e);
         return { success: false, error: "Failed to send message" };
     }
 }
@@ -190,4 +221,122 @@ export async function getActiveCall(channelId: string) {
         where: { channelId, status: "ACTIVE" },
         include: { initiator: true }
     });
+}
+
+// 5. GROUPS DISCOVERY
+export async function getExploreGroups() {
+    const session = await auth();
+    // We need the member ID to know what they've already joined
+    let memberId: string | undefined;
+    let joinedHomeCellId: string | undefined;
+
+    if (session?.user?.email) {
+        const member = await prisma.member.findUnique({
+            where: { email: session.user.email },
+            select: { id: true, homeCellId: true }
+        });
+        memberId = member?.id;
+        joinedHomeCellId = member?.homeCellId ?? undefined;
+    }
+
+    const [departments, homeCells] = await Promise.all([
+        prisma.department.findMany({
+            include: {
+                _count: { select: { members: true } },
+                members: memberId ? { where: { memberId } } : false
+            }
+        }),
+        prisma.homeCell.findMany({
+            include: {
+                _count: { select: { members: true } }
+            }
+        })
+    ]);
+
+    // Simplify response and add "isJoined" flag
+    return {
+        departments: departments.map(d => ({
+            ...d,
+            isJoined: memberId ? d.members.length > 0 : false,
+            memberCount: d._count.members
+        })),
+        homeCells: homeCells.map(c => ({
+            ...c,
+            isJoined: joinedHomeCellId === c.id,
+            memberCount: c._count.members
+        }))
+    };
+}
+
+export async function joinGroup(type: "DEPARTMENT" | "HOMECELL", id: string) {
+    const session = await auth();
+    if (!session?.user?.email) return { success: false, error: "Please log in" };
+
+    const member = await prisma.member.findUnique({
+        where: { email: session.user.email }
+    });
+    if (!member) return { success: false, error: "Member profile not found" };
+
+    try {
+        if (type === "DEPARTMENT") {
+            // Check if already member
+            const existing = await prisma.departmentMember.findUnique({
+                where: {
+                    memberId_departmentId: {
+                        memberId: member.id,
+                        departmentId: id
+                    }
+                }
+            });
+
+            if (!existing) {
+                await prisma.departmentMember.create({
+                    data: {
+                        memberId: member.id,
+                        departmentId: id,
+                        role: "MEMBER"
+                    }
+                });
+            }
+
+            // Ensure a channel exists for this department
+            const existingChannel = await prisma.channel.findFirst({
+                where: { type: "DEPARTMENT", targetId: id }
+            });
+
+            if (!existingChannel) {
+                const dept = await prisma.department.findUnique({ where: { id } });
+                if (dept) {
+                    await prisma.channel.create({
+                        data: { name: dept.name, type: "DEPARTMENT", targetId: id }
+                    });
+                }
+            }
+
+        } else if (type === "HOMECELL") {
+            await prisma.member.update({
+                where: { id: member.id },
+                data: { homeCellId: id }
+            });
+
+            // Ensure channel
+            const existingChannel = await prisma.channel.findFirst({
+                where: { type: "HOMECELL", targetId: id }
+            });
+            if (!existingChannel) {
+                const cell = await prisma.homeCell.findUnique({ where: { id } });
+                if (cell) {
+                    await prisma.channel.create({
+                        data: { name: cell.name, type: "HOMECELL", targetId: id }
+                    });
+                }
+            }
+        }
+
+        revalidatePath("/app/community");
+        return { success: true };
+    } catch (e) {
+        console.error("Join group error:", e);
+        return { success: false, error: "Failed to join group" };
+    }
 }

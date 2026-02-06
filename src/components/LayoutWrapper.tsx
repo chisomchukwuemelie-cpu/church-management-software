@@ -25,10 +25,12 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
                 </>
             )}
             <main className={cn(
-                "h-full transition-colors",
-                showSidebar ? "md:pl-72 bg-slate-50 dark:bg-gray-950" : "bg-white dark:bg-[#020617]"
+                "h-full transition-all duration-500 ease-in-out bg-noise",
+                showSidebar ? "md:pl-72 bg-slate-50 dark:bg-[#020617]" : "bg-white dark:bg-[#020617]"
             )}>
-                {children}
+                <div className="h-full w-full animate-fade-in-up">
+                    {children}
+                </div>
             </main>
         </div>
     );

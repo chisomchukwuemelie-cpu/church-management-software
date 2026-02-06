@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import CheckInKiosk from "@/components/next-gen/CheckInKiosk";
 import { getEventForCheckIn, getCheckedInKids, checkOutChild } from "@/app/actions/next-gen";
-import { Loader2, Users, LogOut, Print, Shield } from "lucide-react";
+import { Loader2, Users, LogOut, Printer, Shield } from "lucide-react";
 import { format } from "date-fns";
 
 export default function CheckInPage() {

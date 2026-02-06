@@ -13,8 +13,20 @@ import {
     BarChart3,
     Smartphone
 } from "lucide-react";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 
-export default function LandingPage() {
+export default async function LandingPage() {
+    const session = await auth();
+
+    // Redundant but robust server-side redirect for logged-in users
+    if (session?.user) {
+        const role = (session.user as any).role;
+        if (role === "SUPER_ADMIN") redirect("/super-admin");
+        if (role === "ADMIN") redirect("/admin");
+        redirect("/app");
+    }
+
     return (
         <div className="min-h-screen bg-[#020617] text-white selection:bg-indigo-500/30 overflow-x-hidden">
             {/* Navigation */}
@@ -76,7 +88,7 @@ export default function LandingPage() {
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-24">
                         <Link
-                            href="/signup"
+                            href="/register-church"
                             className="w-full sm:w-auto px-8 py-4 text-white bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-3 shadow-xl shadow-indigo-500/20"
                         >
                             Start Your Free Trial
@@ -172,11 +184,11 @@ export default function LandingPage() {
 
                     </div>
                 </div>
-            </section>
+            </section >
 
 
             {/* Solutions Section */}
-            <section id="solutions" className="py-24 relative overflow-hidden">
+            < section id="solutions" className="py-24 relative overflow-hidden" >
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
@@ -187,10 +199,10 @@ export default function LandingPage() {
                         </p>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Pricing Section */}
-            <section id="pricing" className="py-24 bg-slate-900/20 relative">
+            < section id="pricing" className="py-24 bg-slate-900/20 relative" >
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
@@ -200,39 +212,39 @@ export default function LandingPage() {
                             Start for free, upgrade as you grow. No hidden fees.
                         </p>
                     </div>
-                    {/* Placeholder Pricing Cards */}
+                    {/* Pricing Cards */}
                     <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
                         {/* Starter Plan */}
                         <div className="p-8 rounded-3xl bg-slate-900/50 border border-white/5 hover:border-indigo-500/30 transition-all group flex flex-col">
                             <h3 className="text-xl font-bold text-white mb-2">Starter</h3>
-                            <div className="text-4xl font-bold text-white mb-4">$5<span className="text-lg text-slate-400 font-medium">/mo</span></div>
-                            <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">1 Month Free Trial</p>
+                            <div className="text-4xl font-bold text-white mb-4">Free<span className="text-lg text-slate-400 font-medium">/mo</span></div>
+                            <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">Forever Free</p>
                             <p className="text-slate-400 text-sm mb-6">Essential tools for church plants and small ministries.</p>
                             <ul className="space-y-3 mb-8 flex-1">
-                                {["Up to 50 members", "Kids Check-in", "Basic Giving", "Mobile App Access"].map(feat => (
+                                {["Up to 50 members", "Kids Check-in", "Manual Giving Recording", "Volunteer Management"].map(feat => (
                                     <li key={feat} className="flex items-center gap-2 text-sm text-slate-300">
                                         <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> {feat}
                                     </li>
                                 ))}
                             </ul>
-                            <Link href="/signup" className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all text-center">Start Free Trial</Link>
+                            <Link href="/signup" className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all text-center">Get Started</Link>
                         </div>
 
                         {/* Growth Plan */}
                         <div className="p-8 rounded-3xl bg-indigo-900/20 border border-indigo-500/50 relative overflow-hidden flex flex-col transform md:-translate-y-4">
                             <div className="absolute top-0 right-0 bg-indigo-500 text-white text-xs font-bold px-3 py-1 rounded-bl-xl">POPULAR</div>
                             <h3 className="text-xl font-bold text-white mb-2">Growth</h3>
-                            <div className="text-4xl font-bold text-white mb-4">$7<span className="text-lg text-slate-400 font-medium">/mo</span></div>
+                            <div className="text-4xl font-bold text-white mb-4">$5<span className="text-lg text-slate-400 font-medium">/mo</span></div>
                             <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">1 Month Free Trial</p>
                             <p className="text-slate-400 text-sm mb-6">Everything you need to engage and retain members.</p>
                             <ul className="space-y-3 mb-8 flex-1">
-                                {["Unlimited members", "SMS & Email Broadcasts", "Service Planning", "Volunteer Scheduling", "Admin Dashboard"].map(feat => (
+                                {["Unlimited members", "Online Giving", "SMS & Email Automation", "Service Planning", "Advanced Reporting"].map(feat => (
                                     <li key={feat} className="flex items-center gap-2 text-sm text-indigo-200">
                                         <CheckCircle2 className="w-4 h-4 text-indigo-400 flex-shrink-0" /> {feat}
                                     </li>
                                 ))}
                             </ul>
-                            <Link href="/signup" className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all text-center shadow-lg shadow-indigo-500/25">Start Free Trial</Link>
+                            <Link href="/register-church" className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all text-center shadow-lg shadow-indigo-500/25">Start Free Trial</Link>
                         </div>
 
                         {/* Scale Plan */}
@@ -251,10 +263,10 @@ export default function LandingPage() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </section >
 
             {/* Resources Section */}
-            <section id="resources" className="py-24 relative">
+            < section id="resources" className="py-24 relative" >
                 <div className="max-w-7xl mx-auto px-6">
                     <div className="text-center mb-16">
                         <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
@@ -265,7 +277,7 @@ export default function LandingPage() {
                         </p>
                     </div>
                 </div>
-            </section>
+            </section >
 
             <footer className="border-t border-white/5 bg-[#020617] py-12">
                 <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -282,6 +294,6 @@ export default function LandingPage() {
                     </div>
                 </div>
             </footer>
-        </div>
+        </div >
     );
 }
