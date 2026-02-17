@@ -19,7 +19,7 @@ export class TermiiProvider implements SmsProvider {
         try {
             // Termii requires JSON body
             const body = {
-                to: payload.to,
+                to: Array.isArray(payload.to) ? payload.to.join(",") : payload.to,
                 from: this.senderId,
                 sms: payload.message,
                 type: "plain",

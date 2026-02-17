@@ -24,15 +24,20 @@ export class TwilioProvider implements SmsProvider {
         }
 
         try {
-            const result = await this.client.messages.create({
-                body: payload.message,
-                from: this.fromNumber,
-                to: payload.to
-            });
+            const recipients = Array.isArray(payload.to) ? payload.to : [payload.to];
+
+            // Twilio requires individual calls for multiple recipients unless using Messaging Service
+            const results = await Promise.all(recipients.map(to =>
+                this.client!.messages.create({
+                    body: payload.message,
+                    from: this.fromNumber,
+                    to
+                })
+            ));
 
             return {
                 success: true,
-                messageId: result.sid
+                messageId: results[0]?.sid
             };
         } catch (error: any) {
             console.error("Twilio Error:", error);

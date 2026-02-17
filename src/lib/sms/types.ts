@@ -1,6 +1,6 @@
 
 export interface SmsPayload {
-    to: string;       // E.164 format preferably (+234...)
+    to: string | string[];       // E.164 format or array of them
     message: string;
 }
 

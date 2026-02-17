@@ -1,30 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { getChurchHealthKPIs } from "@/app/actions/kpi";
-import { Sparkles, TrendingUp, Users, Wallet, Activity, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Sparkles, Users, Wallet, Activity } from "lucide-react";
 
-export default function ChurchHealthDashboard() {
-    const [data, setData] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
+interface ChurchHealthDashboardProps {
+    data: {
+        score: number;
+        insight: string;
+        metrics: {
+            attendance: { last: number };
+            finance: { monthly: number };
+            members: { newCount: number };
+        };
+    };
+}
 
-    useEffect(() => {
-        async function load() {
-            try {
-                const res = await getChurchHealthKPIs();
-                setData(res);
-            } catch (e) {
-                console.error(e);
-            } finally {
-                setLoading(false);
-            }
-        }
-        load();
-    }, []);
-
-    if (loading) return <div className="h-48 bg-slate-100 rounded-3xl animate-pulse" />;
-
-    if (!data) return null;
+export default function ChurchHealthDashboard({ data }: ChurchHealthDashboardProps) {
+    if (!data) return <div className="h-48 bg-slate-100 rounded-3xl animate-pulse" />;
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
@@ -52,7 +44,7 @@ export default function ChurchHealthDashboard() {
                             ))}
                         </div>
                         <div className="text-xs font-medium text-indigo-100">
-                            <strong>{data.metrics.members.new} new families</strong> joined this month.
+                            <strong>{data.metrics.members.newCount} new families</strong> joined this month.
                         </div>
                     </div>
                 </div>
@@ -83,7 +75,7 @@ export default function ChurchHealthDashboard() {
 
             {/* Quick Stats Column */}
             <div className="flex flex-col gap-4">
-                <div className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-indigo-200 transition-colors cursor-pointer">
+                <Link href="/admin/reports" className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-indigo-200 hover:shadow-md transition-all cursor-pointer">
                     <div>
                         <p className="text-slate-400 text-xs font-bold uppercase">Weekly Attendance</p>
                         <p className="text-2xl font-bold text-slate-900">{data.metrics.attendance.last}</p>
@@ -91,9 +83,9 @@ export default function ChurchHealthDashboard() {
                     <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Users className="w-5 h-5" />
                     </div>
-                </div>
+                </Link>
 
-                <div className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-emerald-200 transition-colors cursor-pointer">
+                <Link href="/admin/finance" className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer">
                     <div>
                         <p className="text-slate-400 text-xs font-bold uppercase">Monthly Giving</p>
                         <p className="text-2xl font-bold text-slate-900">${data.metrics.finance.monthly.toLocaleString()}</p>
@@ -101,7 +93,7 @@ export default function ChurchHealthDashboard() {
                     <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Wallet className="w-5 h-5" />
                     </div>
-                </div>
+                </Link>
             </div>
         </div>
     );

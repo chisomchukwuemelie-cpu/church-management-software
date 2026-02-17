@@ -56,9 +56,26 @@ export async function getChurchHealthKPIs(timeframe: KPITimeframe = "month") {
         where: { createdAt: { gte: range.start, lte: range.end } }
     });
 
-    // 2. Attendance (Mocking trend for now)
-    const avgAttendance = Math.floor(totalMembers * 0.75) || 120;
-    const lastServiceAttendance = 142;
+    // 2. Attendance (Real Data)
+    // Get average of last 4 weeks
+    const fourWeeksAgo = new Date();
+    fourWeeksAgo.setDate(fourWeeksAgo.getDate() - 28);
+
+    const recentReports = await prisma.serviceReport.findMany({
+        where: { date: { gte: fourWeeksAgo } },
+        select: { totalAttendance: true, menCount: true, womenCount: true }
+    });
+
+    // Calculate sum of adults (Men + Women) only
+    const totalAttendanceSum = recentReports.reduce((sum, r) => sum + (r.menCount + r.womenCount), 0);
+    const avgAttendance = recentReports.length > 0 ? Math.round(totalAttendanceSum / recentReports.length) : 0;
+
+    // Get last service attendance
+    const lastReport = await prisma.serviceReport.findFirst({
+        orderBy: { date: 'desc' }
+    });
+    // Use adults only for last service too
+    const lastServiceAttendance = lastReport ? (lastReport.menCount + lastReport.womenCount) : 0;
 
     // 3. Finance
     let monthlyIncome = 0;
@@ -81,7 +98,7 @@ export async function getChurchHealthKPIs(timeframe: KPITimeframe = "month") {
 
         monthlyIncome = incomeAgg?._sum?.amount || 0;
     } catch (e) {
-        monthlyIncome = 15420; // Mock fallback
+        monthlyIncome = 0; // No data fallback
     }
 
     // 4. Score
@@ -143,7 +160,8 @@ export async function getChurchKPIs(timeframe: KPITimeframe = "month"): Promise<
     });
 
     const totalServices = serviceReports.length || 1;
-    const avgWeekly = Math.round(serviceReports.reduce((acc, curr) => acc + curr.totalAttendance, 0) / totalServices);
+    // Exclude children from main attendance KPI
+    const avgWeekly = Math.round(serviceReports.reduce((acc, curr) => acc + (curr.menCount + curr.womenCount), 0) / totalServices);
 
     // Breakdown averages
     const avgMen = Math.round(serviceReports.reduce((acc, curr) => acc + curr.menCount, 0) / totalServices);

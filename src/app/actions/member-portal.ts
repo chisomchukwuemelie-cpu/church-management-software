@@ -8,8 +8,6 @@ export async function getMemberProfile() {
     if (!session || !session.user?.email) return null;
 
     try {
-        // Find member by email linked to the session user
-        // Assuming the auth user email matches the member email
         const member = await prisma.member.findFirst({
             where: { email: session.user.email },
             include: {
@@ -17,17 +15,9 @@ export async function getMemberProfile() {
                     include: {
                         members: true
                     }
-                },
-                attendances: {
-                    take: 5,
-                    orderBy: {
-                        event: { date: "desc" }
-                    },
-                    include: { event: true }
                 }
             }
         });
-
         return member;
     } catch (error) {
         console.error("Error fetching member profile:", error);
@@ -35,8 +25,52 @@ export async function getMemberProfile() {
     }
 }
 
+export async function getMemberDashboardData() {
+    const session = await auth();
+    if (!session || !session.user?.email || !session.user?.tenantId) return null;
+
+    try {
+        const email = session.user.email;
+        const tenantId = session.user.tenantId;
+
+        const [member, liveStatus, devotional, nextEvent] = await Promise.all([
+            prisma.member.findFirst({
+                where: { email, tenantId },
+                include: { household: true }
+            }),
+            prisma.event.findFirst({
+                where: {
+                    tenantId,
+                    date: { gte: new Date(Date.now() - 3600000) } // Started in last hour
+                },
+                orderBy: { date: "asc" }
+            }),
+            prisma.devotional.findFirst({
+                where: { tenantId },
+                orderBy: { date: "desc" }
+            }),
+            prisma.event.findFirst({
+                where: {
+                    tenantId,
+                    date: { gt: new Date() }
+                },
+                orderBy: { date: "asc" }
+            })
+        ]);
+
+        return {
+            member,
+            isLive: liveStatus ? true : false,
+            liveEvent: liveStatus,
+            devotional,
+            nextEvent
+        };
+    } catch (error) {
+        console.error("Error fetching dashboard data:", error);
+        return null;
+    }
+}
+
 export async function getMemberQRCode(memberId: string) {
-    // In a real app, this might generate a signed token.
-    // For now, we just return the ID which the frontend will convert to QR.
     return memberId;
 }

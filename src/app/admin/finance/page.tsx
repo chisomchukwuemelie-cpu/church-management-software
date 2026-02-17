@@ -11,11 +11,16 @@ import {
     Plus,
     Filter,
     Calendar,
-    Wallet
+    Wallet,
+    Download,
+    FileText
 } from "lucide-react";
+import Link from "next/link";
 import { getFinancialSummary, getFinanceTrends, createTransaction, FinancePeriod } from "@/app/actions/finance";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { generateReceipt } from "@/lib/utils/receipt-generator";
+import { getTransactionForReceipt } from "@/app/actions/financial-intelligence";
 
 const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#06b6d4'];
 
@@ -79,6 +84,34 @@ export default function FinancePage() {
         t.type.toLowerCase().includes(searchTerm.toLowerCase())
     ) || [];
 
+    const handleDownloadReceipt = async (transactionId: string) => {
+        try {
+            toast.loading("Preparing receipt...", { id: "receipt" });
+            const data = await getTransactionForReceipt(transactionId);
+            if (!data) throw new Error("Transaction not found");
+
+            generateReceipt({
+                id: data.id,
+                amount: data.amount,
+                type: data.type,
+                date: data.date,
+                description: data.description || "",
+                member: data.member ? {
+                    firstName: data.member.firstName,
+                    lastName: data.member.lastName,
+                    email: data.member.email || ""
+                } : null,
+                tenant: {
+                    name: data.tenant?.name || "Church",
+                    logo: data.tenant?.logo || null
+                }
+            });
+            toast.success("Receipt downloaded", { id: "receipt" });
+        } catch (error) {
+            toast.error("Failed to generate receipt", { id: "receipt" });
+        }
+    };
+
     const handleExport = () => {
         if (!summary?.recentTransactions) return;
 
@@ -115,6 +148,9 @@ export default function FinancePage() {
                     <div className="flex bg-white p-1 rounded-lg border border-slate-200">
                         <button onClick={() => setView('OVERVIEW')} className={`px-4 py-2 text-sm font-bold rounded-md transition-all ${view === 'OVERVIEW' ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Overview</button>
                         <button onClick={() => setView('LEDGER')} className={`px-4 py-2 text-sm font-bold rounded-md transition-all ${view === 'LEDGER' ? "bg-slate-900 text-white shadow-sm" : "text-slate-500 hover:text-slate-900"}`}>Ledger / Reports</button>
+                        <Link href="/admin/finance/overview" className="px-4 py-2 text-sm font-bold rounded-md text-indigo-600 hover:bg-indigo-50 transition-all flex items-center gap-2 border-l border-slate-100 ml-1">
+                            <TrendingUp size={14} /> Smart Insights
+                        </Link>
                     </div>
 
                     <div className="flex bg-white p-1 rounded-lg border border-slate-200">
@@ -373,7 +409,18 @@ export default function FinancePage() {
                                         <td className="px-6 py-4 text-slate-500 font-medium">{t.category}</td>
                                         <td className="px-6 py-4 text-slate-600">{t.description || "-"}</td>
                                         <td className={`px-6 py-4 text-right font-bold ${t.category === 'INCOME' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                                            {t.category === 'INCOME' ? "+" : "-"}${t.amount.toLocaleString()}
+                                            <div className="flex items-center justify-end gap-3">
+                                                <span>{t.category === 'INCOME' ? "+" : "-"}${t.amount.toLocaleString()}</span>
+                                                {t.category === 'INCOME' && t.status === 'COMPLETED' && (
+                                                    <button
+                                                        onClick={() => handleDownloadReceipt(t.id)}
+                                                        className="p-2 hover:bg-slate-100 rounded-lg text-slate-400 hover:text-indigo-600 transition-colors"
+                                                        title="Download Receipt"
+                                                    >
+                                                        <FileText size={16} />
+                                                    </button>
+                                                )}
+                                            </div>
                                         </td>
                                     </tr>
                                 )) : (

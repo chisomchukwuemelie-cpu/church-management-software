@@ -79,8 +79,8 @@ export default function SystemAdminPage() {
                         key={tab}
                         onClick={() => setActiveTab(tab)}
                         className={`px-6 py-3 text-sm font-bold border-b-2 transition-colors ${activeTab === tab
-                                ? "border-red-600 text-red-600"
-                                : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"
+                            ? "border-red-600 text-red-600"
+                            : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"
                             }`}
                     >
                         {tab}

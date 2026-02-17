@@ -49,7 +49,8 @@ export async function getFinancialSummary(period: FinancePeriod = "MONTHLY") {
                 gte: startDate,
                 lte: endDate
             },
-            status: { not: "VOID" }
+            status: { not: "VOID" },
+            tenantId: session.user.tenantId
         },
         orderBy: { date: "desc" }
     });
@@ -101,7 +102,8 @@ export async function getFinancialSummary(period: FinancePeriod = "MONTHLY") {
                 gte: prevStartDate,
                 lte: prevEndDate
             },
-            status: { not: "VOID" }
+            status: { not: "VOID" },
+            tenantId: session.user.tenantId
         }
     });
 
@@ -139,7 +141,8 @@ export async function getFinanceTrends(range: "6_MONTHS" | "1_YEAR" = "6_MONTHS"
     const transactions = await prisma.transaction.findMany({
         where: {
             date: { gte: startDate },
-            status: { not: "VOID" }
+            status: { not: "VOID" },
+            tenantId: session.user.tenantId
         },
         select: { date: true, amount: true, category: true }
     });
@@ -173,13 +176,18 @@ export async function createTransaction(data: {
     date?: Date;
 }) {
     const session = await auth();
+    if (!session || !session.user) {
+        return { success: false, error: "Unauthorized" };
+    }
     // Allow anonymous giving? Maybe, but for "Member Hub" we expect auth.
-    // If not auth, we just don't link memberId.
 
     let memberId = undefined;
     if (session?.user?.email) {
         const member = await prisma.member.findFirst({
-            where: { email: session.user.email },
+            where: {
+                email: session.user.email,
+                tenantId: session.user.tenantId
+            },
             select: { id: true }
         });
         if (member) memberId = member.id;
@@ -191,7 +199,8 @@ export async function createTransaction(data: {
                 ...data,
                 date: data.date || new Date(),
                 status: "COMPLETED",
-                memberId // Link to member if found
+                memberId, // Link to member if found
+                tenantId: session.user.tenantId
             }
         });
         revalidatePath("/app/give");
@@ -208,7 +217,10 @@ export async function voidTransaction(id: string) {
 
     try {
         await prisma.transaction.update({
-            where: { id },
+            where: {
+                id,
+                tenantId: session.user.tenantId
+            },
             data: { status: "VOID" }
         });
         revalidatePath("/app/give");
@@ -224,7 +236,10 @@ export async function getMemberTransactions() {
     if (!session?.user?.email) return [];
 
     const member = await prisma.member.findFirst({
-        where: { email: session.user.email },
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId
+        },
         select: { id: true }
     });
 
@@ -245,7 +260,10 @@ export async function getMemberFinancialSummary() {
     if (!session?.user?.email) return { totalGiven: 0, lastGiftDate: null };
 
     const member = await prisma.member.findFirst({
-        where: { email: session.user.email },
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId
+        },
         select: { id: true }
     });
 
@@ -271,5 +289,108 @@ export async function getMemberFinancialSummary() {
     return {
         totalGiven,
         lastGiftDate: lastGift?.date || null
+    };
+}
+
+// 5. ADVANCED ANALYTICS (Phase 12)
+export async function getFundBreakdown(period: "MONTHLY" | "YEARLY" = "MONTHLY") {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
+    const now = new Date();
+    const startDate = period === "MONTHLY" ? startOfMonth(now) : startOfYear(now);
+
+    const transactions = await prisma.transaction.findMany({
+        where: {
+            tenantId: session.user.tenantId,
+            category: "INCOME",
+            status: "COMPLETED",
+            date: { gte: startDate }
+        }
+    });
+
+    const breakdown: Record<string, number> = {};
+    transactions.forEach(t => {
+        const type = t.type || "Other";
+        breakdown[type] = (breakdown[type] || 0) + t.amount;
+    });
+
+    return Object.entries(breakdown).map(([name, value]) => ({ name, value }));
+}
+
+export async function getDonorRetention() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { active: 0, lapsed: 0, retentionRate: 0 };
+
+    const tenantId = session.user.tenantId;
+    const now = new Date();
+    const ninetyDaysAgo = subMonths(now, 3);
+    const oneYearAgo = subMonths(now, 12);
+    const startOfCurrentYear = startOfYear(now);
+    const startOfLastYear = startOfYear(subMonths(now, 12));
+    const endOfLastYear = endOfYear(subMonths(now, 12));
+
+    // 1. Active Donors (Gave in last 90 days)
+    const activeDonors = await prisma.transaction.groupBy({
+        by: ['memberId'],
+        where: {
+            tenantId,
+            category: "INCOME",
+            status: "COMPLETED",
+            date: { gte: ninetyDaysAgo },
+            memberId: { not: null }
+        }
+    });
+
+    // 2. Lapsed Donors (Gave Last Year but NOT This Year)
+    // Get Last Year's Donors
+    const lastYearDonors = await prisma.transaction.groupBy({
+        by: ['memberId'],
+        where: {
+            tenantId,
+            category: "INCOME",
+            status: "COMPLETED",
+            date: { gte: startOfLastYear, lte: endOfLastYear },
+            memberId: { not: null }
+        }
+    });
+
+    // Get This Year's Donors
+    const thisYearDonors = await prisma.transaction.groupBy({
+        by: ['memberId'],
+        where: {
+            tenantId,
+            category: "INCOME",
+            status: "COMPLETED",
+            date: { gte: startOfCurrentYear },
+            memberId: { not: null }
+        }
+    });
+
+    const lastYearIds = new Set(lastYearDonors.map(d => d.memberId));
+    const thisYearIds = new Set(thisYearDonors.map(d => d.memberId));
+
+    // Count Lapsed (In Last Year but NOT This Year)
+    let lapsedCount = 0;
+    lastYearIds.forEach(id => {
+        if (id && !thisYearIds.has(id)) lapsedCount++;
+    });
+
+    // Retention Rate (Donors from last year who also gave this year)
+    // Formula: (Retained Donors / Total Donors Last Year) * 100
+    let retainedCount = 0;
+    lastYearIds.forEach(id => {
+        if (id && thisYearIds.has(id)) retainedCount++;
+    });
+
+    const retentionRate = lastYearIds.size > 0
+        ? Math.round((retainedCount / lastYearIds.size) * 100)
+        : 0; // Avoid NaN
+
+    return {
+        active: activeDonors.length,
+        lapsed: lapsedCount,
+        retentionRate,
+        totalDonorsLastYear: lastYearIds.size
     };
 }

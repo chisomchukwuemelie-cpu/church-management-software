@@ -11,7 +11,8 @@ export default async function BillingPage() {
     const plan = subscription?.plan;
     const smsLimit = usage?.smsLimit || 0;
     const usedSms = usage?.usedSms || 0;
-    const smsPercent = Math.min(100, Math.round((usedSms / (typeof smsLimit === 'number' && typeof smsLimit !== 'string' ? smsLimit : 1)) * 100));
+    const smsPercentRaw = (usedSms / (smsLimit || 1)) * 100;
+    const smsPercent = isNaN(smsPercentRaw) ? 0 : Math.min(100, Math.round(smsPercentRaw));
 
     return (
         <div className="p-8 max-w-5xl mx-auto">

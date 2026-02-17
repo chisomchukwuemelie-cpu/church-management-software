@@ -9,16 +9,29 @@ import {
     FileDown,
     Users,
     ChevronDown,
-    MapPin,
-    Calendar,
-    Phone,
-    Mail
+    Mail,
+    Phone
 } from "lucide-react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { getPeople } from "@/app/actions/people";
+import { getPeople, getMemberMetrics } from "@/app/actions/people";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { BulkImportModal } from "@/components/people/BulkImportModal";
+import { MemberStats } from "@/components/people/MemberStats";
+import { MemberFilters } from "@/components/people/MemberFilters";
+import { Protect } from "@/components/admin/Protect";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { deletePerson } from "@/app/actions/people";
+import { toast } from "sonner";
 // import { formatDate } from "@/lib/utils"; 
+
 
 export default function PeopleDirectoryPage() {
     const [people, setPeople] = useState<any[]>([]);
@@ -27,21 +40,87 @@ export default function PeopleDirectoryPage() {
     const [page, setPage] = useState(1);
     const [total, setTotal] = useState(0);
 
-    const loadPeople = async () => {
+    // New State
+    const [metrics, setMetrics] = useState<any>(null);
+    const [filters, setFilters] = useState<{ status: string[], gender: string[] }>({
+        status: [],
+        gender: []
+    });
+
+    const loadData = async () => {
         setLoading(true);
-        const res = await getPeople({ page, search });
+        // Load People
+        // We pass the new filters object
+        const res = await getPeople({
+            page,
+            search,
+            limit: 50,
+            filters
+        });
         setPeople(res.members);
         setTotal(res.total);
+
+        // Load Metrics (Only needs to happen once or on major changes, but fine here)
+        const stats = await getMemberMetrics();
+        setMetrics(stats);
+
         setLoading(false);
     };
 
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to delete this person?")) return;
+
+        const res = await deletePerson(id);
+        if (res.success) {
+            toast.success("Person deleted");
+            loadData();
+        } else {
+            toast.error(res.error || "Failed to delete");
+        }
+    };
+
+    const handleExport = () => {
+        // Convert current data (or fetch all) to CSV
+        // For simplicity, we'll export the current view or fetching all could be a separate server action
+        // Let's just export visible for now, or fetch all in background.
+        // Better: Fetch all with current filters for export.
+
+        // Quick implementation:
+        const headers = ["First Name", "Last Name", "Email", "Phone", "Status", "Gender", "Household"];
+        const rows = people.map(p => [
+            p.firstName,
+            p.lastName,
+            p.email || "",
+            p.phone || "",
+            p.status,
+            p.gender || "",
+            p.household?.name || ""
+        ]);
+
+        const csvContent = [
+            headers.join(","),
+            ...rows.map(row => row.map(cell => `"${cell}"`).join(",")) // Quote cells to handle commas
+        ].join("\n");
+
+        const blob = new Blob([csvContent], { type: "text/csv" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `people-export-${format(new Date(), "yyyy-MM-dd")}.csv`;
+        a.click();
+    };
+
     useEffect(() => {
-        // Debounce search could go here
         const timer = setTimeout(() => {
-            loadPeople();
+            loadData();
         }, 300);
         return () => clearTimeout(timer);
-    }, [search, page]);
+    }, [search, page, filters]); // Reload when filters change
+
+    const handleFilterChange = (key: "status" | "gender", value: string[]) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+        setPage(1); // Reset to page 1 on filter change
+    };
 
     return (
         <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -52,10 +131,14 @@ export default function PeopleDirectoryPage() {
                     <p className="text-slate-500">Manage members, visitors, and households.</p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors">
+                    <button
+                        onClick={handleExport}
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+                    >
                         <FileDown className="w-4 h-4" />
                         Export
                     </button>
+                    <BulkImportModal />
                     <Link
                         href="/admin/people/new"
                         className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
@@ -66,12 +149,8 @@ export default function PeopleDirectoryPage() {
                 </div>
             </div>
 
-            {/* Metrics (Optional placeholder) */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <MetricCard icon={Users} label="Total People" value={total.toString()} />
-                <MetricCard icon={UserPlus} label="New This Month" value="12" color="text-emerald-600" bg="bg-emerald-50" />
-                <MetricCard icon={Phone} label="Contactable" value="85%" color="text-blue-600" bg="bg-blue-50" />
-            </div>
+            {/* Metrics */}
+            <MemberStats metrics={metrics} loading={loading && !metrics} />
 
             {/* Filters & Search */}
             <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -85,11 +164,8 @@ export default function PeopleDirectoryPage() {
                         onChange={(e) => setSearch(e.target.value)}
                     />
                 </div>
-                <button className="flex items-center gap-2 px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 text-slate-600">
-                    <Filter className="w-4 h-4" />
-                    Filters
-                    <ChevronDown className="w-3 h-3 ml-1 opacity-50" />
-                </button>
+
+                <MemberFilters filters={filters} onFilterChange={handleFilterChange} />
             </div>
 
             {/* Premium Data Table */}
@@ -97,6 +173,7 @@ export default function PeopleDirectoryPage() {
                 <table className="w-full text-left text-sm">
                     <thead className="bg-slate-50/50 border-b border-slate-200 text-slate-500">
                         <tr>
+                            <th className="px-6 py-4 font-medium">#</th>
                             <th className="px-6 py-4 font-medium">Name & Identity</th>
                             <th className="px-6 py-4 font-medium">Contact</th>
                             <th className="px-6 py-4 font-medium">Status</th>
@@ -118,7 +195,7 @@ export default function PeopleDirectoryPage() {
                             ))
                         ) : people.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
                                     <div className="flex flex-col items-center gap-2">
                                         <Users className="w-8 h-8 opacity-20" />
                                         <p>No people found matching your criteria.</p>
@@ -126,8 +203,11 @@ export default function PeopleDirectoryPage() {
                                 </td>
                             </tr>
                         ) : (
-                            people.map((person) => (
+                            people.map((person, index) => (
                                 <tr key={person.id} className="group hover:bg-slate-50/50 transition-colors">
+                                    <td className="px-6 py-4 text-slate-500 font-mono text-xs">
+                                        {person.memberCode || (page - 1) * 50 + index + 1}
+                                    </td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10 border border-slate-100">
@@ -142,6 +222,9 @@ export default function PeopleDirectoryPage() {
                                                 </Link>
                                                 <div className="flex items-center gap-2 text-xs text-slate-500">
                                                     {person.occupation || "No occupation"}
+                                                    {person.gender && (
+                                                        <span className="bg-slate-100 px-1 rounded text-[10px] text-slate-500">{person.gender[0]}</span>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>
@@ -170,9 +253,31 @@ export default function PeopleDirectoryPage() {
                                         )}
                                     </td>
                                     <td className="px-6 py-4 text-right">
-                                        <button className="p-2 hover:bg-slate-200 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
-                                            <MoreHorizontal className="w-4 h-4" />
-                                        </button>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <button className="p-2 hover:bg-slate-200 rounded-lg text-slate-400 hover:text-slate-600 transition-colors">
+                                                    <MoreHorizontal className="w-4 h-4" />
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem asChild>
+                                                    <Link href={`/admin/people/${person.id}`}>View Profile</Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem asChild>
+                                                    <Link href={`/admin/people/${person.id}/edit`}>Edit Profile</Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuSeparator />
+                                                <Protect permission="member.delete">
+                                                    <DropdownMenuItem
+                                                        className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                                                        onClick={() => handleDelete(person.id)}
+                                                    >
+                                                        Delete
+                                                    </DropdownMenuItem>
+                                                </Protect>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
                                     </td>
                                 </tr>
                             ))
@@ -204,19 +309,7 @@ export default function PeopleDirectoryPage() {
     );
 }
 
-function MetricCard({ icon: Icon, label, value, color = "text-slate-600", bg = "bg-slate-50" }: any) {
-    return (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-            <div className={`p-3 rounded-lg ${bg} ${color}`}>
-                <Icon className="w-5 h-5" />
-            </div>
-            <div>
-                <p className="text-sm font-medium text-slate-500">{label}</p>
-                <p className="text-2xl font-bold text-slate-900">{value}</p>
-            </div>
-        </div>
-    )
-}
+
 
 function Badge({ status }: { status: string }) {
     const styles: Record<string, string> = {

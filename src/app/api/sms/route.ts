@@ -6,42 +6,54 @@ export async function POST(req: Request) {
         const body = await req.json();
         const { recipientType, recipientFilter, body: messageBody } = body;
 
+        let recipientNumbers: string[] = [];
         let recipientCount = 0;
 
-        // Logic to calculate recipient count based on filter
-        // In a real app, this would query the Member table
-        // For now, we'll estimate or count real members
+        // Logic to calculate recipient count and fetch numbers based on filter
         if (recipientType === 'ALL') {
-            recipientCount = await prisma.member.count();
+            const members = await prisma.member.findMany({ select: { phone: true } });
+            recipientNumbers = members.map(m => m.phone).filter(Boolean) as string[];
         } else if (recipientType === 'DEPARTMENT') {
-            recipientCount = await prisma.departmentMember.count({
-                where: { departmentId: recipientFilter }
+            const members = await prisma.departmentMember.findMany({
+                where: { departmentId: recipientFilter },
+                include: { member: { select: { phone: true } } }
             });
+            recipientNumbers = members.map(m => m.member.phone).filter(Boolean) as string[];
         } else if (recipientType === 'WORKERS') {
-            recipientCount = await prisma.member.count({
-                where: { status: 'WORKER' }
+            const members = await prisma.member.findMany({
+                where: { status: 'WORKER' },
+                select: { phone: true }
             });
-        } else if (recipientType === 'LEADERS') {
-            recipientCount = await prisma.member.count({
-                where: { status: 'LEADER' } // Note: The schema has 'LEADER' in status enum comment
+            recipientNumbers = members.map(m => m.phone).filter(Boolean) as string[];
+        } else if (recipientType === 'REGULAR') {
+            const members = await prisma.member.findMany({
+                where: { status: 'REGULAR' },
+                select: { phone: true }
             });
+            recipientNumbers = members.map(m => m.phone).filter(Boolean) as string[];
         } else if (recipientType === 'BIRTHDAY') {
             const today = new Date();
-            // Prisma doesn't always support date function filtering easily across all DBs, 
-            // but for SQLite/Postgres we can often do raw queries or fetch-and-filter 
-            // for simple cases. For a small church app, fetch-and-filter is safe.
-
-            // However, let's try to do it efficiently if possible. 
-            // Since we only need the count for log purposes right now:
-            const allMembers = await prisma.member.findMany({
-                select: { dob: true }
-            });
-
-            recipientCount = allMembers.filter(m => {
+            const allMembers = await prisma.member.findMany({ select: { phone: true, dob: true } });
+            recipientNumbers = allMembers.filter(m => {
                 if (!m.dob) return false;
                 const d = new Date(m.dob);
                 return d.getDate() === today.getDate() && d.getMonth() === today.getMonth();
-            }).length;
+            }).map(m => m.phone).filter(Boolean) as string[];
+        }
+
+        recipientCount = recipientNumbers.length;
+
+        // Actually send the message if there are recipients
+        let sendResult = { success: true, messageId: undefined as string | undefined };
+        if (recipientNumbers.length > 0) {
+            const { smsClient } = await import('@/lib/sms/client');
+            // Check if Termii or Twilio
+            const provider = process.env.SMS_PROVIDER?.toUpperCase();
+
+            // Termii/Twilio usually handles bulk or we loop if the provider client is simple
+            // Our updated TermiiProvider handles arrays
+            const result = await smsClient.send(recipientNumbers.join(","), messageBody);
+            sendResult = { success: result.success, messageId: result.messageId };
         }
 
         // Create the message log
@@ -51,7 +63,7 @@ export async function POST(req: Request) {
                 recipientFilter,
                 recipientCount,
                 body: messageBody,
-                status: 'SENT', // Assuming success for now
+                status: sendResult.success ? 'SENT' : 'FAILED',
             }
         });
 

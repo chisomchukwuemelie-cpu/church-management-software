@@ -1,16 +1,31 @@
+
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { format } from "date-fns";
-import { Megaphone, Plus, Trash2, Calendar, LayoutTemplate } from "lucide-react";
-import { createAnnouncement } from "@/app/actions/communications";
+import { Megaphone, Plus, Trash2, Calendar, LayoutTemplate, Loader2 } from "lucide-react";
+import { createAnnouncement, getAnnouncements, deleteAnnouncement } from "@/app/actions/communications";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AnnouncementsTab() {
     const [isCreating, setIsCreating] = useState(false);
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
+    const [announcements, setAnnouncements] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const loadAnnouncements = async () => {
+        setLoading(true);
+        const data = await getAnnouncements();
+        setAnnouncements(data);
+        setLoading(false);
+    };
+
+    useEffect(() => {
+        loadAnnouncements();
+    }, []);
 
     const [formData, setFormData] = useState({
         title: "",
@@ -35,10 +50,23 @@ export default function AnnouncementsTab() {
                 toast.success("Announcement published!");
                 setIsCreating(false);
                 setFormData({ title: "", content: "", scope: "GLOBAL", expiresAt: "" });
+                loadAnnouncements();
             } else {
                 toast.error("Failed to publish announcement.");
             }
         });
+    };
+
+    const handleDelete = async (id: string) => {
+        if (!confirm("Are you sure you want to delete this announcement?")) return;
+
+        const res = await deleteAnnouncement(id);
+        if (res.success) {
+            toast.success("Announcement deleted");
+            loadAnnouncements();
+        } else {
+            toast.error("Failed to delete");
+        }
     };
 
     return (
@@ -126,12 +154,53 @@ export default function AnnouncementsTab() {
                 </div>
             )}
 
-            {/* List would go here - fetching in client or passing prop */}
-            <div className="p-12 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
-                <LayoutTemplate className="w-12 h-12 mx-auto mb-2 opacity-50" />
-                <p>Use the "New Announcement" button to create content.</p>
-                <p className="text-xs mt-1">Select "Dashboard Banner" scope to feature on the Mobile App.</p>
-            </div>
+            {/* List */}
+            {loading ? (
+                <div className="space-y-4">
+                    {[1, 2, 3].map(i => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+                </div>
+            ) : announcements.length === 0 ? (
+                <div className="p-12 text-center text-slate-400 border border-dashed border-slate-200 rounded-2xl">
+                    <LayoutTemplate className="w-12 h-12 mx-auto mb-2 opacity-50" />
+                    <p>No announcements found.</p>
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4">
+                    {announcements.map((item) => (
+                        <div key={item.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-start group hover:border-indigo-200 transition-all">
+                            <div className="flex gap-4">
+                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${item.scope === 'BANNER' ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600'}`}>
+                                    <Megaphone className="w-6 h-6" />
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2 mb-1">
+                                        <h3 className="font-bold text-slate-900">{item.title}</h3>
+                                        {item.scope === 'BANNER' && <span className="text-[10px] px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full font-bold">BANNER</span>}
+                                        <span className="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full font-bold uppercase">{item.scope}</span>
+                                    </div>
+                                    <p className="text-sm text-slate-600 mb-2 line-clamp-2">{item.content}</p>
+                                    <div className="flex items-center gap-4 text-xs text-slate-400">
+                                        <span>Posted {format(new Date(item.createdAt), "MMM d, yyyy")}</span>
+                                        {item.expiresAt && (
+                                            <span className="flex items-center gap-1 text-amber-600">
+                                                <Calendar className="w-3 h-3" />
+                                                Expires {format(new Date(item.expiresAt), "MMM d")}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => handleDelete(item.id)}
+                                className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                            >
+                                <Trash2 className="w-4 h-4" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
+

@@ -8,15 +8,22 @@ export async function GET() {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     try {
-        let settings = await prisma.settings.findFirst();
+        const tenantId = (session.user as any).tenantId;
+
+        // 1. GET Settings for current tenant
+        let settings = await prisma.settings.findFirst({
+            where: { tenantId }
+        });
 
         if (!settings) {
+            // Default initialization if missing
             settings = await prisma.settings.create({
                 data: {
-                    firstName: "Lumina",
-                    lastName: "Admin",
-                    email: "admin@lumina.org",
-                    bio: "Welcome to Lumina Church OS.",
+                    tenantId,
+                    firstName: session.user?.name?.split(' ')[0] || "Admin",
+                    lastName: session.user?.name?.split(' ')[1] || "",
+                    email: session.user?.email || "",
+                    bio: "Welcome to your Church OS.",
                     emailDigest: true,
                     newMemberAlerts: true,
                     eventReminders: false,
@@ -38,7 +45,9 @@ export async function POST(req: Request) {
     if (!session) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
     try {
+        const tenantId = (session.user as any).tenantId;
         const body = await req.json();
         const {
             firstName, lastName, bio, email,
@@ -47,8 +56,9 @@ export async function POST(req: Request) {
             facebook, instagram, youtube, twitter, whatsapp
         } = body;
 
-        // Find the first record to update, or create if missing (though GET should handle creation)
-        const existing = await prisma.settings.findFirst();
+        const existing = await prisma.settings.findFirst({
+            where: { tenantId }
+        });
 
         let settings;
         if (existing) {
@@ -64,6 +74,7 @@ export async function POST(req: Request) {
         } else {
             settings = await prisma.settings.create({
                 data: {
+                    tenantId,
                     firstName, lastName, bio, email,
                     emailDigest, newMemberAlerts, eventReminders, systemUpdates,
                     darkMode,

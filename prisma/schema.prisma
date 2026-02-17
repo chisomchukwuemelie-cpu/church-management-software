@@ -5,7 +5,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -39,6 +39,10 @@ model Tenant {
   appointments  Appointment[]
   
   subscription  Subscription?
+
+  auditLogs     AuditLog[]
+  roles         Role[]
+  smsTemplates  SmsTemplate[]
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -78,7 +82,10 @@ model User {
   name          String?
   email         String    @unique
   passwordHash  String
-  role          String    @default("USER") // ADMIN, USER
+  role          String    @default("USER") // ADMIN, USER (Legacy)
+  
+  roleId        String?
+  userRole      Role?     @relation(fields: [roleId], references: [id])
   
   tenantId      String?
   tenant        Tenant?   @relation(fields: [tenantId], references: [id])
@@ -132,6 +139,7 @@ model Member {
   householdId   String?
   household     Household? @relation(fields: [householdId], references: [id])
   isHouseholdHead Boolean @default(false)
+  isVIP         Boolean   @default(false) // For Pastors/Leaders to exclude from attrition/risk logic
 
   // Relations
   departmentMembers DepartmentMember[]
@@ -139,6 +147,7 @@ model Member {
   homeCell         HomeCell?         @relation(fields: [homeCellId], references: [id])
   
   attendances      Attendance[]
+  volunteers       VolunteerAssignment[]
   transactions     Transaction[]
   notes            Note[]
   chatMessages     ChatMessage[]
@@ -239,12 +248,33 @@ model Event {
   
   attendances Attendance[]
   reports     MeetingReport[]
+  volunteers  VolunteerAssignment[]
   
   tenantId    String?
   tenant      Tenant?  @relation(fields: [tenantId], references: [id])
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model VolunteerAssignment {
+  id          String   @id @default(uuid())
+  eventId     String
+  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  
+  role        String   // e.g. "Lead Usher", "Backup Singer", "Sound Tech"
+  status      String   @default("PENDING") // PENDING, CONFIRMED, DECLINED
+  notes       String?
+  
+  tenantId    String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([eventId, memberId, role])
 }
 
 model MeetingReport {
@@ -346,9 +376,20 @@ model Message {
   
   tenantId        String?
   tenant          Tenant?  @relation(fields: [tenantId], references: [id])
-
-  createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+}
+
+model SmsTemplate {
+  id        String   @id @default(uuid())
+  name      String
+  category  String   @default("GENERAL") // WELCOME, EVENT, FINANCIAL, EMERGENCY
+  body      String
+  
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Task {
@@ -565,4 +606,60 @@ model Appointment {
 
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  action      String   // CREATE, UPDATE, DELETE, LOGIN, ERROR
+  entity      String   // Member, Event, Transaction, etc.
+  entityId    String?  // ID of the affected record
+  details     String?  // JSON string of changes
+  ipAddress   String?
+  userAgent   String?
+  
+  actorId     String?  // User ID who performed action
+  actorName   String?  // Cached name for display
+  
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
+  createdAt   DateTime @default(now())
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  isSystem    Boolean  @default(false) // Cannot be deleted if true
+  
+  permissions RolePermission[]
+  users       User[]
+  
+  tenantId    String?
+  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Permission {
+  id          String   @id @default(uuid())
+  action      String   @unique // e.g., "member.create", "finance.view"
+  description String?
+  
+  roles       RolePermission[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model RolePermission {
+  id           String     @id @default(uuid())
+  roleId       String
+  permissionId String
+
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
 }

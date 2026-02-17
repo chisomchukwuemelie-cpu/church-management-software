@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getMemberProfile } from "@/app/actions/member-portal";
 import { format } from "date-fns";
 import { signOut } from "next-auth/react";
+import MemberQRCode from "@/components/pwa/MemberQRCode";
 
 export default function ProfilePage() {
     const [member, setMember] = useState<any>(null);
@@ -62,14 +63,9 @@ export default function ProfilePage() {
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
 
                 <div className="flex flex-col md:flex-row items-center gap-8 relative z-10">
-                    <div className="bg-white p-4 rounded-2xl shadow-lg transform group-hover:scale-105 transition-transform duration-300">
-                        {/* QR Code using Public API for Demo */}
-                        <img
-                            src={`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${member.id}`}
-                            alt="Check-in QR Code"
-                            className="w-32 h-32 md:w-40 md:h-40 mix-blend-multiply opacity-90"
-                        />
-                    </div>
+                    {/* QR Code */}
+                    <MemberQRCode memberId={member.id} />
+
                     <div className="text-center md:text-left flex-1 space-y-2">
                         <div className="flex items-center justify-center md:justify-start gap-2 text-indigo-200 text-xs font-bold uppercase tracking-widest">
                             <QrCode className="w-4 h-4" />
@@ -129,7 +125,7 @@ export default function ProfilePage() {
                     Sign Out
                 </button>
             </div>
-        </div>
+        </div >
     );
 }
 

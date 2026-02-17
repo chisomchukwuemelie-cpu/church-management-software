@@ -20,16 +20,22 @@ export const metadata: Metadata = {
   manifest: "/manifest.json"
 };
 
-export default function RootLayout({
+import { auth } from "@/auth";
+import { getUserPermissions } from "@/lib/permissions";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const session = await auth();
+  const permissions = session?.user?.id ? await getUserPermissions(session.user.id) : [];
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased h-full`}>
         <Providers>
-          <LayoutWrapper>
+          <LayoutWrapper permissions={permissions}>
             {children}
           </LayoutWrapper>
         </Providers>

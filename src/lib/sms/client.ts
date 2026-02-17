@@ -11,23 +11,47 @@ class MockProvider implements SmsProvider {
 }
 
 export class SmsClient {
-    private provider: SmsProvider;
+    private providers: SmsProvider[] = [];
 
     constructor() {
-        const providerType = process.env.SMS_PROVIDER?.toUpperCase();
+        const primary = process.env.SMS_PROVIDER?.toUpperCase();
 
-        if (providerType === "TWILIO") {
-            this.provider = new TwilioProvider();
-        } else if (providerType === "TERMII") {
-            this.provider = new TermiiProvider();
-        } else {
-            console.warn("No valid SMS_PROVIDER configured (TWILIO/TERMII). Using Mock.");
-            this.provider = new MockProvider();
+        // Initialize based on preferred order or configuration
+        if (primary === "TERMII") {
+            this.providers.push(new TermiiProvider());
+        } else if (primary === "TWILIO") {
+            this.providers.push(new TwilioProvider());
+        }
+
+        // Add fallback if primary is not the other one
+        if (primary === "TERMII" && process.env.TWILIO_ACCOUNT_SID) {
+            this.providers.push(new TwilioProvider());
+        } else if (primary === "TWILIO" && process.env.TERMII_API_KEY) {
+            this.providers.push(new TermiiProvider());
+        }
+
+        // Always have a mock as the ultimate safety if nothing is configured
+        if (this.providers.length === 0) {
+            console.warn("No valid SMS providers configured. Using Mock.");
+            this.providers.push(new MockProvider());
         }
     }
 
     async send(to: string, message: string): Promise<SmsResult> {
-        return this.provider.send({ to, message });
+        let lastError: any;
+
+        for (const provider of this.providers) {
+            try {
+                const result = await provider.send({ to, message });
+                if (result.success) return result;
+                lastError = "Provider returned failure";
+            } catch (error) {
+                lastError = error;
+                console.error(`SMS Provider Failure:`, error);
+            }
+        }
+
+        return { success: false, error: lastError?.toString() || "All providers failed" };
     }
 }
 

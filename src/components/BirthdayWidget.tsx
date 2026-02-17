@@ -25,6 +25,8 @@ export function BirthdayWidget() {
 
     if (birthdays.length === 0) return null;
 
+    const currentMonthName = new Date().toLocaleString('default', { month: 'short' });
+
     return (
         <div className="bg-gradient-to-br from-pink-500 to-rose-600 text-white p-6 rounded-xl shadow-lg border border-pink-400/20 relative overflow-hidden">
             {/* Background Decor */}
@@ -34,7 +36,7 @@ export function BirthdayWidget() {
 
             <div className="flex items-center gap-2 mb-4 relative z-10">
                 <Gift className="h-5 w-5 text-pink-100" />
-                <h3 className="font-semibold text-lg">Birthdays (This Month)</h3>
+                <h3 className="font-semibold text-lg">Birthdays ({currentMonthName})</h3>
             </div>
 
             <div className="space-y-3 relative z-10">
@@ -46,7 +48,7 @@ export function BirthdayWidget() {
                         <div className="flex-1">
                             <p className="text-sm font-medium">{member.firstName} {member.lastName}</p>
                             <p className="text-xs text-pink-100">
-                                {member.day === today ? "Translating Today!" : `Oct ${member.day}`}
+                                {member.day === today ? "Happy Birthday! 🎂" : `${currentMonthName} ${member.day}`}
                             </p>
                         </div>
                         {member.day === today && (

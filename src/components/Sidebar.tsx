@@ -102,27 +102,71 @@ const routes = [
         color: "text-green-500",
     },
     {
-        label: "System & Creator",
+        label: "Security & Audit",
         icon: ShieldCheck,
+        href: "/admin/settings/security",
+        color: "text-indigo-500",
+        allowedRoles: ["ADMIN", "SUPER_ADMIN"],
+    },
+    {
+        label: "Team & Roles",
+        icon: Users,
+        href: "/admin/settings/users",
+        color: "text-blue-500",
+        allowedRoles: ["ADMIN", "SUPER_ADMIN"],
+    },
+    {
+        label: "Check-in Kiosk",
+        icon: ShieldCheck,
+        href: "/admin/events/kiosk",
+        color: "text-cyan-400",
+    },
+    {
+        label: "System & Creator",
+        icon: Zap,
         href: "/admin/system",
         color: "text-red-500",
+        allowedRoles: ["SUPER_ADMIN"],
     },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+    permissions?: string[];
+}
+
+export function Sidebar({ permissions = [] }: SidebarProps) {
     const pathname = usePathname();
     const { data: session } = useSession();
     const role = (session?.user as any)?.role;
 
     if (pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname === "/register-church") return null;
 
+    // Helper to check if route is allowed
+    const isRouteAllowed = (route: any) => {
+        // 1. Super Admin bypass
+        if (role === "SUPER_ADMIN") return true;
+
+        // 2. Check Role (Legacy)
+        if (route.allowedRoles && !route.allowedRoles.includes(role || "")) return false;
+
+        // 3. Check Permissions (New)
+        if (route.requiredPermission) {
+            // If explicit permission required, check it
+            // Wildcard '*' in user permissions allows everything
+            if (permissions.includes("*")) return true;
+            if (!permissions.includes(route.requiredPermission)) return false;
+        }
+
+        return true;
+    };
+
     return (
         <div className="space-y-4 py-4 flex flex-col h-full bg-[#0f172a]/95 backdrop-blur-xl text-white border-r border-slate-800 shadow-2xl relative overflow-hidden z-50">
             {/* Ambient Background Glow */}
             <div className="absolute top-0 left-0 w-full h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 pointer-events-none z-0" />
 
-            <div className="px-6 py-2 flex-1 relative z-10">
-                <Link href="/" className="flex items-center gap-3 mb-8 pl-2 group">
+            <div className="px-6 py-2 flex-1 relative z-10 overflow-y-auto custom-scrollbar">
+                <Link href="/" className="flex items-center gap-3 mb-8 pl-2 group sticky top-0 bg-[#0f172a] z-20 py-2">
                     <div className="p-2.5 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform duration-300 ring-1 ring-white/10">
                         <Church className="h-6 w-6 text-white" />
                     </div>
@@ -136,8 +180,8 @@ export function Sidebar() {
                     <CommandPalette />
                 </div>
 
-                <div className="space-y-1.5">
-                    {routes.map((route) => (
+                <div className="space-y-1.5 pb-4">
+                    {routes.filter(isRouteAllowed).map((route) => (
                         <Link
                             key={route.href}
                             href={route.href}

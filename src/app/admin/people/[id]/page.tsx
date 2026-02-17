@@ -13,37 +13,42 @@ import {
     Heart,
     Briefcase,
     Shield,
-    PenSquare
+    PenSquare,
+    TrendingUp
 } from "lucide-react";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
 import { getPerson, addNote } from "@/app/actions/people";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 
-export default function PersonProfilePage({ params }: { params: { id: string } }) {
+export default function PersonProfilePage() {
+    const params = useParams();
+    const id = params.id as string;
     const [person, setPerson] = useState<any>(null);
     const [loading, setLoading] = useState(true);
     const [noteContent, setNoteContent] = useState("");
     const [isSubmittingNote, setIsSubmittingNote] = useState(false);
 
     const loadPerson = async () => {
+        if (!id) return;
         setLoading(true); // Don't wipe screen on re-fetch, maybe handle smarter?
-        const res = await getPerson(params.id);
+        const res = await getPerson(id);
         setPerson(res);
         setLoading(false);
     };
 
     useEffect(() => {
         loadPerson();
-    }, [params.id]);
+    }, [id]);
 
     const handleAddNote = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!noteContent.trim()) return;
 
         setIsSubmittingNote(true);
-        const res = await addNote(params.id, noteContent);
+        const res = await addNote(id, noteContent);
         if (res.success) {
             toast.success("Note added");
             setNoteContent("");
@@ -116,9 +121,12 @@ export default function PersonProfilePage({ params }: { params: { id: string } }
                         </div>
 
                         <div className="flex gap-3">
-                            <button className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm">
+                            <Link
+                                href={`/admin/people/${id}/edit`}
+                                className="px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm flex items-center justify-center"
+                            >
                                 Edit Profile
-                            </button>
+                            </Link>
                             <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20">
                                 Contact
                             </button>
@@ -188,6 +196,59 @@ export default function PersonProfilePage({ params }: { params: { id: string } }
                                 <button className="text-xs text-indigo-600 font-bold mt-2 hover:underline">Assign to Household</button>
                             </div>
                         )}
+                    </div>
+
+                    {/* Engagement Score Card */}
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm relative overflow-hidden">
+                        <div className="absolute top-0 right-0 p-4 opacity-10">
+                            <TrendingUp className="w-24 h-24 text-indigo-600" />
+                        </div>
+                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2 relative z-10">
+                            <TrendingUp className="w-4 h-4 text-indigo-500" />
+                            Engagement Score
+                        </h3>
+
+                        <div className="flex items-center gap-6 relative z-10">
+                            <div className="relative w-20 h-20 flex items-center justify-center">
+                                {/* Simple Ring Chart */}
+                                <svg className="w-full h-full" viewBox="0 0 36 36">
+                                    <path
+                                        className="text-slate-100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3.8"
+                                    />
+                                    <path
+                                        className={`${(person.engagement?.score || 0) >= 70 ? "text-emerald-500" : (person.engagement?.score || 0) >= 40 ? "text-amber-500" : "text-red-500"} transition-all duration-1000 ease-out`}
+                                        strokeDasharray={`${person.engagement?.score || 0}, 100`}
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="3.8"
+                                    />
+                                </svg>
+                                <span className="absolute text-xl font-bold text-slate-800">{person.engagement?.score || 0}</span>
+                            </div>
+                            <div className="space-y-1">
+                                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Health Status</p>
+                                <p className={`text-lg font-bold ${(person.engagement?.score || 0) >= 70 ? "text-emerald-600" : (person.engagement?.score || 0) >= 40 ? "text-amber-600" : "text-red-600"}`}>
+                                    {(person.engagement?.score || 0) >= 70 ? "Core Member" : (person.engagement?.score || 0) >= 40 ? "Consistent" : "At Risk"}
+                                </p>
+                                <p className="text-[10px] text-slate-400">Based on recently attended events & roles</p>
+                            </div>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span className="block text-slate-400">Attendance</span>
+                                <span className="font-bold text-slate-700">{person.engagement?.breakdown?.attendance?.count || 0} / {person.engagement?.breakdown?.attendance?.total || 0}</span>
+                            </div>
+                            <div className="bg-slate-50 p-2 rounded-lg border border-slate-100">
+                                <span className="block text-slate-400">Depts</span>
+                                <span className="font-bold text-slate-700">{person.engagement?.breakdown?.department?.count || 0}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 

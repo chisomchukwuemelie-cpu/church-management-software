@@ -1,54 +1,37 @@
+
 import { auth } from "@/auth";
-import { NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 
-export const middleware = auth((req) => {
-    const { nextUrl } = req;
+export default auth((req) => {
     const isLoggedIn = !!req.auth;
-    const role = (req.auth?.user as any)?.role;
+    const { nextUrl } = req;
+    const path = nextUrl.pathname;
 
-    const isAppPath = nextUrl.pathname.startsWith("/app");
-    const isLoginPath = nextUrl.pathname === "/login";
+    const isPublicRoute =
+        path === "/login" ||
+        path === "/signup" ||
+        path.startsWith("/api/auth") ||
+        path === "/";
 
-    const isPublicPath = nextUrl.pathname === "/" ||
-        nextUrl.pathname === "/login" ||
-        nextUrl.pathname === "/signup" ||
-        nextUrl.pathname === "/register-church" ||
-        nextUrl.pathname === "/demo";
+    const isAppRoute = path.startsWith("/app");
+    const isAdminRoute = path.startsWith("/admin");
 
-    // 1. Redirect unauthenticated to login (PROTECT ALL OTHER ROUTES)
-    if (!isLoggedIn && !isPublicPath) {
-        return Response.redirect(new URL("/login", nextUrl));
+    if (isAppRoute && !isLoggedIn) {
+        return NextResponse.redirect(new URL("/login", nextUrl));
     }
 
-    // 2. Redirect logged in users away from login or landing page to their respective dashboards
-    if (isLoggedIn && (isLoginPath || nextUrl.pathname === "/")) {
-        console.error("MIDDLEWARE DEBUG >>> User email:", req.auth?.user?.email);
-        console.error("MIDDLEWARE DEBUG >>> User role from session:", role);
-        console.error("MIDDLEWARE DEBUG >>> nextUrl.pathname:", nextUrl.pathname);
-
-        if (role === "SUPER_ADMIN") {
-            console.error("MIDDLEWARE DEBUG >>> Redirecting to /super-admin");
-            return Response.redirect(new URL("/super-admin", nextUrl));
-        }
-        if (role === "ADMIN") {
-            console.error("MIDDLEWARE DEBUG >>> Redirecting to /admin");
-            return Response.redirect(new URL("/admin", nextUrl));
-        }
-
-        console.error("MIDDLEWARE DEBUG >>> No admin role found, defaulting to /app");
-        return Response.redirect(new URL("/app", nextUrl));
+    if (isAdminRoute && !isLoggedIn) {
+        return NextResponse.redirect(new URL("/login", nextUrl));
     }
 
-    // 3. Prevent members from accessing Admin paths
-    if (isLoggedIn && role === "USER" && !isAppPath) {
-        return Response.redirect(new URL("/app", nextUrl));
-    }
+    // Optional: Restrict Admin routes to specific roles if needed
+    // if (isAdminRoute && isLoggedIn && req.auth?.user?.role !== "ADMIN" && req.auth?.user?.role !== "SUPERADMIN") {
+    //   return NextResponse.redirect(new URL("/app", nextUrl));
+    // }
 
-    // 4. (Optional) Prevent Admin from accessing App paths if preferred
-    // For now, let admins access the app to check it out
-    return;
+    return NextResponse.next();
 });
 
 export const config = {
-    matcher: ['/((?!api|_next/static|_next/image|.*\\.png$|favicon.ico$).*)'],
+    matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };

@@ -1,5 +1,4 @@
-
-'use server';
+"use server";
 
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
@@ -48,14 +47,16 @@ export async function registerTenant(formData: FormData) {
         });
 
         // 4. Create Free Subscription
-        // Note: We use the ID 'plan-free-id' which we seeded earlier
-        await prisma.subscription.create({
-            data: {
-                tenantId: tenant.id,
-                planId: 'plan-free-id',
-                status: 'ACTIVE',
-            }
-        });
+        const freePlan = await prisma.plan.findFirst({ where: { name: 'FREE' } });
+        if (freePlan) {
+            await prisma.subscription.create({
+                data: {
+                    tenantId: tenant.id,
+                    planId: freePlan.id,
+                    status: 'ACTIVE',
+                }
+            });
+        }
 
         revalidatePath('/');
         return { success: true };

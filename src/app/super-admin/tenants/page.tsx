@@ -52,9 +52,15 @@ export default async function TenantsListPage() {
                                         {tenant.subdomain}.church.org
                                     </td>
                                     <td className="px-6 py-5">
-                                        <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white">
-                                            {tenant.subscription?.plan?.name || "FREE"}
-                                        </span>
+                                        <div className="flex flex-col gap-1">
+                                            <span className="px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-white w-fit">
+                                                {tenant.subscription?.plan?.name || "FREE"}
+                                            </span>
+                                            <span className={`text-[10px] uppercase font-bold tracking-wider ${tenant.subscription?.status === 'ACTIVE' ? 'text-emerald-500' : 'text-amber-500'
+                                                }`}>
+                                                {tenant.subscription?.status || "INACTIVE"}
+                                            </span>
+                                        </div>
                                     </td>
                                     <td className="px-6 py-5">
                                         <div className="flex items-center justify-center gap-4 text-white/40">

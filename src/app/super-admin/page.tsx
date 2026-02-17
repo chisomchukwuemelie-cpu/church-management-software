@@ -21,9 +21,9 @@ export default async function SuperAdminPage() {
 
     const cards = [
         { label: "Total Churches", value: stats.totalTenants, icon: Church, color: "text-blue-500", bg: "bg-blue-500/10" },
-        { label: "Total Platform Users", value: stats.totalUsers, icon: Users, color: "text-purple-500", bg: "bg-purple-500/10" },
-        { label: "Active Members", value: stats.totalMembers, icon: Activity, color: "text-emerald-500", bg: "bg-emerald-500/10" },
-        { label: "Active Subscriptions", value: stats.activeSubscriptions, icon: CreditCard, color: "text-amber-500", bg: "bg-amber-500/10" },
+        { label: "Monthly Revenue", value: `$${stats.totalRevenue?.toFixed(2) || '0.00'}`, icon: CreditCard, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+        { label: "Active Members", value: stats.totalMembers, icon: Users, color: "text-purple-500", bg: "bg-purple-500/10" },
+        { label: "Active Subscriptions", value: stats.activeSubscriptions, icon: Activity, color: "text-amber-500", bg: "bg-amber-500/10" },
     ];
 
     return (

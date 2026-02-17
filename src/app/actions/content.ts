@@ -1,5 +1,7 @@
 "use server";
 
+import { auth } from "@/auth";
+
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 
@@ -10,10 +12,20 @@ export async function getTodaysDevotional() {
     });
 }
 
-export async function createDevotional(title: string, scripture: string, content: string, author?: string) {
+export async function createDevotional(title: string, scripture: string, content: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
     try {
         await prisma.devotional.create({
-            data: { title, scripture, content, author, date: new Date() }
+            data: {
+                title,
+                scripture,
+                content,
+                author: session.user.name,
+                date: new Date(),
+                tenantId: session.user.tenantId
+            }
         });
         revalidatePath("/app");
         return { success: true };
@@ -49,4 +61,10 @@ export async function getLiveStatus() {
     });
 
     return activeEvent ? { isLive: true, event: activeEvent } : { isLive: false };
+}
+
+export async function getDevotionals() {
+    return await prisma.devotional.findMany({
+        orderBy: { date: "desc" }
+    });
 }

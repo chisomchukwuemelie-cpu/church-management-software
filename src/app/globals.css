@@ -89,6 +89,14 @@
   .text-glow {
     text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
   }
+
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
 }
 
 :root {

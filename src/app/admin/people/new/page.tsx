@@ -19,7 +19,8 @@ export default function AddPersonPage() {
         email: "",
         phone: "",
         gender: "",
-        status: "VISITOR"
+        status: "VISITOR",
+        isVIP: false,
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -179,6 +180,22 @@ export default function AddPersonPage() {
                                     </div>
                                 ))}
                             </div>
+
+                            <div className="pt-2">
+                                <label className="flex items-center gap-3 p-4 border border-slate-200 rounded-xl hover:bg-slate-50 cursor-pointer transition-colors group">
+                                    <input
+                                        type="checkbox"
+                                        name="isVIP"
+                                        checked={(formData as any).isVIP || false}
+                                        onChange={(e) => setFormData(prev => ({ ...prev, isVIP: e.target.checked }))}
+                                        className="w-5 h-5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                                    />
+                                    <div>
+                                        <p className="font-bold text-slate-900 text-sm group-hover:text-indigo-700">VIP / Leadership Status</p>
+                                        <p className="text-xs text-slate-500">Exclude from attrition risk & retention alerts.</p>
+                                    </div>
+                                </label>
+                            </div>
                         </div>
 
                         <hr className="border-slate-100" />
@@ -215,6 +232,26 @@ export default function AddPersonPage() {
                                         <option value="DIVORCED">Divorced</option>
                                         <option value="WIDOWED">Widowed</option>
                                     </select>
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Date of Birth</label>
+                                    <input
+                                        name="dob"
+                                        value={(formData as any).dob || ""}
+                                        onChange={handleChange}
+                                        type="date"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-semibold text-slate-500 uppercase">Anniversary (if married)</label>
+                                    <input
+                                        name="anniversary"
+                                        value={(formData as any).anniversary || ""}
+                                        onChange={handleChange}
+                                        type="date"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                    />
                                 </div>
                             </div>
                         </div>

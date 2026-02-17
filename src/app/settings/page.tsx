@@ -292,8 +292,7 @@ export default function SettingsPage() {
                         </div>
                         <div className="space-y-2">
                             {[
-                                { name: "Admin User", email: "admin@lumina.org", role: "Owner" },
-                                { name: "Pastor John", email: "p.john@lumina.org", role: "Editor" },
+                                { name: `${profile.firstName} ${profile.lastName}` || "Admin User", email: profile.email || "admin@church.org", role: "Owner" },
                             ].map((u, i) => (
                                 <div key={i} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900 rounded-xl">
                                     <div className="flex items-center gap-3">
