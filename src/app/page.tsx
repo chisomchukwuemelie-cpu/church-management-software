@@ -56,7 +56,7 @@ export default function LandingPage() {
             </nav>
 
             {/* Hero Section */}
-            <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
+            <section className="relative min-h-screen flex items-center pt-32 lg:pt-20 overflow-hidden">
                 {/* Background Elements */}
                 <div className="absolute inset-0 z-0">
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-indigo-600/10 rounded-full blur-[120px]" />
@@ -72,7 +72,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="max-w-7xl mx-auto px-6 relative z-10 w-full">
-                    <div className="max-w-4xl">
+                    <div className="max-w-4xl pt-10">
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
