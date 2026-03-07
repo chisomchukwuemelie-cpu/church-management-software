@@ -43,7 +43,7 @@ export function PwaInstallBanner() {
     if (!isVisible) return null;
 
     return (
-        <div className="fixed bottom-0 left-0 right-0 p-4 md:p-6 md:left-auto md:w-[400px] z-[50] animate-in slide-in-from-bottom-8 duration-500 pointer-events-none">
+        <div className="fixed bottom-0 left-0 right-0 p-4 pb-28 md:p-6 md:pb-6 md:left-auto md:w-[400px] z-[60] animate-in slide-in-from-bottom-8 duration-500 pointer-events-none">
             <div className="bg-[#0f172a]/95 backdrop-blur-xl border border-indigo-500/30 rounded-2xl shadow-[0_-10px_40px_-15px_rgba(79,70,229,0.3)] p-5 relative overflow-hidden group pointer-events-auto">
                 {/* Background Glow */}
                 <div className="absolute -top-10 -right-10 w-32 h-32 bg-indigo-600/10 rounded-full blur-3xl group-hover:bg-indigo-600/20 transition-all" />
