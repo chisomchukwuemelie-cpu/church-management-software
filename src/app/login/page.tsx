@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, Suspense } from 'react';
-import { Church, Loader2, ArrowRight, ShieldCheck, Mail, Lock } from 'lucide-react';
+import { Church, Loader2, ArrowRight, ShieldCheck, Mail, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
@@ -22,6 +22,7 @@ export default function LoginPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -66,74 +67,92 @@ export default function LoginPage() {
                     <Link href="/" className="inline-flex items-center justify-center p-4 bg-white/5 rounded-2xl mb-6 shadow-2xl backdrop-blur-md border border-white/10 group hover:scale-105 transition-transform duration-300">
                         <Church size={40} className="text-indigo-400 group-hover:text-white transition-colors" />
                     </Link>
-                    <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Lumina Church OS</h1>
-                    <p className="text-slate-400 font-medium">Elevating your ministry management</p>
+                    <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Rhema Suite</h1>
+                    <p className="text-lg text-slate-400">Sign in to manage your ministry</p>
                 </div>
 
-                <div className="bg-white/5 backdrop-blur-2xl border border-white/10 p-8 rounded-3xl shadow-2xl">
-                    <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
-                        Welcome Back
-                    </h2>
+                <div className="bg-white p-8 rounded-3xl shadow-xl w-full">
+                    {error && (
+                        <div className="mb-6 p-4 rounded-xl bg-red-50 text-red-600 flex items-start gap-3 text-sm font-medium">
+                            <AlertCircle className="w-5 h-5 shrink-0" />
+                            <p>{error}</p>
+                        </div>
+                    )}
 
-                    <Suspense fallback={null}>
-                        <LinkWithSuspense />
-                    </Suspense>
-
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
                         <div className="space-y-2">
-                            <label className="text-sm font-medium text-slate-400 ml-1">Email Address</label>
+                            <label className="text-sm font-bold text-slate-700">Email Address</label>
                             <div className="relative">
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 h-5 w-5" />
+                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                                 <input
-                                    name="email"
                                     type="email"
+                                    name="email"
                                     required
-                                    placeholder="name@example.com"
-                                    className="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 outline-none transition-all font-medium"
+                                    className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition-all placeholder:text-slate-400"
+                                    placeholder="admin@example.com"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                                <label className="text-sm font-medium text-slate-400 ml-1">Password</label>
-                                <a href="#" className="text-xs text-indigo-400 hover:text-white transition-colors">Forgot password?</a>
-                            </div>
+                            <label className="text-sm font-bold text-slate-700">Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 h-5 w-5" />
+                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
                                 <input
+                                    type={showPassword ? 'text' : 'password'}
                                     name="password"
-                                    type="password"
                                     required
+                                    className="w-full pl-11 pr-12 py-3 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition-all placeholder:text-slate-400"
                                     placeholder="••••••••"
-                                    className="w-full bg-black/20 border border-white/10 rounded-xl py-3 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 outline-none transition-all font-medium"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
                             </div>
                         </div>
 
-                        {error && (
-                            <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-400 text-sm text-center font-bold animate-pulse">
-                                {error}
-                            </div>
-                        )}
+                        <div className="flex items-center justify-between pt-2">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600" />
+                                <span className="text-sm font-medium text-slate-600">Remember me</span>
+                            </label>
+
+                            <Link href="/forgot-password" className="text-sm font-bold text-indigo-600 hover:text-indigo-700">
+                                Forgot password?
+                            </Link>
+                        </div>
 
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-600/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2 group disabled:opacity-50 disabled:cursor-not-allowed"
+                            className={`w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : 'shadow-lg hover:shadow-indigo-600/25'}`}
                         >
-                            {loading ? <Loader2 className="animate-spin" /> : <>Sign In <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>}
+                            {loading ? (
+                                <Loader2 className="w-5 h-5 animate-spin" />
+                            ) : (
+                                <>
+                                    Sign In <ArrowRight className="w-5 h-5" />
+                                </>
+                            )}
                         </button>
-
-                        <div className="text-center pt-2">
-                            <span className="text-slate-400 text-sm font-medium">New to Lumina? </span>
-                            <Link href="/register-church" className="text-indigo-400 hover:text-white text-sm font-bold transition-colors">Register Church</Link>
-                        </div>
                     </form>
+
+                    <div className="mt-8 pt-6 border-t border-slate-100 text-center">
+                        <p className="text-slate-500">
+                            <span className="text-slate-400 text-sm font-medium">New to Rhema Suite? </span>
+                            <Link href="/register-church" className="text-sm font-bold text-indigo-600 hover:text-indigo-700">
+                                Register your church
+                            </Link>
+                        </p>
+                    </div>
                 </div>
 
-                <p className="text-center text-slate-600 text-sm mt-8 font-medium">
-                    &copy; 2026 Lumina Platform. All rights reserved.
+                <p className="mt-8 text-center text-slate-400 text-sm font-medium">
+                    &copy; {new Date().getFullYear()} Rhema Suite. All rights reserved.
                 </p>
             </div>
         </div>

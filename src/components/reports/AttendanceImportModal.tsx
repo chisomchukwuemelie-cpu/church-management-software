@@ -91,7 +91,7 @@ export function AttendanceImportModal() {
 
     const downloadTemplate = () => {
         const headers = "Name,Date\n";
-        const sample = "John Doe,2024-01-05\nJane Smith,2024-01-05\nJohn Doe,2024-01-12";
+        const sample = "Full Name,2024-01-05\nFull Name,2024-01-05\nFull Name,2024-01-12";
         const blob = new Blob([headers + sample], { type: "text/csv" });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");

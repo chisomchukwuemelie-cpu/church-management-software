@@ -13,36 +13,28 @@ interface ActionableInsightsProps {
 }
 
 export default function ActionableInsights({ insights }: ActionableInsightsProps) {
-    return (
-        <div className="bg-gradient-to-br from-indigo-50 to-white border border-indigo-100 rounded-2xl p-6 shadow-sm h-full">
-            <div className="flex items-center gap-2 mb-4">
-                <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
-                    <Lightbulb className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-800">Growth Strategy</h3>
-                <span className="ml-auto px-2 py-1 bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase tracking-wider rounded-md">
-                    AI Powered
-                </span>
-            </div>
+    if (!insights || insights.length === 0) return <div className="h-[300px] flex items-center justify-center text-slate-500 font-black uppercase italic tracking-widest text-[10px]">Strategic Layer Standby...</div>;
 
-            <div className="space-y-3">
-                {insights.map((insight, index) => (
-                    <div key={index} className="flex gap-3 items-start p-3 bg-white rounded-xl border border-slate-100 shadow-sm transition-all hover:shadow-md">
-                        <div className="mt-0.5">
-                            {insight.type === 'success' && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
-                            {insight.type === 'warning' && <AlertCircle className="h-5 w-5 text-amber-500" />}
-                            {insight.type === 'strategy' && <TrendingUp className="h-5 w-5 text-blue-500" />}
-                        </div>
-                        <p className="text-sm text-slate-600 font-medium leading-relaxed">
+    return (
+        <div className="space-y-4">
+            {insights.map((insight, index) => (
+                <div key={index} className="flex gap-4 items-start p-6 bg-white/5 border border-white/5 rounded-[2rem] hover:border-white/10 transition-all group">
+                    <div className="mt-1">
+                        {insight.type === 'success' && <div className="p-2 rounded-xl bg-emerald-500/10"><CheckCircle2 className="h-4 w-4 text-emerald-500" /></div>}
+                        {insight.type === 'warning' && <div className="p-2 rounded-xl bg-amber-500/10"><AlertCircle className="h-4 w-4 text-amber-500" /></div>}
+                        {insight.type === 'strategy' && <div className="p-2 rounded-xl bg-indigo-500/10"><TrendingUp className="h-4 w-4 text-indigo-500" /></div>}
+                    </div>
+                    <div>
+                        <p className="text-[11px] text-slate-400 font-bold leading-relaxed uppercase italic">
                             {insight.text}
                         </p>
                     </div>
-                ))}
-            </div>
+                </div>
+            ))}
 
-            <Link href="/admin/reports" className="block mt-6">
-                <button className="w-full py-2.5 text-sm font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-colors">
-                    View Detailed Analysis
+            <Link href="/admin/reports" className="block mt-4">
+                <button className="w-full py-4 text-[10px] font-black uppercase tracking-widest text-indigo-400 bg-indigo-500/5 hover:bg-indigo-500/10 border border-indigo-500/10 rounded-2xl transition-all active:scale-95">
+                    Full Strategic Audit
                 </button>
             </Link>
         </div>

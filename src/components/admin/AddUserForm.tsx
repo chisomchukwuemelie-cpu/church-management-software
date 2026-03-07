@@ -60,7 +60,7 @@ export function AddUserForm({ roles }: AddUserFormProps) {
                 <Label htmlFor="name">Full Name</Label>
                 <Input
                     id="name"
-                    placeholder="e.g. John Doe"
+                    placeholder="Full Name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     required

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { getFinancialSummary, getFinanceTrends, createTransaction, FinancePeriod } from "@/app/actions/finance";
+import { getTenantSettings } from "@/app/actions/core";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { generateReceipt } from "@/lib/utils/receipt-generator";
@@ -30,6 +31,7 @@ export default function FinancePage() {
     const [trends, setTrends] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isEntryOpen, setIsEntryOpen] = useState(false);
+    const [currency, setCurrency] = useState("USD");
 
     // Form State
     const [amount, setAmount] = useState("");
@@ -42,12 +44,14 @@ export default function FinancePage() {
 
     const loadData = async () => {
         setLoading(true);
-        const [sum, tr] = await Promise.all([
+        const [sum, tr, settings] = await Promise.all([
             getFinancialSummary(period),
-            getFinanceTrends("1_YEAR")
+            getFinanceTrends("1_YEAR"),
+            getTenantSettings()
         ]);
         setSummary(sum);
         setTrends(tr);
+        if ((settings as any)?.currency) setCurrency((settings as any).currency);
         setLoading(false);
     };
 
@@ -151,6 +155,9 @@ export default function FinancePage() {
                         <Link href="/admin/finance/overview" className="px-4 py-2 text-sm font-bold rounded-md text-indigo-600 hover:bg-indigo-50 transition-all flex items-center gap-2 border-l border-slate-100 ml-1">
                             <TrendingUp size={14} /> Smart Insights
                         </Link>
+                        <Link href="/admin/finance/reports/sheet" className="px-4 py-2 text-sm font-bold rounded-md text-emerald-600 hover:bg-emerald-50 transition-all flex items-center gap-2 border-l border-slate-100 ml-1">
+                            <FileText size={14} /> Report Sheet
+                        </Link>
                     </div>
 
                     <div className="flex bg-white p-1 rounded-lg border border-slate-200">
@@ -176,7 +183,7 @@ export default function FinancePage() {
                             <div className="absolute right-0 top-0 w-24 h-24 bg-emerald-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110" />
                             <p className="text-sm font-medium text-slate-500 uppercase tracking-wider relative z-10">Total Income</p>
                             <h3 className="text-4xl font-extrabold text-slate-900 mt-2 relative z-10 flex items-center gap-2">
-                                ${summary?.totalIncome.toLocaleString()}
+                                {currency === "NGN" ? "₦" : "$"}{summary?.totalIncome.toLocaleString()}
                                 {summary?.incomeGrowth >= 0 ?
                                     <ArrowUpRight className="w-5 h-5 text-emerald-500" /> :
                                     <ArrowDownRight className="w-5 h-5 text-rose-500" />
@@ -191,7 +198,7 @@ export default function FinancePage() {
                             <div className="absolute right-0 top-0 w-24 h-24 bg-rose-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110" />
                             <p className="text-sm font-medium text-slate-500 uppercase tracking-wider relative z-10">Total Expenses</p>
                             <h3 className="text-4xl font-extrabold text-slate-900 mt-2 relative z-10 flex items-center gap-2">
-                                ${summary?.totalExpense.toLocaleString()}
+                                {currency === "NGN" ? "₦" : "$"}{summary?.totalExpense.toLocaleString()}
                                 {summary?.expenseGrowth >= 0 ?
                                     <ArrowUpRight className="w-5 h-5 text-rose-500" /> :
                                     <ArrowDownRight className="w-5 h-5 text-emerald-500" />
@@ -206,7 +213,7 @@ export default function FinancePage() {
                             <div className="absolute right-0 top-0 w-24 h-24 bg-indigo-50 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110" />
                             <p className="text-sm font-medium text-slate-500 uppercase tracking-wider relative z-10">Net Cash Flow</p>
                             <h3 className={`text-4xl font-extrabold mt-2 relative z-10 flex items-center gap-2 ${summary?.netCashFlow >= 0 ? 'text-indigo-600' : 'text-rose-600'}`}>
-                                ${summary?.netCashFlow.toLocaleString()}
+                                {currency === "NGN" ? "₦" : "$"}{summary?.netCashFlow.toLocaleString()}
                                 <Wallet className="w-5 h-5 opacity-50" />
                             </h3>
                             <p className="text-xs text-indigo-600 font-bold mt-2 relative z-10">Surplus / Deficit</p>
@@ -261,7 +268,7 @@ export default function FinancePage() {
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                     <div className="text-center">
                                         <span className="text-xs text-slate-400 font-bold uppercase">Total</span>
-                                        <p className="text-lg font-bold text-slate-900">${summary?.totalIncome.toLocaleString()}</p>
+                                        <p className="text-lg font-bold text-slate-900">{currency === "NGN" ? "₦" : "$"}{summary?.totalIncome.toLocaleString()}</p>
                                     </div>
                                 </div>
                             </div>
@@ -272,7 +279,7 @@ export default function FinancePage() {
                                             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }} />
                                             <span className="text-slate-600 capitalize">{entry.name.replace('_', ' ').toLowerCase()}</span>
                                         </div>
-                                        <span className="font-bold text-slate-900">${entry.value.toLocaleString()}</span>
+                                        <span className="font-bold text-slate-900">{currency === "NGN" ? "₦" : "$"}{entry.value.toLocaleString()}</span>
                                     </div>
                                 ))}
                             </div>
@@ -288,31 +295,30 @@ export default function FinancePage() {
 
                     {isEntryOpen && (
                         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setIsEntryOpen(false)}>
-                            <div className="bg-white rounded-3xl p-8 max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
-                                <h3 className="font-bold text-2xl text-slate-900 mb-6 flex items-center gap-2">
+                            <div className="bg-white dark:bg-slate-950 rounded-3xl p-8 max-w-2xl w-full shadow-2xl animate-in zoom-in-95 duration-200 border border-slate-200 dark:border-slate-800" onClick={e => e.stopPropagation()}>
+                                <h3 className="font-bold text-2xl text-slate-900 dark:text-white mb-6 flex items-center gap-2">
                                     <Wallet className="w-6 h-6 text-emerald-500" /> New Transaction
                                 </h3>
                                 <form onSubmit={handleSubmit} className="space-y-6">
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-500 uppercase">Category</label>
+                                            <label className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase">Category</label>
                                             <select
                                                 value={category} onChange={(e) => setCategory(e.target.value)}
-                                                className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-lg font-medium outline-none focus:ring-2 focus:ring-emerald-500"
+                                                className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                                             >
                                                 <option value="INCOME">Income (In)</option>
                                                 <option value="EXPENSE">Expense (Out)</option>
                                             </select>
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-slate-500 uppercase">Type</label>
+                                            <label className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase">Type</label>
                                             <select
                                                 value={type} onChange={(e) => setType(e.target.value)}
-                                                className="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-lg font-medium outline-none focus:ring-2 focus:ring-emerald-500"
+                                                className="w-full p-4 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-medium text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                                             >
                                                 {category === "INCOME" ? (
                                                     <>
-
                                                         <option value="TITHE">Tithe</option>
                                                         <option value="OFFERING">Offering</option>
                                                         <option value="SEED_FAITH">Seed Faith</option>
@@ -333,23 +339,23 @@ export default function FinancePage() {
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-500 uppercase">Amount</label>
+                                        <label className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase">Amount</label>
                                         <div className="relative">
-                                            <span className="absolute left-4 top-4 text-slate-400 text-lg">$</span>
+                                            <span className="absolute left-4 top-4 text-slate-400 text-lg">{currency === "NGN" ? "₦" : "$"}</span>
                                             <input
                                                 type="number" step="0.01" required
                                                 value={amount} onChange={(e) => setAmount(e.target.value)}
-                                                className="w-full pl-8 pr-4 py-4 bg-white border border-slate-200 rounded-xl text-2xl font-bold text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500"
+                                                className="w-full pl-8 pr-4 py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-2xl font-bold text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600"
                                                 placeholder="0.00"
                                             />
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-slate-500 uppercase">Description (Optional)</label>
+                                        <label className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase">Description (Optional)</label>
                                         <input
                                             value={desc} onChange={(e) => setDesc(e.target.value)}
-                                            className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-base outline-none focus:ring-2 focus:ring-emerald-500"
+                                            className="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-base text-slate-900 dark:text-white outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600"
                                             placeholder="e.g. Sunday Service Collection"
                                         />
                                     </div>
@@ -410,7 +416,7 @@ export default function FinancePage() {
                                         <td className="px-6 py-4 text-slate-600">{t.description || "-"}</td>
                                         <td className={`px-6 py-4 text-right font-bold ${t.category === 'INCOME' ? 'text-emerald-600' : 'text-rose-600'}`}>
                                             <div className="flex items-center justify-end gap-3">
-                                                <span>{t.category === 'INCOME' ? "+" : "-"}${t.amount.toLocaleString()}</span>
+                                                <span>{t.category === 'INCOME' ? "+" : "-"}{currency === "NGN" ? "₦" : "$"}{t.amount.toLocaleString()}</span>
                                                 {t.category === 'INCOME' && t.status === 'COMPLETED' && (
                                                     <button
                                                         onClick={() => handleDownloadReceipt(t.id)}

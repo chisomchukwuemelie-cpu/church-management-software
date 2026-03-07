@@ -6,9 +6,9 @@ export class TermiiProvider implements SmsProvider {
     private baseUrl = "https://api.ng.termii.com/api/sms/send";
     private senderId: string;
 
-    constructor() {
-        this.apiKey = process.env.TERMII_API_KEY || "";
-        this.senderId = process.env.TERMII_SENDER_ID || "N-Alert"; // Often defaults to N-Alert while verifying
+    constructor(apiKey?: string, senderId?: string) {
+        this.apiKey = apiKey || process.env.TERMII_API_KEY || "";
+        this.senderId = senderId || process.env.TERMII_SENDER_ID || "N-Alert"; // Often defaults to N-Alert while verifying
     }
 
     async send(payload: SmsPayload): Promise<SmsResult> {

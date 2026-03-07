@@ -38,8 +38,8 @@ export function PricingTable({ plans, currentPlanId, userEmail }: PricingTablePr
                 return;
             }
 
-            if (result.url) {
-                window.location.href = result.url;
+            if (result.data?.url) {
+                window.location.href = result.data.url;
             } else {
                 toast.error("Failed to start payment");
             }

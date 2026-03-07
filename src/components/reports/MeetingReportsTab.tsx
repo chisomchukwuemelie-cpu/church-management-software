@@ -4,23 +4,26 @@ import { useState, useEffect, useTransition } from "react";
 import { Plus, Search, Users, Calendar, CheckSquare, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { createMeetingReport, getMeetingReports } from "@/app/actions/reports";
+import { getEventsForQR } from "@/app/actions/qr";
 import { toast } from "sonner";
 
 export default function MeetingReportsTab() {
     const [reports, setReports] = useState<any[]>([]);
+    const [events, setEvents] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
 
-    // Form Stats
+    // Form State
+    const [selectedEventId, setSelectedEventId] = useState("");
     const [summary, setSummary] = useState("");
     const [decisions, setDecisions] = useState("");
     const [actionItems, setActionItems] = useState("");
     const [attendanceCount, setAttendanceCount] = useState(0);
 
-    // Fetch reports on mount
     useEffect(() => {
         loadReports();
+        loadEvents();
     }, []);
 
     async function loadReports() {
@@ -35,11 +38,24 @@ export default function MeetingReportsTab() {
         }
     }
 
+    async function loadEvents() {
+        try {
+            const data = await getEventsForQR();
+            setEvents(data);
+        } catch (error) {
+            console.error("Failed to load events");
+        }
+    }
+
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (!selectedEventId) {
+            toast.error("Please select an event");
+            return;
+        }
         startTransition(async () => {
             const result = await createMeetingReport({
-                eventId: "event-1", // HARDCODED for now (would be a Select Event)
+                eventId: selectedEventId,
                 summary,
                 attendanceCount: Number(attendanceCount),
                 decisions,
@@ -53,6 +69,7 @@ export default function MeetingReportsTab() {
                 setDecisions("");
                 setActionItems("");
                 setAttendanceCount(0);
+                setSelectedEventId("");
                 loadReports();
             } else {
                 toast.error("Failed to save minutes");
@@ -133,6 +150,22 @@ export default function MeetingReportsTab() {
                         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
                             <div className="flex gap-4">
                                 <div className="flex-1">
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Event / Service</label>
+                                    <select
+                                        required
+                                        value={selectedEventId}
+                                        onChange={e => setSelectedEventId(e.target.value)}
+                                        className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                    >
+                                        <option value="">Select event...</option>
+                                        {events.map(ev => (
+                                            <option key={ev.id} value={ev.id}>
+                                                {ev.title} — {format(new Date(ev.date), "MMM d")}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="flex-1">
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Attendance Count</label>
                                     <input
                                         type="number"
@@ -143,7 +176,6 @@ export default function MeetingReportsTab() {
                                         className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                                     />
                                 </div>
-                                <div className="flex-1"></div>
                             </div>
 
                             <div>

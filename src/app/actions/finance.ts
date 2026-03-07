@@ -286,9 +286,25 @@ export async function getMemberFinancialSummary() {
         orderBy: { date: "desc" }
     });
 
+    let givingLevel = "Bronze";
+    let givingStatus = "Joyful Giver";
+
+    if (totalGiven > 5000) {
+        givingLevel = "Diamond";
+        givingStatus = "Kingdom Pillar";
+    } else if (totalGiven > 1000) {
+        givingLevel = "Gold";
+        givingStatus = "Kingdom Builder";
+    } else if (totalGiven > 500) {
+        givingLevel = "Silver";
+        givingStatus = "Consistent Giver";
+    }
+
     return {
         totalGiven,
-        lastGiftDate: lastGift?.date || null
+        lastGiftDate: lastGift?.date || null,
+        givingLevel,
+        givingStatus
     };
 }
 
@@ -392,5 +408,107 @@ export async function getDonorRetention() {
         lapsed: lapsedCount,
         retentionRate,
         totalDonorsLastYear: lastYearIds.size
+    };
+}
+// 6. ADVANCED REPORTING & GOALS (Phase 7)
+export async function setFinancialGoal(month: string, amount: number) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
+    try {
+        await prisma.financialGoal.upsert({
+            where: {
+                tenantId_month: {
+                    tenantId: session.user.tenantId,
+                    month
+                }
+            },
+            update: { targetIncome: amount },
+            create: {
+                tenantId: session.user.tenantId,
+                month,
+                targetIncome: amount
+            }
+        });
+        revalidatePath("/admin/finance");
+        return { success: true };
+    } catch (e) {
+        console.error("Set Goal Error:", e);
+        return { success: false, error: "Failed to set goal" };
+    }
+}
+
+export async function getFinancialGoal(month: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return 0;
+
+    const goal = await prisma.financialGoal.findUnique({
+        where: {
+            tenantId_month: {
+                tenantId: session.user.tenantId,
+                month
+            }
+        }
+    });
+    return goal?.targetIncome || 0;
+}
+
+export async function getAdvancedFinancialReport(month: string) { // Format: "MM-YYYY"
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    const [m, y] = month.split('-');
+    const startDate = new Date(parseInt(y), parseInt(m) - 1, 1);
+    const endDate = endOfMonth(startDate);
+
+    // 1. Fetch Transactions
+    const transactions = await prisma.transaction.findMany({
+        where: {
+            tenantId: session.user.tenantId,
+            date: { gte: startDate, lte: endDate },
+            status: { not: "VOID" }
+        }
+    });
+
+    // 2. Fetch Goal
+    const goal = await prisma.financialGoal.findUnique({
+        where: {
+            tenantId_month: {
+                tenantId: session.user.tenantId,
+                month
+            }
+        }
+    });
+
+    // 3. Process Data
+    let totalIncome = 0;
+    let totalExpense = 0;
+    const incomeBreakdown: Record<string, number> = {};
+    const expenseBreakdown: Record<string, number> = {};
+
+    transactions.forEach(t => {
+        if (t.category === "INCOME") {
+            totalIncome += t.amount;
+            incomeBreakdown[t.type] = (incomeBreakdown[t.type] || 0) + t.amount;
+        } else {
+            totalExpense += t.amount;
+            expenseBreakdown[t.type] = (expenseBreakdown[t.type] || 0) + t.amount;
+        }
+    });
+
+    const expectedIncome = goal?.targetIncome || 0;
+    const incomeVariance = totalIncome - expectedIncome;
+    const netCashFlow = totalIncome - totalExpense;
+
+    return {
+        month,
+        expectedIncome,
+        actualIncome: totalIncome,
+        incomeVariance,
+        totalExpense,
+        netCashFlow,
+        incomeBreakdown,
+        expenseBreakdown,
+        transactionCount: transactions.length
     };
 }

@@ -5,7 +5,7 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-    const email = 'owner@lumina.com';
+    const email = 'owner@rhema.com';
     const password = 'password123';
     const name = 'Platform Creator';
 

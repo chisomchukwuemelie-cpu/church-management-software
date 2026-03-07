@@ -5,9 +5,12 @@ import { getPrayerRequests, createPrayerRequest, prayForRequest } from "@/app/ac
 import { Heart, Plus, Sparkles, User, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 export default function PrayerPage() {
+    const [view, setView] = useState<"PRAYER" | "PRAISE">("PRAYER");
     const [requests, setRequests] = useState<any[]>([]);
+    const [praiseReports, setPraiseReports] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [newRequest, setNewRequest] = useState("");
@@ -15,12 +18,17 @@ export default function PrayerPage() {
     const [submitting, setSubmitting] = useState(false);
 
     useEffect(() => {
-        loadRequests();
-    }, []);
+        loadData();
+    }, [view]);
 
-    const loadRequests = async () => {
-        const res = await getPrayerRequests();
-        setRequests(res);
+    const loadData = async () => {
+        setLoading(true);
+        const result = await getPrayerRequests();
+        // getPrayerRequests returns an array directly
+        const all = Array.isArray(result) ? result as any[] : [];
+        setRequests(all);
+        // Praise feed: requests with many intercessions (5+ prayers = community testimony)
+        setPraiseReports(all.filter((r: any) => r.prayedCount >= 5));
         setLoading(false);
     };
 
@@ -29,90 +37,138 @@ export default function PrayerPage() {
         setSubmitting(true);
         const res = await createPrayerRequest(newRequest, isAnonymous);
         if (res.success) {
-            toast.success("Prayer request shared");
+            toast.success("Shared with the community");
             setNewRequest("");
             setShowForm(false);
-            loadRequests();
-        } else {
-            toast.error("Failed to share request");
+            loadData();
         }
         setSubmitting(false);
     };
 
-    const handlePray = async (id: string) => {
-        // Optimistic update
-        setRequests(prev => prev.map(r => r.id === id ? { ...r, prayedCount: r.prayedCount + 1 } : r));
-        toast.success("You prayed for this request 🙏");
+    const handlePray = async (id: string, isPraise: boolean = false) => {
+        if (isPraise) {
+            toast.success("Hallelujah! Celebrating with you! 🙌");
+        } else {
+            toast.success("You prayed for this request 🙏");
+        }
         await prayForRequest(id);
+        // Refresh local state
+        setRequests(prev => prev.map(r => r.id === id ? { ...r, prayedCount: r.prayedCount + 1 } : r));
+        setPraiseReports(prev => prev.map(r => r.id === id ? { ...r, prayedCount: r.prayedCount + 1 } : r));
     };
 
     return (
-        <div className="p-4 space-y-6">
-            <div className="flex justify-between items-center">
-                <h1 className="text-xl font-bold text-white">Prayer Wall</h1>
+        <div className="p-4 safe-area-bottom">
+            <div className="flex justify-between items-center mb-6">
+                <div className="flex bg-slate-900/50 p-1 rounded-xl border border-white/5">
+                    <button
+                        onClick={() => setView("PRAYER")}
+                        className={cn(
+                            "px-4 py-1.5 text-xs font-black rounded-lg transition-all",
+                            view === "PRAYER" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                        )}
+                    >
+                        Prayer Wall
+                    </button>
+                    <button
+                        onClick={() => setView("PRAISE")}
+                        className={cn(
+                            "px-4 py-1.5 text-xs font-black rounded-lg transition-all",
+                            view === "PRAISE" ? "bg-emerald-600 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                        )}
+                    >
+                        Praise Feed
+                    </button>
+                </div>
                 <button
                     onClick={() => setShowForm(!showForm)}
-                    className="p-2 bg-indigo-600 rounded-full text-white shadow-lg shadow-indigo-500/30"
+                    className="w-10 h-10 bg-white text-slate-900 rounded-full flex items-center justify-center shadow-xl active:scale-90 transition-transform"
                 >
-                    <Plus className="w-5 h-5" />
+                    <Plus className="w-6 h-6" />
                 </button>
             </div>
 
             {showForm && (
-                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 animate-in slide-in-from-top-4">
-                    <form onSubmit={handleSubmit} className="space-y-3">
+                <div className="bg-slate-900/80 backdrop-blur-xl border border-white/5 rounded-3xl p-6 mb-8 animate-in slide-in-from-top-4 duration-300">
+                    <form onSubmit={handleSubmit} className="space-y-4">
                         <textarea
                             value={newRequest}
                             onChange={(e) => setNewRequest(e.target.value)}
-                            placeholder="Share your prayer request..."
-                            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:border-indigo-500 outline-none h-24 resize-none"
+                            placeholder={view === "PRAYER" ? "What are we praying for today?" : "Share your testimony..."}
+                            className="w-full bg-slate-950/50 border border-slate-800 rounded-2xl p-4 text-sm text-white focus:border-indigo-500 outline-none h-32 resize-none transition-colors"
                         />
                         <div className="flex items-center justify-between">
-                            <label className="flex items-center gap-2 text-xs text-slate-400">
+                            <label className="flex items-center gap-2 text-xs text-slate-500 font-medium cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={isAnonymous}
                                     onChange={(e) => setIsAnonymous(e.target.checked)}
-                                    className="rounded border-slate-700 bg-slate-800"
+                                    className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-600 focus:ring-offset-slate-900"
                                 />
                                 Post Anonymously
                             </label>
                             <button
                                 disabled={submitting || !newRequest.trim()}
-                                className="px-4 py-1.5 bg-white text-slate-900 text-xs font-bold rounded-lg"
+                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-indigo-900/20"
                             >
-                                {submitting ? "Posting..." : "Share"}
+                                {submitting ? "Sharing..." : "Post to Wall"}
                             </button>
                         </div>
                     </form>
                 </div>
             )}
 
-            <div className="space-y-4">
+            <div className="space-y-4 pb-20">
                 {loading ? (
-                    <div className="text-center py-12"><Loader2 className="w-6 h-6 animate-spin mx-auto text-indigo-500" /></div>
-                ) : requests.map(req => (
-                    <div key={req.id} className="bg-slate-900/50 border border-white/5 p-5 rounded-2xl relative overflow-hidden group">
-                        <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-2">
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${req.isAnonymous ? "bg-slate-800" : "bg-indigo-500/20 text-indigo-400"}`}>
-                                    {req.isAnonymous ? <User className="w-4 h-4 text-slate-500" /> : <span className="text-xs font-bold">JD</span>}
-                                </div>
-                                <div>
-                                    <p className="text-sm font-bold text-slate-200">{req.isAnonymous ? "Anonymous" : "Member"}</p>
-                                    <p className="text-[10px] text-slate-500">{format(new Date(req.createdAt), "MMM d, h:mm a")}</p>
-                                </div>
+                    <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-500/50" /></div>
+                ) : (view === "PRAYER" ? requests : praiseReports).length === 0 ? (
+                    <div className="text-center py-20 space-y-4 opacity-40">
+                        <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto">
+                            <Sparkles className="w-8 h-8" />
+                        </div>
+                        <p className="text-sm font-bold">No {view.toLowerCase()}s yet.</p>
+                    </div>
+                ) : (view === "PRAYER" ? requests : praiseReports).map(req => (
+                    <div key={req.id} className="relative bg-slate-900/40 backdrop-blur-lg border border-white/5 p-6 rounded-[2rem] overflow-hidden group hover:bg-slate-800/60 transition-all">
+                        {view === "PRAISE" && (
+                            <div className="absolute -top-4 -right-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+                        )}
+
+                        <div className="flex items-center gap-3 mb-4">
+                            <div className={cn(
+                                "w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-inner",
+                                req.isAnonymous ? "bg-slate-800 text-slate-500" : (view === "PRAISE" ? "bg-emerald-500/20 text-emerald-400" : "bg-indigo-500/20 text-indigo-400")
+                            )}>
+                                {req.isAnonymous ? <User className="w-5 h-5" /> : (req.sender?.firstName?.[0] || <User className="w-5 h-5" />)}
+                            </div>
+                            <div>
+                                <h4 className="text-sm font-black text-slate-200">
+                                    {req.isAnonymous ? "Anonymous Member" : (req.sender?.firstName || "Community Member")}
+                                </h4>
+                                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                                    {format(new Date(req.createdAt), "MMM d, h:mm a")}
+                                </p>
                             </div>
                         </div>
-                        <p className="text-slate-300 text-sm leading-relaxed mb-4">
+
+                        <p className="text-slate-300 text-sm leading-relaxed mb-6">
                             {req.content}
                         </p>
+
                         <button
-                            onClick={() => handlePray(req.id)}
-                            className="flex items-center gap-2 text-xs font-bold text-indigo-400 hover:text-indigo-300 transition-colors bg-indigo-500/10 px-3 py-1.5 rounded-lg w-fit"
+                            onClick={() => handlePray(req.id, view === "PRAISE")}
+                            className={cn(
+                                "flex items-center gap-2 py-2 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 border",
+                                view === "PRAISE"
+                                    ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 shadow-lg shadow-emerald-900/10"
+                                    : "bg-indigo-500/10 text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20 shadow-lg shadow-indigo-900/10"
+                            )}
                         >
-                            <Sparkles className="w-3 h-3" />
-                            {req.prayedCount > 0 ? `${req.prayedCount} prayed` : "Pray for this"}
+                            {view === "PRAISE" ? (
+                                <><Sparkles className="w-3.5 h-3.5" /> Hallelujah ({req.prayedCount})</>
+                            ) : (
+                                <><Heart className="w-3.5 h-3.5" /> Amen ({req.prayedCount})</>
+                            )}
                         </button>
                     </div>
                 ))}

@@ -211,11 +211,38 @@ export async function getAdvancedFinancialAnalytics() {
             }
         });
 
-        // 3. Fund Health (Mocked Goals for now, normally from a 'Funds' table)
+        // 3. Fund Health (Fetch real goals from the database)
+        const currentMonthKey = format(now, "MM-yyyy");
+        const goalRecord = await prisma.financialGoal.findUnique({
+            where: {
+                tenantId_month: {
+                    tenantId,
+                    month: currentMonthKey
+                }
+            }
+        });
+
+        const generalGoal = goalRecord?.targetIncome || 250000;
+
         const funds = [
-            { name: "General Fund", current: transactions.filter(t => t.type === "TITHE" || t.type === "OFFERING").reduce((s, t) => s + t.amount, 0), goal: 250000, color: "indigo" },
-            { name: "Building Project", current: transactions.filter(t => t.type === "PROJECT").reduce((s, t) => s + t.amount, 0), goal: 100000, color: "emerald" },
-            { name: "Missions", current: transactions.filter(t => t.type === "OFFERING" && t.description?.toLowerCase().includes("mission")).reduce((s, t) => s + t.amount, 0), goal: 50000, color: "rose" }
+            {
+                name: "General Fund",
+                current: transactions.filter(t => t.type === "TITHE" || t.type === "OFFERING").reduce((s, t) => s + t.amount, 0),
+                goal: generalGoal,
+                color: "indigo"
+            },
+            {
+                name: "Building Project",
+                current: transactions.filter(t => t.type === "PROJECT").reduce((s, t) => s + t.amount, 0),
+                goal: 100000, // Still hardcoded as no specific field for project goals yet
+                color: "emerald"
+            },
+            {
+                name: "Missions",
+                current: transactions.filter(t => t.type === "OFFERING" && t.description?.toLowerCase().includes("mission")).reduce((s, t) => s + t.amount, 0),
+                goal: 50000,
+                color: "rose"
+            }
         ];
 
         return {

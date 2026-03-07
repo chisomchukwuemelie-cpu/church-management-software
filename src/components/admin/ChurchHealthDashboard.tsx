@@ -13,9 +13,10 @@ interface ChurchHealthDashboardProps {
             members: { newCount: number };
         };
     };
+    currency?: string;
 }
 
-export default function ChurchHealthDashboard({ data }: ChurchHealthDashboardProps) {
+export default function ChurchHealthDashboard({ data, currency = "USD" }: ChurchHealthDashboardProps) {
     if (!data) return <div className="h-48 bg-slate-100 rounded-3xl animate-pulse" />;
 
     return (
@@ -88,7 +89,7 @@ export default function ChurchHealthDashboard({ data }: ChurchHealthDashboardPro
                 <Link href="/admin/finance" className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer">
                     <div>
                         <p className="text-slate-400 text-xs font-bold uppercase">Monthly Giving</p>
-                        <p className="text-2xl font-bold text-slate-900">${data.metrics.finance.monthly.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-slate-900">{currency === "NGN" ? "₦" : "$"}{data.metrics.finance.monthly.toLocaleString()}</p>
                     </div>
                     <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Wallet className="w-5 h-5" />

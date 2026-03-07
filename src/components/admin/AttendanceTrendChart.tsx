@@ -3,7 +3,13 @@
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 
 interface AttendanceTrendChartProps {
-    data: { name: string; members: number; visitors: number }[];
+    data: {
+        name: string;
+        adults: number;
+        children: number;
+        teens: number;
+        visitors: number
+    }[];
 }
 
 export default function AttendanceTrendChart({ data, className }: AttendanceTrendChartProps & { className?: string }) {
@@ -18,7 +24,7 @@ export default function AttendanceTrendChart({ data, className }: AttendanceTren
     return (
         <div className={`h-[300px] w-full ${className}`}>
 
-            <div className="h-[300px] w-full">
+            <div className="h-[300px] w-full mt-4">
                 <ResponsiveContainer width="100%" height="100%">
                     <ComposedChart data={data} margin={{ top: 10, right: 30, left: 0, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
@@ -38,13 +44,30 @@ export default function AttendanceTrendChart({ data, className }: AttendanceTren
                             contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                             cursor={{ fill: 'transparent' }}
                         />
-                        <Legend wrapperStyle={{ paddingTop: '20px' }} />
+                        <Legend verticalAlign="top" align="right" wrapperStyle={{ paddingBottom: '20px' }} />
 
                         <Bar
-                            dataKey="members"
-                            name="Total Attendance"
+                            dataKey="adults"
+                            name="Adults"
+                            stackId="a"
                             barSize={40}
                             fill="#4f46e5"
+                            fillOpacity={0.8}
+                        />
+                        <Bar
+                            dataKey="teens"
+                            name="Teens"
+                            stackId="a"
+                            barSize={40}
+                            fill="#f59e0b"
+                            fillOpacity={0.8}
+                        />
+                        <Bar
+                            dataKey="children"
+                            name="Children"
+                            stackId="a"
+                            barSize={40}
+                            fill="#10b981"
                             radius={[6, 6, 0, 0]}
                             fillOpacity={0.8}
                         />
@@ -52,9 +75,10 @@ export default function AttendanceTrendChart({ data, className }: AttendanceTren
                             type="monotone"
                             dataKey="visitors"
                             name="First Timers"
-                            stroke="#10b981"
-                            strokeWidth={3}
-                            dot={{ fill: '#10b981', r: 4, strokeWidth: 2, stroke: '#fff' }}
+                            stroke="#6366f1"
+                            strokeDasharray="5 5"
+                            strokeWidth={2}
+                            dot={{ fill: '#6366f1', r: 4, strokeWidth: 2, stroke: '#fff' }}
                             activeDot={{ r: 6 }}
                         />
                     </ComposedChart>

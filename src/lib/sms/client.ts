@@ -10,31 +10,48 @@ class MockProvider implements SmsProvider {
     }
 }
 
+import { prisma } from "@/lib/prisma";
+
 export class SmsClient {
     private providers: SmsProvider[] = [];
 
-    constructor() {
-        const primary = process.env.SMS_PROVIDER?.toUpperCase();
-
-        // Initialize based on preferred order or configuration
-        if (primary === "TERMII") {
-            this.providers.push(new TermiiProvider());
-        } else if (primary === "TWILIO") {
-            this.providers.push(new TwilioProvider());
-        }
-
-        // Add fallback if primary is not the other one
-        if (primary === "TERMII" && process.env.TWILIO_ACCOUNT_SID) {
-            this.providers.push(new TwilioProvider());
-        } else if (primary === "TWILIO" && process.env.TERMII_API_KEY) {
-            this.providers.push(new TermiiProvider());
-        }
+    constructor(providers: SmsProvider[]) {
+        this.providers = providers;
 
         // Always have a mock as the ultimate safety if nothing is configured
         if (this.providers.length === 0) {
             console.warn("No valid SMS providers configured. Using Mock.");
             this.providers.push(new MockProvider());
         }
+    }
+
+    /**
+     * Initializes the SMS client with Tenant-Specific API keys from the database.
+     * Falls back to environment variables if no tenant DB settings exist.
+     */
+    static async getInstance(tenantId: string): Promise<SmsClient> {
+        const providers: SmsProvider[] = [];
+
+        // 1. Fetch Tenant Specific Settings
+        const settings = await prisma.settings.findUnique({
+            where: { tenantId }
+        }) as any; // Cast to any to avoid generic Prisma type inference issues
+
+        // 2. Load Termii if active
+        if (settings?.termiiApiKey) {
+            providers.push(new TermiiProvider(settings.termiiApiKey, settings.termiiSenderId || ""));
+        } else if (process.env.TERMII_API_KEY) {
+            providers.push(new TermiiProvider());
+        }
+
+        // 3. Load Twilio if active
+        if (settings?.twilioAccountSid && settings?.twilioAuthToken) {
+            providers.push(new TwilioProvider(settings.twilioAccountSid, settings.twilioAuthToken, settings.twilioPhoneNumber || ""));
+        } else if (process.env.TWILIO_ACCOUNT_SID) {
+            providers.push(new TwilioProvider());
+        }
+
+        return new SmsClient(providers);
     }
 
     async send(to: string, message: string): Promise<SmsResult> {
@@ -54,5 +71,3 @@ export class SmsClient {
         return { success: false, error: lastError?.toString() || "All providers failed" };
     }
 }
-
-export const smsClient = new SmsClient();

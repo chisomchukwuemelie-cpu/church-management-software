@@ -30,7 +30,7 @@ export default async function SuperAdminPage() {
         <div className="p-8 max-w-7xl mx-auto">
             <div className="mb-8">
                 <h1 className="text-3xl font-bold text-white mb-2">Platform Overview</h1>
-                <p className="text-white/50">Lumina Super Admin Control Center</p>
+                <p className="text-white/50">Rhema Suite Super Admin Control Center</p>
             </div>
 
             {/* Stats Grid */}

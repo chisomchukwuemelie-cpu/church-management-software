@@ -9,9 +9,14 @@ export async function getChannels(memberId?: string) {
     const session = await auth();
     let currentMemberId = memberId;
 
-    if (session?.user?.email) {
+    if (!session?.user?.email || !session?.user?.tenantId) {
+        if (!currentMemberId) return [];
+    } else {
         const member = await prisma.member.findUnique({
-            where: { email: session.user.email },
+            where: {
+                email: session.user.email,
+                tenantId: session.user.tenantId
+            },
             include: { departmentMembers: true }
         });
         if (member) {
@@ -31,8 +36,11 @@ export async function getChannels(memberId?: string) {
     const departmentIds = member?.departmentMembers.map((dm: { departmentId: string }) => dm.departmentId) || [];
     const homeCellId = member?.homeCellId;
 
+    if (!session?.user?.tenantId) return [];
+
     const channels = await prisma.channel.findMany({
         where: {
+            tenantId: session.user.tenantId,
             OR: [
                 { type: "PUBLIC" },
                 { type: "DEPARTMENT", targetId: { in: departmentIds } },
@@ -62,28 +70,32 @@ export async function getChannels(memberId?: string) {
 
 export async function getCurrentMemberShort() {
     const session = await auth();
-    if (!session?.user?.email) return null;
+    if (!session?.user?.email || !session?.user?.tenantId) return null;
     return await prisma.member.findUnique({
-        where: { email: session.user.email },
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId
+        },
         select: { id: true, firstName: true, lastName: true, avatar: true }
     });
 }
 
-
 export async function createChannel(name: string, type: "PUBLIC" | "DEPARTMENT" | "HOMECELL", targetId: string, creatorId: string) {
     try {
+        const session = await auth();
+        if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
         // PERMISSION CHECK
         if (type === "PUBLIC") {
-            // Only Admins can create Public channels (Mock check)
-            // const user = await prisma.user.findUnique({ where: { id: creatorId } });
-            // if (user.role !== 'ADMIN') throw new Error("Unauthorized");
+            // Public channels - everyone can see (for now)
         } else if (type === "DEPARTMENT") {
             // Check if creator is a LEADER in this department
             const membership = await prisma.departmentMember.findFirst({
                 where: {
                     departmentId: targetId,
                     memberId: creatorId,
-                    role: "LEADER" // Must be a Leader
+                    role: "LEADER",
+                    department: { tenantId: session.user.tenantId }
                 }
             });
             if (!membership) {
@@ -92,7 +104,12 @@ export async function createChannel(name: string, type: "PUBLIC" | "DEPARTMENT" 
         }
 
         await prisma.channel.create({
-            data: { name, type, targetId }
+            data: {
+                name,
+                type,
+                targetId,
+                tenantId: session.user.tenantId
+            }
         });
         revalidatePath("/app/community");
         return { success: true };
@@ -103,8 +120,14 @@ export async function createChannel(name: string, type: "PUBLIC" | "DEPARTMENT" 
 
 // 2. MESSAGES
 export async function getMessages(channelId: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
     return await prisma.chatMessage.findMany({
-        where: { channelId },
+        where: {
+            channelId,
+            channel: { tenantId: session.user.tenantId }
+        },
         include: {
             sender: {
                 select: { firstName: true, lastName: true, avatar: true, id: true }
@@ -118,16 +141,25 @@ export async function getMessages(channelId: string) {
 export async function postMessage(channelId: string, senderId: string, content: string) {
     try {
         const session = await auth();
+        if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
         let realSenderId = senderId;
 
-        if (session?.user?.email) {
-            const member = await prisma.member.findUnique({ where: { email: session.user.email } });
-            if (member) realSenderId = member.id;
-        }
+        if (!session?.user?.email || !session?.user?.tenantId) return { success: false, error: "Unauthorized" };
 
-        // If still mock ID and not found in DB, this will fail. 
-        // We assume for demo, if using MOCK_USER_ID, it might fail if we don't have a real user.
-        // But the previous steps allow linking so we good.
+        const member = await prisma.member.findUnique({
+            where: {
+                email: session.user.email,
+                tenantId: session.user.tenantId
+            }
+        });
+        if (member) realSenderId = member.id;
+
+        // Verify channel ownership
+        const channel = await prisma.channel.findUnique({
+            where: { id: channelId, tenantId: session.user.tenantId }
+        });
+        if (!channel) return { success: false, error: "Channel not found" };
 
         await prisma.chatMessage.create({
             data: {
@@ -144,42 +176,22 @@ export async function postMessage(channelId: string, senderId: string, content: 
     }
 }
 
-// 3. PRAYER REQUESTS
-export async function getPrayerRequests() {
-    return await prisma.prayerRequest.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 20
-    });
-}
+// NOTE: Prayer request actions have been moved to @/app/actions/prayer.ts
+// Import from there for getPrayerRequests, createPrayerRequest, prayForRequest
 
-export async function createPrayerRequest(content: string, isAnonymous: boolean, authorId?: string) {
-    try {
-        await prisma.prayerRequest.create({
-            data: { content, isAnonymous, authorId }
-        });
-        revalidatePath("/app/prayer");
-        return { success: true };
-    } catch (e) {
-        return { success: false, error: "Failed to post prayer request" };
-    }
-}
-
-export async function prayForRequest(requestId: string) {
-    try {
-        await prisma.prayerRequest.update({
-            where: { id: requestId },
-            data: { prayedCount: { increment: 1 } }
-        });
-        revalidatePath("/app/prayer");
-        return { success: true };
-    } catch (e) {
-        return { success: false, error: "Failed to pray" };
-    }
-}
 
 // 4. CALLS (VOICE & VIDEO)
 export async function startCall(channelId: string, initiatorId: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
     try {
+        // Verify channel ownership
+        const channel = await prisma.channel.findUnique({
+            where: { id: channelId, tenantId: session.user.tenantId }
+        });
+        if (!channel) return { success: false, error: "Channel not found" };
+
         // END any existing active calls in this channel first (just in case)
         await prisma.call.updateMany({
             where: { channelId, status: "ACTIVE" },
@@ -204,9 +216,16 @@ export async function startCall(channelId: string, initiatorId: string) {
 }
 
 export async function endCall(channelId: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+
     try {
         await prisma.call.updateMany({
-            where: { channelId, status: "ACTIVE" },
+            where: {
+                channelId,
+                status: "ACTIVE",
+                channel: { tenantId: session.user.tenantId }
+            },
             data: { status: "ENDED", endedAt: new Date() }
         });
         revalidatePath(`/app/community`);
@@ -217,8 +236,15 @@ export async function endCall(channelId: string) {
 }
 
 export async function getActiveCall(channelId: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return null;
+
     return await prisma.call.findFirst({
-        where: { channelId, status: "ACTIVE" },
+        where: {
+            channelId,
+            status: "ACTIVE",
+            channel: { tenantId: session.user.tenantId }
+        },
         include: { initiator: true }
     });
 }
@@ -230,23 +256,29 @@ export async function getExploreGroups() {
     let memberId: string | undefined;
     let joinedHomeCellId: string | undefined;
 
-    if (session?.user?.email) {
-        const member = await prisma.member.findUnique({
-            where: { email: session.user.email },
-            select: { id: true, homeCellId: true }
-        });
-        memberId = member?.id;
-        joinedHomeCellId = member?.homeCellId ?? undefined;
+    if (!session?.user?.email || !session?.user?.tenantId) {
+        return { departments: [], homeCells: [] };
     }
+
+    const member = await prisma.member.findUnique({
+        where: { email: session.user.email, tenantId: session.user.tenantId },
+        select: { id: true, homeCellId: true }
+    });
+    memberId = member?.id;
+    joinedHomeCellId = member?.homeCellId ?? undefined;
+
+    if (!session?.user?.tenantId) return { departments: [], homeCells: [] };
 
     const [departments, homeCells] = await Promise.all([
         prisma.department.findMany({
+            where: { tenantId: session.user.tenantId },
             include: {
                 _count: { select: { members: true } },
                 members: memberId ? { where: { memberId } } : false
             }
         }),
         prisma.homeCell.findMany({
+            where: { tenantId: session.user.tenantId },
             include: {
                 _count: { select: { members: true } }
             }
@@ -273,7 +305,10 @@ export async function joinGroup(type: "DEPARTMENT" | "HOMECELL", id: string) {
     if (!session?.user?.email) return { success: false, error: "Please log in" };
 
     const member = await prisma.member.findUnique({
-        where: { email: session.user.email }
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId || ""
+        }
     });
     if (!member) return { success: false, error: "Member profile not found" };
 
@@ -305,10 +340,17 @@ export async function joinGroup(type: "DEPARTMENT" | "HOMECELL", id: string) {
             });
 
             if (!existingChannel) {
-                const dept = await prisma.department.findUnique({ where: { id } });
+                const dept = await prisma.department.findUnique({
+                    where: { id: id, tenantId: session.user.tenantId }
+                });
                 if (dept) {
                     await prisma.channel.create({
-                        data: { name: dept.name, type: "DEPARTMENT", targetId: id }
+                        data: {
+                            name: dept.name,
+                            type: "DEPARTMENT",
+                            targetId: id,
+                            tenantId: session.user.tenantId
+                        }
                     });
                 }
             }
@@ -324,10 +366,17 @@ export async function joinGroup(type: "DEPARTMENT" | "HOMECELL", id: string) {
                 where: { type: "HOMECELL", targetId: id }
             });
             if (!existingChannel) {
-                const cell = await prisma.homeCell.findUnique({ where: { id } });
+                const cell = await prisma.homeCell.findUnique({
+                    where: { id: id, tenantId: session.user.tenantId }
+                });
                 if (cell) {
                     await prisma.channel.create({
-                        data: { name: cell.name, type: "HOMECELL", targetId: id }
+                        data: {
+                            name: cell.name,
+                            type: "HOMECELL",
+                            targetId: id,
+                            tenantId: session.user.tenantId
+                        }
                     });
                 }
             }

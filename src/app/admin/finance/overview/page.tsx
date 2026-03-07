@@ -15,6 +15,35 @@ import Link from "next/link";
 import { PredictiveChart } from "@/components/admin/finance/PredictiveChart";
 import { FundHealthWidget } from "@/components/admin/finance/FundHealthWidget";
 import { DonorSegmentationList } from "@/components/admin/finance/DonorSegmentationList";
+import { Skeleton } from "@/components/ui/skeleton";
+
+function FinanceInsightsSkeleton() {
+    return (
+        <div className="p-8 max-w-[1600px] mx-auto space-y-10 animate-pulse">
+            <div className="flex justify-between items-center">
+                <div className="space-y-4">
+                    <Skeleton className="h-10 w-96" />
+                    <Skeleton className="h-4 w-64" />
+                </div>
+                <div className="flex gap-4">
+                    <Skeleton className="h-12 w-40 rounded-2xl" />
+                    <Skeleton className="h-12 w-40 rounded-2xl" />
+                </div>
+            </div>
+            <div className="grid grid-cols-1 xl:grid-cols-5 gap-8">
+                <Skeleton className="xl:col-span-3 h-[400px] rounded-[2.5rem]" />
+                <div className="xl:col-span-2 space-y-8">
+                    <Skeleton className="h-[250px] rounded-[2.5rem]" />
+                    <Skeleton className="h-24 rounded-3xl" />
+                </div>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <Skeleton className="h-80 rounded-3xl" />
+                <Skeleton className="h-80 rounded-3xl" />
+            </div>
+        </div>
+    );
+}
 
 export default function SmartInsightsDashboard() {
     const [data, setData] = useState<any>(null);
@@ -30,12 +59,7 @@ export default function SmartInsightsDashboard() {
         setLoading(false);
     };
 
-    if (loading) return (
-        <div className="p-20 flex flex-col items-center justify-center space-y-4">
-            <div className="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin" />
-            <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Analyzing Financial Datasets...</p>
-        </div>
-    );
+    if (loading) return <FinanceInsightsSkeleton />;
 
     return (
         <div className="p-8 max-w-[1600px] mx-auto space-y-10 animate-in fade-in duration-1000">

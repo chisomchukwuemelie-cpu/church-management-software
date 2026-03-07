@@ -4,75 +4,36 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 
+import { EventService } from "@/services/EventService";
+import { wrapAction } from "@/lib/action-utils";
+
 export async function getUpcomingEvents() {
-    const session = await auth();
-    if (!session) return [];
+    return wrapAction(async () => {
+        const session = await auth();
+        if (!session?.user?.tenantId) return [];
 
-    try {
-        const events = await prisma.event.findMany({
-            where: {
-                tenantId: session.user.tenantId,
-                date: {
-                    gte: new Date()
-                },
-                status: "APPROVED"
-            },
-            include: {
-                attendances: {
-                    where: {
-                        member: {
-                            email: session.user.email
-                        }
-                    }
-                }
-            },
-            orderBy: {
-                date: "asc"
-            },
-            take: 10
-        });
-
-        // Map to include isRegistered flag
-        return events.map(event => ({
-            ...event,
-            isRegistered: event.attendances.length > 0
-        }));
-    } catch (error) {
-        console.error("Error fetching events:", error);
-        return [];
-    }
+        return await EventService.getUpcomingEvents(
+            session.user.tenantId!,
+            session.user.email || undefined
+        );
+    });
 }
 
 export async function registerForEvent(eventId: string) {
-    const session = await auth();
-    if (!session?.user?.email) return { success: false, error: "Unauthorized" };
+    return wrapAction(async () => {
+        const session = await auth();
+        if (!session?.user?.email || !session.user.tenantId) throw new Error("Unauthorized access");
 
-    const member = await prisma.member.findFirst({
-        where: {
-            email: session.user.email,
-            tenantId: session.user.tenantId
-        },
-        select: { id: true }
-    });
-
-    if (!member) return { success: false, error: "Member profile not found" };
-
-    try {
-        await prisma.attendance.create({
-            data: {
-                eventId,
-                memberId: member.id,
-                status: "REGISTERED"
-            }
-        });
+        await EventService.registerMemberForEvent(
+            session.user.tenantId,
+            session.user.email,
+            eventId
+        );
 
         revalidatePath("/app/events");
         revalidatePath("/admin/calendar");
         return { success: true };
-    } catch (error) {
-        console.error("Error registering for event:", error);
-        return { success: false, error: "Failed to register" };
-    }
+    });
 }
 
 export async function createEvent(data: {
@@ -83,7 +44,7 @@ export async function createEvent(data: {
     description?: string;
 }) {
     const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
 
     try {
         const event = await prisma.event.create({
@@ -115,10 +76,13 @@ export async function requestEvent(data: {
     description?: string;
 }) {
     const session = await auth();
-    if (!session?.user?.email) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.email || !session.user.tenantId) return { success: false, error: "Unauthorized" };
 
     const member = await prisma.member.findFirst({
-        where: { email: session.user.email },
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId
+        },
         select: { id: true }
     });
 
@@ -142,7 +106,7 @@ export async function requestEvent(data: {
 
 export async function updateEventStatus(eventId: string, status: "APPROVED" | "REJECTED") {
     const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
 
     try {
         await prisma.event.update({
@@ -162,7 +126,7 @@ export async function updateEventStatus(eventId: string, status: "APPROVED" | "R
 
 export async function checkInMember(memberId: string, eventId: string) {
     const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
 
     try {
         // Verify event exists
@@ -177,28 +141,38 @@ export async function checkInMember(memberId: string, eventId: string) {
         });
         if (!member) return { success: false, error: "Member not found" };
 
-        // Check in
-        await prisma.attendance.upsert({
-            where: {
-                eventId_memberId: {
-                    eventId,
-                    memberId
-                }
-            },
-            update: {
-                status: "PRESENT",
-                // checkInTime: new Date() // Schema doesn't have checkInTime yet, using updatedAt implies it
-            },
-            create: {
+        // Check for existing attendance
+        const existing = await prisma.attendance.findUnique({
+            where: { eventId_memberId: { eventId, memberId } }
+        });
+
+        if (existing) {
+            return { success: true, memberName: `${member.firstName} ${member.lastName}`, alreadyCheckedIn: true };
+        }
+
+        // Create attendance record with checkInTime
+        await prisma.attendance.create({
+            data: {
                 eventId,
                 memberId,
-                status: "PRESENT"
+                status: "PRESENT",
+                checkInTime: new Date(),
+                metadata: JSON.stringify({ scanSource: "Event Kiosk" })
             }
         });
 
+        // Auto-update ServiceReport demographics
+        try {
+            const { autoUpdateServiceReport } = await import("./qr");
+            if (session.user.tenantId) {
+                await autoUpdateServiceReport(session.user.tenantId, memberId);
+            }
+        } catch { /* Non-critical */ }
+
         revalidatePath("/admin/events");
         revalidatePath(`/admin/events/${eventId}`);
-        return { success: true, memberName: `${member.firstName} ${member.lastName}` };
+        revalidatePath("/admin");
+        return { success: true, memberName: `${member.firstName} ${member.lastName}`, alreadyCheckedIn: false };
     } catch (error) {
         console.error("Check-in error:", error);
         return { success: false, error: "Failed to check in" };
@@ -207,7 +181,7 @@ export async function checkInMember(memberId: string, eventId: string) {
 
 export async function getTodaysEvent() {
     const session = await auth();
-    if (!session) return null;
+    if (!session?.user?.tenantId) return null;
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);

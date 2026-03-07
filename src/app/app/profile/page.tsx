@@ -18,8 +18,10 @@ export default function ProfilePage() {
     }, []);
 
     const loadData = async () => {
-        const data = await getMemberProfile();
-        setMember(data);
+        const res = await getMemberProfile();
+        if (res.success && res.data) {
+            setMember(res.data);
+        }
         setLoading(false);
     };
 

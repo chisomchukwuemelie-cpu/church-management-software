@@ -11,7 +11,10 @@ export default auth((req) => {
         path === "/login" ||
         path === "/signup" ||
         path.startsWith("/api/auth") ||
-        path === "/";
+        path === "/" ||
+        path === "/check-in" ||
+        path === "/first-timer" ||
+        path === "/scan";
 
     const isAppRoute = path.startsWith("/app");
     const isAdminRoute = path.startsWith("/admin");
@@ -24,10 +27,23 @@ export default auth((req) => {
         return NextResponse.redirect(new URL("/login", nextUrl));
     }
 
-    // Optional: Restrict Admin routes to specific roles if needed
-    // if (isAdminRoute && isLoggedIn && req.auth?.user?.role !== "ADMIN" && req.auth?.user?.role !== "SUPERADMIN") {
-    //   return NextResponse.redirect(new URL("/app", nextUrl));
-    // }
+    // Restrict Admin routes to specific roles
+    if (isAdminRoute && isLoggedIn) {
+        const userRole = req.auth?.user?.role;
+        // console.log("Middleware: Admin Route Access Check for:", userRole);
+
+        if (userRole !== "ADMIN" && userRole !== "SUPER_ADMIN") {
+            return NextResponse.redirect(new URL("/app", nextUrl));
+        }
+    }
+
+    // Prevent regular users from staying on login/signup if already logged in
+    if (isLoggedIn && (path === "/login" || path === "/signup")) {
+        const redirectUrl = req.auth?.user?.role === "ADMIN" || req.auth?.user?.role === "SUPER_ADMIN"
+            ? "/admin"
+            : "/app";
+        return NextResponse.redirect(new URL(redirectUrl, nextUrl));
+    }
 
     return NextResponse.next();
 });

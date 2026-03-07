@@ -15,17 +15,23 @@ interface MemberFiltersProps {
     filters: {
         status: string[];
         gender: string[];
+        category: string[];
     };
-    onFilterChange: (key: "status" | "gender", value: string[]) => void;
+    onFilterChange: (key: "status" | "gender" | "category", value: string[]) => void;
 }
 
 export function MemberFilters({ filters, onFilterChange }: MemberFiltersProps) {
     const statusOptions = ["MEMBER", "VISITOR", "REGULAR", "ARCHIVED"];
     const genderOptions = ["MALE", "FEMALE"];
+    const categoryOptions = [
+        { id: "PASTORS", label: "Pastors / Ministers" },
+        { id: "LEADERS", label: "Church Leaders" },
+        { id: "WORKERS", label: "Ministry Workers" }
+    ];
 
-    const activeFilterCount = filters.status.length + filters.gender.length;
+    const activeFilterCount = filters.status.length + filters.gender.length + filters.category.length;
 
-    const toggleFilter = (key: "status" | "gender", option: string) => {
+    const toggleFilter = (key: "status" | "gender" | "category", option: string) => {
         const current = filters[key];
         const updated = current.includes(option)
             ? current.filter((i) => i !== option)
@@ -57,13 +63,35 @@ export function MemberFilters({ filters, onFilterChange }: MemberFiltersProps) {
                             onClick={() => {
                                 onFilterChange("status", []);
                                 onFilterChange("gender", []);
+                                onFilterChange("category", []);
                             }}
                         >
                             Reset
                         </Button>
                     )}
                 </div>
-                <div className="p-4 space-y-6">
+                <div className="p-4 space-y-6 max-h-[70vh] overflow-y-auto">
+                    {/* Category Filter [NEW] */}
+                    <div className="space-y-3">
+                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Church Roles</label>
+                        <div className="space-y-2">
+                            {categoryOptions.map((cat) => (
+                                <div key={cat.id} className="flex items-center space-x-2">
+                                    <Checkbox
+                                        id={`cat-${cat.id}`}
+                                        checked={filters.category.includes(cat.id)}
+                                        onCheckedChange={() => toggleFilter("category", cat.id)}
+                                    />
+                                    <label
+                                        htmlFor={`cat-${cat.id}`}
+                                        className="text-sm font-medium leading-none cursor-pointer"
+                                    >
+                                        {cat.label}
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
                     {/* Status Filter */}
                     <div className="space-y-3">
                         <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</label>

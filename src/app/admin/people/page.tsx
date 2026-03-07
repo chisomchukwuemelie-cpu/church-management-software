@@ -42,29 +42,41 @@ export default function PeopleDirectoryPage() {
 
     // New State
     const [metrics, setMetrics] = useState<any>(null);
-    const [filters, setFilters] = useState<{ status: string[], gender: string[] }>({
+    const [filters, setFilters] = useState<{ status: string[], gender: string[], category: string[] }>({
         status: [],
-        gender: []
+        gender: [],
+        category: []
     });
 
     const loadData = async () => {
         setLoading(true);
-        // Load People
-        // We pass the new filters object
-        const res = await getPeople({
-            page,
-            search,
-            limit: 50,
-            filters
-        });
-        setPeople(res.members);
-        setTotal(res.total);
+        try {
+            const res = await getPeople({
+                page,
+                search,
+                limit: 50,
+                filters
+            });
 
-        // Load Metrics (Only needs to happen once or on major changes, but fine here)
-        const stats = await getMemberMetrics();
-        setMetrics(stats);
+            // getPeople returns ActionResult<{ members, total }>
+            if (res.success && res.data) {
+                setPeople(res.data.members);
+                setTotal(res.data.total);
+            } else {
+                toast.error(res.error || "Failed to load people");
+            }
 
-        setLoading(false);
+            // getMemberMetrics returns raw data (not wrapped)
+            const stats = await getMemberMetrics();
+            if (stats) {
+                setMetrics(stats);
+            }
+        } catch (error) {
+            console.error("Error loading people data:", error);
+            toast.error("An unexpected error occurred");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleDelete = async (id: string) => {
@@ -117,7 +129,7 @@ export default function PeopleDirectoryPage() {
         return () => clearTimeout(timer);
     }, [search, page, filters]); // Reload when filters change
 
-    const handleFilterChange = (key: "status" | "gender", value: string[]) => {
+    const handleFilterChange = (key: "status" | "gender" | "category", value: string[]) => {
         setFilters(prev => ({ ...prev, [key]: value }));
         setPage(1); // Reset to page 1 on filter change
     };

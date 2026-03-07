@@ -20,44 +20,33 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                 password: { label: "Password", type: "password" }
             },
             authorize: async (credentials) => {
-                console.log("AUTH DEBUG: Login attempt for:", credentials?.email);
+                try {
+                    const parsed = loginSchema.safeParse(credentials);
+                    if (!parsed.success) return null;
 
-                const parsed = loginSchema.safeParse(credentials);
-                if (!parsed.success) {
-                    console.log("AUTH DEBUG: Zod parsing failed", parsed.error);
+                    const { email, password } = parsed.data;
+
+                    const user = await prisma.user.findUnique({
+                        where: { email },
+                        include: { tenant: true }
+                    });
+
+                    if (!user) return null;
+
+                    const passwordsMatch = await bcrypt.compare(password, user.passwordHash);
+                    if (!passwordsMatch) return null;
+
+                    return {
+                        id: user.id,
+                        name: user.name,
+                        email: user.email,
+                        role: user.role,
+                        tenantId: (user as any).tenantId,
+                    };
+                } catch (error) {
+                    console.error("AUTH ERROR: Database connection failed during authorize.", error);
                     return null;
                 }
-
-                const { email, password } = parsed.data;
-
-                const user = await prisma.user.findUnique({
-                    where: { email },
-                    include: { tenant: true } // Include tenant to debug relationship
-                });
-
-                if (!user) {
-                    console.log("AUTH DEBUG: User not found in DB");
-                    return null;
-                }
-
-                console.log(`AUTH DEBUG: User found: ${user.email}, Role: ${user.role}, Tenant: ${user.tenant?.name}`);
-
-                const passwordsMatch = await bcrypt.compare(password, user.passwordHash);
-
-                if (!passwordsMatch) {
-                    console.log("AUTH DEBUG: Password mismatch");
-                    return null;
-                }
-
-                console.log("AUTH DEBUG: Password match! Returning user session.");
-
-                return {
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                    role: user.role,
-                    tenantId: (user as any).tenantId,
-                };
             }
         })
     ],
@@ -96,5 +85,5 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         }
     },
     session: { strategy: "jwt" },
-    secret: process.env.AUTH_SECRET || "super-secret-key-change-me"
+    secret: process.env.AUTH_SECRET
 });

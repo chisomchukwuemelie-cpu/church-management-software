@@ -24,7 +24,7 @@ async function main() {
     console.log("✅ Plans seeded");
 
     // 2. Seed Admin User
-    const email = 'admin@lumina.org';
+    const email = 'admin@rhema.org';
     const password = 'admin123';
     const hashedPassword = await bcrypt.hash(password, 10);
 

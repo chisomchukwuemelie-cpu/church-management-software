@@ -1,11 +1,19 @@
 
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-    apiVersion: "2026-01-28.clover" as any, // Using the version expected by the library
-});
+let _stripe: Stripe | null = null;
+
+function getStripe(): Stripe {
+    if (!_stripe) {
+        _stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
+            apiVersion: "2026-01-28.clover" as any,
+        });
+    }
+    return _stripe;
+}
 
 export async function createStripeCheckout(email: string, amount: number, metadata: any) {
+    const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         line_items: [
@@ -13,15 +21,15 @@ export async function createStripeCheckout(email: string, amount: number, metada
                 price_data: {
                     currency: "usd",
                     product_data: {
-                        name: metadata.planName || "Church CMS Subscription",
+                        name: metadata.planName || "Rhema Suite Subscription",
                         description: `Subscription for ${metadata.tenantName}`,
                     },
-                    unit_amount: amount * 100, // Stripe uses cents
+                    unit_amount: amount * 100,
                 },
                 quantity: 1,
             },
         ],
-        mode: "payment", // or 'subscription' if using Stripe Billing
+        mode: "payment",
         success_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/settings/billing/callback?session_id={CHECKOUT_SESSION_ID}&gateway=stripe`,
         cancel_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/settings/billing`,
         customer_email: email,
@@ -35,6 +43,7 @@ export async function createStripeCheckout(email: string, amount: number, metada
 }
 
 export async function verifyStripeSession(sessionId: string) {
+    const stripe = getStripe();
     const session = await stripe.checkout.sessions.retrieve(sessionId);
     return {
         status: session.payment_status === "paid",

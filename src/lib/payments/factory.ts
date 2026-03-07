@@ -6,15 +6,17 @@ import { initializeFlutterwavePayment } from "./flutterwave";
 export type PaymentGateway = "PAYSTACK" | "STRIPE" | "FLUTTERWAVE";
 
 export async function initiatePayment(gateway: PaymentGateway, email: string, amount: number, metadata: any) {
+    const callbackPath = metadata.callbackPath || "/admin/settings/billing/callback";
+    const callbackUrl = `${process.env.NEXT_PUBLIC_APP_URL}${callbackPath}?gateway=${gateway.toLowerCase()}`;
+
     switch (gateway) {
         case "STRIPE":
-            return await createStripeCheckout(email, amount, metadata);
+            return await createStripeCheckout(email, amount, { ...metadata, callbackUrl });
         case "FLUTTERWAVE":
-            return await initializeFlutterwavePayment(email, amount, metadata);
+            return await initializeFlutterwavePayment(email, amount, { ...metadata, callbackUrl });
         case "PAYSTACK":
         default:
-            // For now, keeping the existing logic or moving it here
-            return await initializePaystackPayment(email, amount, metadata);
+            return await initializePaystackPayment(email, amount, { ...metadata, callbackUrl });
     }
 }
 
@@ -29,7 +31,7 @@ async function initializePaystackPayment(email: string, amount: number, metadata
             email,
             amount: amount * 100, // Paystack uses kobo
             metadata,
-            callback_url: `${process.env.NEXT_PUBLIC_APP_URL}/admin/settings/billing/callback?gateway=paystack`,
+            callback_url: metadata.callbackUrl,
         }),
     });
 

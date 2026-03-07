@@ -1,7 +1,7 @@
 {
-  "name": "Lumina Church OS",
-  "short_name": "Lumina",
-  "description": "The official app for Lumina Church members.",
+  "name": "Rhema Church OS",
+  "short_name": "Rhema",
+  "description": "The official app for Rhema Church members.",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#020617",

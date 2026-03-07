@@ -17,14 +17,14 @@ const plans = [
         ])
     },
     {
-        name: 'BASIC',
+        name: 'PRO',
         price: 7,
         interval: 'MONTHLY',
         features: JSON.stringify([
-            'Up to 500 Members',
-            'Advanced Reporting',
-            'Financial Tracking',
-            'SMS Integration',
+            'Up to 1000 Members',
+            'Sms Integration',
+            'Financial Intelligence',
+            'Full Reporting',
             '5 Admin Users'
         ])
     },

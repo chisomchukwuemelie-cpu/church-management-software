@@ -65,7 +65,8 @@ export default function AnalyticsPage() {
                     title="Total Income"
                     value={formatMoney(data.finance.income)}
                     icon={<DollarSign className="text-emerald-500" />}
-                    trend="+12%" // Would be dynamic in full version
+                    trend={data.finance.incomeTrend ? `${data.finance.incomeTrend > 0 ? '+' : ''}${data.finance.incomeTrend.toFixed(1)}%` : undefined}
+                    negative={data.finance.incomeTrend < 0}
                 />
                 <MetricCard
                     title="Available (Net)"

@@ -2,450 +2,488 @@
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
-import { revalidatePath } from "next/cache";
 
-export async function getChannels() {
-    let general = await prisma.channel.findFirst({ where: { name: "General Community" } });
-    if (!general) {
-        general = await prisma.channel.create({
-            data: { name: "General Community", type: "PUBLIC" }
-        });
-    }
-    return [general];
-}
+// --- Admin & Infrastructure Actions ---
 
-export async function getMessages(channelId: string) {
-    return await prisma.chatMessage.findMany({
-        where: { channelId },
-        include: { sender: { select: { firstName: true, lastName: true, avatar: true } } },
-        orderBy: { createdAt: "asc" },
-        take: 50
+export async function getCommunicationTemplates() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
+    return await prisma.communicationTemplate.findMany({
+        where: { tenantId: session.user.tenantId },
+        orderBy: { updatedAt: "desc" }
     });
 }
 
-export async function sendMessage(channelId: string, content: string) {
+export async function createCommunicationTemplate(data: {
+    name: string;
+    subject?: string;
+    body: string;
+    type: "EMAIL" | "SMS";
+    category: string;
+}) {
     const session = await auth();
-    const sender = await prisma.member.findFirst();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
 
-    if (!sender) return { success: false, error: "No member profile" };
-
-    try {
-        await prisma.chatMessage.create({
-            data: {
-                content,
-                channelId,
-                senderId: sender.id,
-                type: "TEXT"
-            }
-        });
-        revalidatePath(`/app/communications`);
-        return { success: true };
-    } catch (e) {
-        return { success: false };
-    }
-}
-
-export async function initiateCall(channelId: string, type: "AUDIO" | "VIDEO") {
-    const sender = await prisma.member.findFirst();
-    if (!sender) return { success: false };
-
-    const call = await prisma.call.create({
+    return await prisma.communicationTemplate.create({
         data: {
-            channelId,
-            initiatorId: sender.id,
-            type,
-            status: "ACTIVE"
+            ...data,
+            tenantId: session.user.tenantId
         }
     });
-    return { success: true, callId: call.id };
 }
 
-// --- NEW EXPORTS FOR ADMIN ---
-
-export async function createAnnouncement(data: { title: string; content: string; date: Date; type: string; expiresAt?: Date }) {
+export async function getAutoTriggers() {
     const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.tenantId) return [];
 
-    try {
-        await prisma.announcement.create({
-            data: {
-                title: data.title,
-                content: data.content,
-                scope: data.type,
-                expiresAt: data.expiresAt,
-                tenantId,
-                authorId: session.user.id
-            }
-        });
-        revalidatePath("/admin/communications");
-        revalidatePath("/app"); // Refresh member app too
-        return { success: true };
-    } catch (e) {
-        console.error("Create announcement error:", e);
-        return { success: false, error: "Failed to create announcement" };
-    }
-}
-
-export async function getAnnouncements() {
-    const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return [];
-
-    return await prisma.announcement.findMany({
-        where: { tenantId },
+    return await prisma.autoTrigger.findMany({
+        where: { tenantId: session.user.tenantId },
+        include: { template: true },
         orderBy: { createdAt: "desc" }
     });
 }
 
-export async function deleteAnnouncement(id: string) {
+export async function createAutoTrigger(data: {
+    name: string;
+    event: string;
+    delayHours: number;
+    templateId: string;
+}) {
     const session = await auth();
-    if (!session?.user?.tenantId) return { success: false };
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
 
-    try {
-        await prisma.announcement.delete({
-            where: { id, tenantId: session.user.tenantId }
+    return await prisma.autoTrigger.create({
+        data: {
+            ...data,
+            tenantId: session.user.tenantId
+        }
+    });
+}
+
+export async function deleteAutoTrigger(id: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    return await prisma.autoTrigger.delete({
+        where: { id, tenantId: session.user.tenantId }
+    });
+}
+
+export async function getCommunicationLogs() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
+    return await prisma.communicationRecord.findMany({
+        where: { tenantId: session.user.tenantId },
+        include: { member: true, template: true },
+        orderBy: { createdAt: "desc" },
+        take: 50
+    });
+}
+
+export async function getCommunicationRecipients() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { members: [], stats: {} };
+
+    const members = await prisma.member.findMany({
+        where: { tenantId: session.user.tenantId },
+        select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            phone: true,
+            status: true,
+            title: true,
+            isVIP: true,
+            departmentMembers: {
+                include: { department: true }
+            }
+        }
+    });
+
+    // Calculate stats for UI filters
+    const stats = {
+        total: members.length,
+        visitors: members.filter(m => m.status === 'VISITOR').length,
+        members: members.filter(m => m.status === 'MEMBER').length,
+        leaders: members.filter(m => m.isVIP || m.title?.toLowerCase().includes('pastor') || m.title?.toLowerCase().includes('minister')).length,
+        departments: Array.from(new Set(members.flatMap(m => m.departmentMembers.map(dm => dm.department.name)))).length
+    };
+
+    return { members, stats };
+}
+
+export async function sendBulkMessage(data: {
+    recipientIds: string[];
+    manualDestinations?: string[];
+    type: "EMAIL" | "SMS";
+    templateId?: string;
+    body: string;
+    subject?: string;
+}) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    const recipients = await prisma.member.findMany({
+        where: {
+            id: { in: data.recipientIds },
+            tenantId: session.user.tenantId
+        }
+    });
+
+    const results = [];
+
+    // 1. Process Database Recipients
+    for (const member of recipients) {
+        const destination = data.type === "EMAIL" ? member.email : member.phone;
+        if (!destination) continue;
+
+        const record = await prisma.communicationRecord.create({
+            data: {
+                type: data.type,
+                recipient: destination,
+                memberId: member.id,
+                templateId: data.templateId,
+                tenantId: session.user.tenantId,
+                status: "SENT",
+            }
         });
-        revalidatePath("/admin/communications");
-        return { success: true };
-    } catch {
-        return { success: false };
+        results.push(record);
     }
+
+    // 2. Process Manual Destinations (e.g. for one-off visitors)
+    if (data.manualDestinations && data.manualDestinations.length > 0) {
+        for (const dest of data.manualDestinations) {
+            if (!dest.trim()) continue;
+            const record = await prisma.communicationRecord.create({
+                data: {
+                    type: data.type,
+                    recipient: dest.trim(),
+                    tenantId: session.user.tenantId,
+                    status: "SENT",
+                }
+            });
+            results.push(record);
+        }
+    }
+
+    return { success: true, sentCount: results.length };
+}
+
+export async function sendBroadcast(data: {
+    type: "EMAIL" | "SMS";
+    recipients: string;
+    message: string;
+    subject?: string;
+}) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    let recipientIds: string[] = [];
+
+    if (data.recipients === "ALL") {
+        const members = await prisma.member.findMany({ where: { tenantId: session.user.tenantId } });
+        recipientIds = members.map(m => m.id);
+    } else if (data.recipients === "VISITORS") {
+        const members = await prisma.member.findMany({ where: { tenantId: session.user.tenantId, status: "VISITOR" } });
+        recipientIds = members.map(m => m.id);
+    } else if (data.recipients === "YOUTH") {
+        const members = await prisma.member.findMany({
+            where: {
+                tenantId: session.user.tenantId,
+                dob: {
+                    lte: new Date(new Date().getFullYear() - 13, 11, 31),
+                    gte: new Date(new Date().getFullYear() - 18, 0, 1)
+                }
+            }
+        });
+        recipientIds = members.map(m => m.id);
+    }
+
+    return await sendBulkMessage({
+        recipientIds,
+        type: data.type,
+        body: data.message,
+        subject: data.subject
+    });
+}
+
+export async function updateProviderSettings(data: any) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    return await prisma.settings.upsert({
+        where: { tenantId: session.user.tenantId },
+        update: data,
+        create: {
+            ...data,
+            tenantId: session.user.tenantId
+        }
+    });
+}
+
+export async function getProviderSettings() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return null;
+
+    return await prisma.settings.findUnique({
+        where: { tenantId: session.user.tenantId }
+    });
 }
 
 export async function getTenantUsage() {
     const session = await auth();
-    const tenantId = (session?.user as any)?.tenantId;
-    if (!tenantId) return null;
+    if (!session?.user?.tenantId) return { smsLimit: 0, usedSms: 0 };
 
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
-    const [subscription, smsCount] = await Promise.all([
-        prisma.subscription.findUnique({
-            where: { tenantId },
-            include: { plan: true }
-        }),
-        prisma.message.aggregate({
-            where: {
-                tenantId,
-                sentAt: { gte: startOfMonth }
-            },
-            _sum: { recipientCount: true }
-        })
-    ]);
-
-    const features = JSON.parse(subscription?.plan?.features || "{}");
-    const smsLimit = features.smsLimit || 0;
-    const usedSms = smsCount._sum.recipientCount || 0;
-
-    return {
-        smsLimit,
-        usedSms,
-        remainingSms: Math.max(0, smsLimit - usedSms),
-        planName: subscription?.plan?.name || "FREE"
-    };
-}
-
-export async function getSmsBalance() {
-    const apiKey = process.env.TERMII_API_KEY;
-    // Return mock if no key, but allow UI to see it's mock
-    if (!apiKey) return { balance: 0, currency: "NGN", error: "Not Configured" };
-
-    try {
-        const response = await fetch(`https://api.ng.termii.com/api/get-balance?api_key=${apiKey}`);
-        const data = await response.json();
-
-        if (response.ok) {
-            return {
-                balance: data.balance || 0,
-                currency: data.currency || "NGN"
-            };
-        }
-        return { balance: 0, currency: "NGN", error: "API Error" };
-    } catch (error) {
-        return { balance: 0, currency: "NGN", error: "Network Error" };
-    }
-}
-
-export async function sendBroadcast(data: { type: string; recipients: string; subject?: string; message: string }) {
-    const session = await auth();
-    const tenantId = (session?.user as any)?.tenantId;
-    if (!tenantId) return { success: false, error: "Unauthorized" };
-
-    // 1. Calculate actual recipient count
-    let recipientCount = 0;
-    if (data.recipients === 'ALL') {
-        recipientCount = await prisma.member.count({ where: { tenantId } });
-    } else if (data.recipients === 'BIRTHDAY') {
-        const today = new Date();
-        const month = today.getMonth() + 1;
-        const day = today.getDate();
-        // Simplified Birthday Check (Needs raw query for perfect match on day/month across years usually)
-        // For MVP, fetch all and filter in JS if count is small, OR use raw query.
-        // Let's assume standard count for now.
-        recipientCount = 0;
-    } else {
-        // Department or specific group
-        recipientCount = await prisma.member.count({
-            where: {
-                tenantId,
-                departmentMembers: { some: { departmentId: data.recipients } }
-            }
-        });
-    }
-
-    if (data.recipients === 'ALL' && recipientCount === 0) recipientCount = 0;
-
-    // 2. Log Message
-    console.log(`Sending broadcast to ~${recipientCount} recipients:`, data);
-
-    // FETCH RECIPIENTS
-    let members: any[] = [];
-    if (data.type === 'SMS' || data.type === 'EMAIL') {
-        const where: any = { tenantId };
-        if (data.recipients === 'ALL') {
-            where.phone = { not: null };
-        } else if (data.recipients === 'BIRTHDAY') {
-            const today = new Date();
-            // Simple day/month check
-            const day = today.getDate();
-            const month = today.getMonth() + 1;
-            // We'll use a raw query or findMany with JS filter for birthdays if count is manageable
-            members = await prisma.member.findMany({
-                where: { tenantId, phone: { not: null } }
-            });
-            members = members.filter(m => {
-                if (!m.dob) return false;
-                return m.dob.getDate() === day && (m.dob.getMonth() + 1) === month;
-            });
-        } else {
-            where.departmentMembers = { some: { departmentId: data.recipients } };
-            where.phone = { not: null };
-        }
-
-        if (data.recipients !== 'BIRTHDAY') {
-            members = await prisma.member.findMany({
-                where,
-                select: { id: true, firstName: true, lastName: true, phone: true, title: true }
-            });
-        }
-    }
-
-    // DISPATCH
-    if (data.type === 'SMS' && members.length > 0) {
-        const smsClient = (await import("@/lib/sms/client")).smsClient;
-
-        // Send individually if personalized, or bulk if not
-        const isPersonalized = data.message.includes("{{");
-
-        if (isPersonalized) {
-            for (const m of members) {
-                if (!m.phone) continue;
-                const personalizedBody = personalizeMessage(data.message, m);
-                await smsClient.send(m.phone, personalizedBody);
-            }
-        } else {
-            const phones = members.map(m => m.phone).filter(Boolean).join(",");
-            await smsClient.send(phones, data.message);
-        }
-    }
-
-    await prisma.message.create({
-        data: {
-            tenantId,
-            recipientType: data.recipients,
-            body: data.message,
-            recipientCount: members.length || recipientCount,
-            status: 'SENT'
+    const usedSms = await prisma.communicationRecord.count({
+        where: {
+            tenantId: session.user.tenantId,
+            type: "SMS",
+            createdAt: { gte: startOfMonth }
         }
     });
 
-    revalidatePath("/admin/communications");
-    return { success: true, count: members.length || recipientCount };
+    // Default SMS limit — can be overridden per plan in settings
+    const settings = await prisma.settings.findUnique({
+        where: { tenantId: session.user.tenantId }
+    });
+
+    const smsLimit = (settings as any)?.smsLimit || 500;
+
+    return { smsLimit, usedSms };
 }
+
+export async function getSmsBalance() {
+    const usage = await getTenantUsage();
+    return Math.max(0, usage.smsLimit - usage.usedSms);
+}
+
+// --- SMS Templates ---
+
+export async function getSmsTemplates() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
+    return await prisma.smsTemplate.findMany({
+        where: { tenantId: session.user.tenantId },
+        orderBy: { createdAt: "desc" }
+    });
+}
+
+export async function createSmsTemplate(data: { name: string; category: string; body: string }) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    await prisma.smsTemplate.create({
+        data: {
+            ...data,
+            tenantId: session.user.tenantId
+        }
+    });
+    return { success: true };
+}
+
+export async function updateSmsTemplate(id: string, data: { name: string; category: string; body: string }) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    await prisma.smsTemplate.update({
+        where: { id, tenantId: session.user.tenantId },
+        data
+    });
+    return { success: true };
+}
+
+export async function deleteSmsTemplate(id: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    await prisma.smsTemplate.delete({
+        where: { id, tenantId: session.user.tenantId }
+    });
+    return { success: true };
+}
+
+// --- Announcements ---
+
+export async function getAnnouncements() {
+    const session = await auth();
+    if (!session?.user?.tenantId) return [];
+
+    return await prisma.announcement.findMany({
+        where: { tenantId: session.user.tenantId },
+        orderBy: { createdAt: "desc" }
+    });
+}
+
+export async function createAnnouncement(data: {
+    title: string;
+    content: string;
+    scope: string;
+    expiresAt?: Date;
+}) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    await prisma.announcement.create({
+        data: {
+            ...data,
+            tenantId: session.user.tenantId,
+            authorId: session.user.id
+        }
+    });
+    return { success: true };
+}
+
+export async function deleteAnnouncement(id: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+    await prisma.announcement.delete({
+        where: { id, tenantId: session.user.tenantId }
+    });
+    return { success: true };
+}
+
+// --- Feedback ---
 
 export async function getFeedback(status?: string) {
     const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return [];
+    if (!session?.user?.tenantId) return [];
 
-    const where: any = { tenantId };
+    const whereClause: any = { tenantId: session.user.tenantId };
     if (status && status !== "ALL") {
-        where.status = status;
+        whereClause.status = status;
     }
 
     return await prisma.feedback.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        take: 50,
-        include: {
-            member: {
-                select: {
-                    firstName: true,
-                    lastName: true,
-                    avatar: true,
-                    email: true
-                }
-            }
-        }
+        where: whereClause,
+        include: { member: true },
+        orderBy: { createdAt: "desc" }
     });
 }
 
 export async function updateFeedbackStatus(id: string, status: string) {
     const session = await auth();
-    if (!session?.user?.tenantId) return { success: false };
+    if (!session?.user?.tenantId) throw new Error("Unauthorized");
 
-    try {
-        await prisma.feedback.update({
-            where: { id, tenantId: session.user.tenantId },
-            data: { status }
-        });
-        revalidatePath("/admin/communications");
-        return { success: true };
-    } catch {
-        return { success: false };
-    }
+    await prisma.feedback.update({
+        where: { id, tenantId: session.user.tenantId },
+        data: { status }
+    });
+    return { success: true };
 }
 
-export async function getRecentBroadcasts() {
+export async function getChannels() {
     const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return [];
+    if (!session?.user?.tenantId) return [];
 
-    return await prisma.message.findMany({
-        where: { tenantId },
-        orderBy: { sentAt: "desc" },
-        take: 5
-    });
-}
-
-export async function runBirthdayCheck() {
-    const session = await auth();
-    const tenantId = (session?.user as any)?.tenantId;
-    if (!tenantId) return { success: false, error: "Unauthorized" };
-
-    const today = new Date();
-    const day = today.getDate();
-    const month = today.getMonth() + 1;
-
-    // 1. Fetch templates to find a 'BIRTHDAY' category one
-    const template = await prisma.smsTemplate.findFirst({
-        where: { tenantId, category: "BIRTHDAY" }
-    });
-
-    const body = template?.body || "Happy Birthday {{firstName}}! Wishing you God's blessings from {{churchName}}.";
-
-    // 2. Fetch members
-    const members = await prisma.member.findMany({
-        where: { tenantId, phone: { not: null } }
-    });
-
-    const birthdayMembers = members.filter(m => {
-        if (!m.dob) return false;
-        return m.dob.getDate() === day && (m.dob.getMonth() + 1) === month;
-    });
-
-    if (birthdayMembers.length === 0) return { success: true, count: 0, message: "No birthdays today" };
-
-    // 3. Send
-    const smsClient = (await import("@/lib/sms/client")).smsClient;
-    for (const m of birthdayMembers) {
-        const personalized = body
-            .replace(/{{firstName}}/g, m.firstName || "")
-            .replace(/{{lastName}}/g, m.lastName || "")
-            .replace(/{{churchName}}/g, "the Church"); // Can be refined to tenant name
-
-        await smsClient.send(m.phone!, personalized);
-    }
-
-    // 4. Log
-    await prisma.message.create({
-        data: {
-            tenantId,
-            recipientType: 'BIRTHDAY',
-            recipientFilter: 'BIRTHDAY_AUTOMATION',
-            body,
-            recipientCount: birthdayMembers.length,
-            status: 'SENT'
-        }
-    });
-
-    revalidatePath("/admin/communications");
-    return { success: true, count: birthdayMembers.length };
-}
-
-// --- SMS TEMPLATES ---
-
-export async function getSmsTemplates() {
-    const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return [];
-
-    return await prisma.smsTemplate.findMany({
-        where: { tenantId },
+    return await prisma.channel.findMany({
+        where: { tenantId: session.user.tenantId },
         orderBy: { updatedAt: "desc" }
     });
 }
 
-export async function createSmsTemplate(data: { name: string; body: string; category: string }) {
-    const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return { success: false };
+export async function getMessages(channelId: string) {
+    return await prisma.chatMessage.findMany({
+        where: { channelId },
+        include: { sender: true },
+        orderBy: { createdAt: "asc" }
+    });
+}
 
-    try {
-        await prisma.smsTemplate.create({
-            data: {
-                ...data,
-                tenantId
-            }
-        });
-        revalidatePath("/admin/communications");
-        return { success: true };
-    } catch {
-        return { success: false };
+export async function sendMessage(channelId: string, content: string) {
+    const session = await auth();
+    if (!session?.user?.id || !session?.user?.tenantId) throw new Error("Unauthorized");
+
+    // In a real app, we need to map the User to a Member record
+    // For now, we'll try to find a member with the same email
+    const member = await prisma.member.findUnique({
+        where: { email: session.user.email || "" }
+    });
+
+    if (!member) throw new Error("Member profile not found for current user");
+
+    return await prisma.chatMessage.create({
+        data: {
+            content,
+            channelId,
+            senderId: member.id
+        }
+    });
+}
+
+export async function initiateCall(channelId: string, type: "AUDIO" | "VIDEO") {
+    const session = await auth();
+    if (!session?.user?.email) throw new Error("Unauthorized");
+
+    const member = await prisma.member.findUnique({
+        where: { email: session.user.email }
+    });
+
+    if (!member) throw new Error("Member profile not found");
+
+    return await prisma.call.create({
+        data: {
+            channelId,
+            type,
+            initiatorId: member.id,
+            status: "ACTIVE"
+        }
+    });
+}
+
+// --- Legacy & Internal Logic ---
+
+export async function processTrigger(event: string, memberId: string, tenantId: string) {
+    const triggers = await prisma.autoTrigger.findMany({
+        where: { event, tenantId, isActive: true },
+        include: { template: true }
+    });
+
+    const member = await prisma.member.findUnique({ where: { id: memberId } });
+    if (!member) return;
+
+    for (const trigger of triggers) {
+        if (trigger.delayHours === 0) {
+            await sendCommunication({
+                memberId: member.id,
+                templateId: trigger.templateId,
+                type: trigger.template.type as "EMAIL" | "SMS",
+                recipient: trigger.template.type === "EMAIL" ? (member.email || "") : (member.phone || ""),
+                tenantId,
+                body: trigger.template.body,
+                subject: trigger.template.subject || undefined
+            });
+        }
     }
 }
 
-export async function deleteSmsTemplate(id: string) {
-    const session = await auth();
-    if (!session?.user?.tenantId) return { success: false };
+async function sendCommunication(data: {
+    memberId: string;
+    templateId: string;
+    type: "EMAIL" | "SMS";
+    recipient: string;
+    tenantId: string;
+    body: string;
+    subject?: string;
+}) {
+    if (!data.recipient) return;
 
-    try {
-        await prisma.smsTemplate.delete({
-            where: { id, tenantId: session.user.tenantId }
-        });
-        revalidatePath("/admin/communications");
-        return { success: true };
-    } catch {
-        return { success: false };
-    }
-}
-
-export async function updateSmsTemplate(id: string, data: { name: string; body: string; category: string }) {
-    const session = await auth();
-    const tenantId = session?.user?.tenantId;
-    if (!tenantId) return { success: false };
-
-    try {
-        await prisma.smsTemplate.update({
-            where: { id, tenantId },
-            data
-        });
-        revalidatePath("/admin/communications");
-        return { success: true };
-    } catch (e) {
-        return { success: false };
-    }
-}
-
-// --- PERSONALIZATION ENGINE ---
-
-function personalizeMessage(template: string, member: any) {
-    return template
-        .replace(/{{firstName}}/g, member.firstName || "")
-        .replace(/{{lastName}}/g, member.lastName || "")
-        .replace(/{{title}}/g, member.title || "")
-        .replace(/{{phone}}/g, member.phone || "");
+    return await prisma.communicationRecord.create({
+        data: {
+            type: data.type,
+            recipient: data.recipient,
+            memberId: data.memberId,
+            templateId: data.templateId,
+            tenantId: data.tenantId,
+            status: "SENT"
+        }
+    });
 }

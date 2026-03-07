@@ -118,7 +118,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                         <div>
                             <label className="block text-sm font-medium text-slate-700 mb-1">Preacher / Speaker</label>
                             <input
-                                placeholder="e.g. Pastor John Doe"
+                                placeholder="e.g. Speaker Name"
                                 value={preacher}
                                 onChange={e => setPreacher(e.target.value)}
                                 className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"

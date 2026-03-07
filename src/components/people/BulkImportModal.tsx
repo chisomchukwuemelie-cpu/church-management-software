@@ -99,7 +99,7 @@ export function BulkImportModal() {
 
     const downloadTemplate = () => {
         const headers = "FirstName,LastName,Email,Phone,Gender\n";
-        const sample = "John,Doe,john@example.com,08012345678,Male\nJane,Smith,jane@example.com,08087654321,Female";
+        const sample = "First Name,Last Name,email@ministry.org,+123456789,Male\nFirst Name,Last Name,email@address.com,+987654321,Female";
         const blob = new Blob([headers + sample], { type: "text/csv" });
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement("a");

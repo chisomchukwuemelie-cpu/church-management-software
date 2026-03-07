@@ -1,28 +1,39 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createServiceReport } from "@/app/actions/reports";
+import { getTenantSettings } from "@/app/actions/core";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowLeft, Loader2, Save } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Trash2, Plus } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 
 export default function NewServiceReportPage() {
     const router = useRouter();
     const [loading, setLoading] = useState(false);
+    const [currency, setCurrency] = useState("USD");
+
+    useEffect(() => {
+        async function loadSettings() {
+            const settings = await getTenantSettings();
+            if ((settings as any)?.currency) setCurrency((settings as any).currency);
+        }
+        loadSettings();
+    }, []);
 
     // Form State
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [serviceType, setServiceType] = useState("SUNDAY_SERVICE");
     const [menCount, setMenCount] = useState(0);
     const [womenCount, setWomenCount] = useState(0);
+    const [teenagersCount, setTeenagersCount] = useState(0);
     const [childrenCount, setChildrenCount] = useState(0);
 
     // Visitor Flow
@@ -31,8 +42,16 @@ export default function NewServiceReportPage() {
     const [newConverts, setNewConverts] = useState(0);
 
     const [notes, setNotes] = useState("");
+    const [preacher, setPreacher] = useState("");
+    const [topic, setTopic] = useState("");
+    const [serviceStart, setServiceStart] = useState("09:00");
+    const [serviceEnd, setServiceEnd] = useState("12:00");
+    const [financeBreakdown, setFinanceBreakdown] = useState<{ category: string; amount: number }[]>([
+        { category: "Offering", amount: 0 },
+        { category: "Tithe", amount: 0 }
+    ]);
 
-    const totalAttendance = menCount + womenCount + childrenCount;
+    const totalAttendance = menCount + womenCount + teenagersCount + childrenCount;
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
@@ -44,11 +63,17 @@ export default function NewServiceReportPage() {
                 serviceType,
                 menCount,
                 womenCount,
+                teenagersCount,
                 childrenCount,
                 firstTimers,
                 secondTimers,
                 newConverts,
-                notes
+                notes,
+                preacher,
+                topic,
+                serviceStart,
+                serviceEnd,
+                financeBreakdown
             });
 
             if (res.success) {
@@ -108,6 +133,38 @@ export default function NewServiceReportPage() {
                                     </SelectContent>
                                 </Select>
                             </div>
+                            <div className="space-y-2">
+                                <Label>Preacher</Label>
+                                <Input
+                                    placeholder="Who ministered?"
+                                    value={preacher}
+                                    onChange={(e) => setPreacher(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Sermon Topic</Label>
+                                <Input
+                                    placeholder="Title of the message"
+                                    value={topic}
+                                    onChange={(e) => setTopic(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Start Time</Label>
+                                <Input
+                                    type="time"
+                                    value={serviceStart}
+                                    onChange={(e) => setServiceStart(e.target.value)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>End Time</Label>
+                                <Input
+                                    type="time"
+                                    value={serviceEnd}
+                                    onChange={(e) => setServiceEnd(e.target.value)}
+                                />
+                            </div>
                         </CardContent>
                     </Card>
 
@@ -121,7 +178,7 @@ export default function NewServiceReportPage() {
                                 Total: {totalAttendance}
                             </div>
                         </CardHeader>
-                        <CardContent className="grid md:grid-cols-3 gap-4">
+                        <CardContent className="grid md:grid-cols-4 gap-4">
                             <div className="space-y-2">
                                 <Label>Men</Label>
                                 <Input
@@ -138,6 +195,15 @@ export default function NewServiceReportPage() {
                                     min="0"
                                     value={womenCount}
                                     onChange={(e) => setWomenCount(parseInt(e.target.value) || 0)}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label>Teenagers</Label>
+                                <Input
+                                    type="number"
+                                    min="0"
+                                    value={teenagersCount}
+                                    onChange={(e) => setTeenagersCount(parseInt(e.target.value) || 0)}
                                 />
                             </div>
                             <div className="space-y-2">
@@ -189,6 +255,74 @@ export default function NewServiceReportPage() {
                         </CardContent>
                     </Card>
 
+                    {/* FINANCIAL BREAKDOWN */}
+                    <Card>
+                        <CardHeader className="flex flex-row items-center justify-between">
+                            <div>
+                                <CardTitle>Financial Breakdown</CardTitle>
+                                <CardDescription>Record offering, tithe, and other giving.</CardDescription>
+                            </div>
+                            <div className="text-right">
+                                <p className="text-sm text-muted-foreground">Total Giving</p>
+                                <p className="text-xl font-bold text-green-600">
+                                    {currency === "NGN" ? "₦" : "$"}{financeBreakdown.reduce((sum, item) => sum + (item.amount || 0), 0).toLocaleString()}
+                                </p>
+                            </div>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {financeBreakdown.map((item, index) => (
+                                <div key={index} className="flex gap-4 items-end">
+                                    <div className="flex-1 space-y-2">
+                                        <Label>Category</Label>
+                                        <Input
+                                            placeholder="e.g. Offering"
+                                            value={item.category}
+                                            onChange={(e) => {
+                                                const newFinance = [...financeBreakdown];
+                                                newFinance[index].category = e.target.value;
+                                                setFinanceBreakdown(newFinance);
+                                            }}
+                                        />
+                                    </div>
+                                    <div className="flex-1 space-y-2">
+                                        <Label>Amount</Label>
+                                        <Input
+                                            type="number"
+                                            min="0"
+                                            placeholder="0.00"
+                                            value={item.amount}
+                                            onChange={(e) => {
+                                                const newFinance = [...financeBreakdown];
+                                                newFinance[index].amount = parseFloat(e.target.value) || 0;
+                                                setFinanceBreakdown(newFinance);
+                                            }}
+                                        />
+                                    </div>
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        onClick={() => {
+                                            const newFinance = financeBreakdown.filter((_, i) => i !== index);
+                                            setFinanceBreakdown(newFinance);
+                                        }}
+                                        className="text-red-500 hover:text-red-600 hover:bg-red-50"
+                                    >
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            ))}
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setFinanceBreakdown([...financeBreakdown, { category: "", amount: 0 }])}
+                                className="w-full"
+                            >
+                                <Plus className="mr-2 h-4 w-4" /> Add Item
+                            </Button>
+                        </CardContent>
+                    </Card>
+
                     {/* NOTES */}
                     <Card>
                         <CardHeader>
@@ -204,11 +338,11 @@ export default function NewServiceReportPage() {
                         </CardContent>
                     </Card>
 
-                    <div className="flex justify-end gap-3">
+                    <div className="flex justify-end gap-3 pb-8">
                         <Button type="button" variant="ghost" onClick={() => router.back()}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={loading} className="min-w-[140px]">
+                        <Button type="submit" disabled={loading} className="min-w-[140px] bg-indigo-600 hover:bg-indigo-700">
                             {loading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}
                             Save Report
                         </Button>

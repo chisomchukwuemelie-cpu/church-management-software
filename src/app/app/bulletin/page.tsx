@@ -1,23 +1,25 @@
 "use client";
 
-import { BookOpen, ArrowLeft, Download, Check } from "lucide-react";
+import { BookOpen, ArrowLeft, Loader2, Calendar, User } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { getAnnouncements } from "@/app/actions/member-hub";
+import { format } from "date-fns";
 
 export default function BulletinPage() {
-    const [downloading, setDownloading] = useState(false);
-    const [downloaded, setDownloaded] = useState(false);
+    const [announcements, setAnnouncements] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const handleDownload = () => {
-        setDownloading(true);
-        setTimeout(() => {
-            setDownloading(false);
-            setDownloaded(true);
-            toast.success("Download Complete", {
-                description: "Bulletin saved to your device."
-            });
-        }, 1200);
+    useEffect(() => {
+        loadBulletins();
+    }, []);
+
+    const loadBulletins = async () => {
+        const res = await getAnnouncements();
+        if (res.success && res.data) {
+            setAnnouncements(res.data);
+        }
+        setLoading(false);
     };
 
     return (
@@ -33,42 +35,44 @@ export default function BulletinPage() {
                 <h1 className="text-3xl font-bold text-white">Digital Bulletin</h1>
                 <p className="text-slate-400">Stay updated with this week&apos;s announcements and service notes.</p>
 
-                <div className="pt-6 space-y-4">
-                    <div className="p-6 bg-slate-900 border border-slate-800 rounded-3xl text-left space-y-4">
-                        <h2 className="text-xl font-bold text-white">Today&apos;s Service Notes</h2>
-                        <div className="space-y-2">
-                            <p className="text-sm font-bold text-indigo-400 uppercase tracking-widest">Scriptures:</p>
-                            <p className="text-sm text-slate-300">Matthew 5:13-16, Ephesians 2:8-10</p>
+                <div className="pt-4 space-y-4 text-left">
+                    {loading ? (
+                        <div className="text-center py-12">
+                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-indigo-500" />
                         </div>
-                        <div className="space-y-2">
-                            <p className="text-sm font-bold text-indigo-400 uppercase tracking-widest">Announcements:</p>
-                            <ul className="text-sm text-slate-300 list-disc list-inside space-y-1">
-                                <li>Youth camp registration ends Friday.</li>
-                                <li>Bible Study on Wednesday at 6 PM.</li>
-                                <li>New Members class this Sunday!</li>
-                            </ul>
+                    ) : announcements.length === 0 ? (
+                        <div className="text-center py-12 opacity-50">
+                            <BookOpen className="h-12 w-12 mx-auto mb-4 text-slate-600" />
+                            <p className="text-slate-400">No announcements yet</p>
                         </div>
-                    </div>
-
-                    <button
-                        onClick={handleDownload}
-                        disabled={downloading || downloaded}
-                        className="w-full flex items-center justify-center gap-2 py-3 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl border border-slate-700 transition-all disabled:opacity-75 disabled:cursor-not-allowed"
-                    >
-                        {downloading ? (
-                            <span>Downloading...</span>
-                        ) : downloaded ? (
-                            <>
-                                <Check className="h-4 w-4 text-emerald-400" />
-                                <span className="text-emerald-400">Saved to Device</span>
-                            </>
-                        ) : (
-                            <>
-                                <Download className="h-4 w-4" />
-                                <span>Download PDF Version</span>
-                            </>
-                        )}
-                    </button>
+                    ) : (
+                        announcements.map((ann) => (
+                            <div key={ann.id} className="p-6 bg-slate-900 border border-slate-800 rounded-3xl space-y-3">
+                                <div className="flex items-start justify-between">
+                                    <h2 className="text-lg font-bold text-white">{ann.title}</h2>
+                                    {ann.scope !== "GLOBAL" && (
+                                        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-400 rounded-md">
+                                            {ann.scope}
+                                        </span>
+                                    )}
+                                </div>
+                                <p className="text-sm text-slate-300 leading-relaxed">
+                                    {ann.content}
+                                </p>
+                                <div className="flex items-center gap-3 text-[10px] text-slate-500 pt-1">
+                                    <span className="flex items-center gap-1">
+                                        <Calendar className="h-3 w-3" />
+                                        {format(new Date(ann.createdAt), "MMM d, yyyy")}
+                                    </span>
+                                    {ann.expiresAt && (
+                                        <span className="text-amber-500/60">
+                                            Expires {format(new Date(ann.expiresAt), "MMM d")}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </div>
             </div>
         </div>

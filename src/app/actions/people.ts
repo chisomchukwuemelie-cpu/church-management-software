@@ -4,19 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
+import { PeopleService } from "@/services/PeopleService";
+import { wrapAction } from "@/lib/action-utils";
 
-export async function getPeople({
-    page = 1,
-    limit = 10,
-    search = "",
-    filter = "ALL", // Legacy
-    filters = {}, // New: { status?: string[], gender?: string[], hasEmail?: boolean }
-    sort = "name_asc" // name_asc, name_desc, newest, oldest
-}: {
+export async function getPeople(params: {
     page?: number;
     limit?: number;
     search?: string;
-    filter?: string;
     filters?: {
         status?: string[];
         gender?: string[];
@@ -24,82 +18,16 @@ export async function getPeople({
     };
     sort?: string;
 }) {
-    const session = await auth();
-    if (!session) throw new Error("Unauthorized");
+    return wrapAction(async () => {
+        const session = await auth();
+        const tenantId = session?.user?.tenantId;
+        if (!tenantId) throw new Error("Unauthorized access");
 
-    const skip = (page - 1) * limit;
-    const tenantId = session.user.tenantId;
-
-    // Build Where Clause
-    const where: Prisma.MemberWhereInput = {
-        tenantId,
-        OR: search ? [
-            { firstName: { contains: search, mode: 'insensitive' } }, // Case insensitive
-            { lastName: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-            { phone: { contains: search, mode: 'insensitive' } },
-            // { memberCode: { contains: search, mode: 'insensitive' } } // Optional if needed
-        ] : undefined,
-    };
-
-    // Apply Legacy Filter or New Filters
-    if (filter !== "ALL") {
-        where.status = filter;
-    }
-
-    if (filters.status && filters.status.length > 0) {
-        where.status = { in: filters.status };
-    }
-
-    if (filters.gender && filters.gender.length > 0) {
-        where.gender = { in: filters.gender };
-    }
-
-    if (filters.hasEmail) {
-        where.email = { not: null };
-    }
-
-    // Determine Sort Order
-    let orderBy: Prisma.MemberOrderByWithRelationInput = { memberCode: "asc" };
-    switch (sort) {
-        case "name_asc":
-            orderBy = { firstName: "asc" };
-            break;
-        case "name_desc":
-            orderBy = { firstName: "desc" };
-            break;
-        case "newest":
-            orderBy = { joinedAt: "desc" };
-            break;
-        case "oldest":
-            orderBy = { joinedAt: "asc" };
-            break;
-    }
-
-    const [members, total] = await Promise.all([
-        prisma.member.findMany({
-            where,
-            skip,
-            take: limit,
-            orderBy,
-            include: {
-                household: true,
-                _count: {
-                    select: {
-                        attendances: true,
-                        notes: true,
-                    }
-                }
-            }
-        }),
-        prisma.member.count({ where })
-    ]);
-
-    return {
-        members,
-        total,
-        pages: Math.ceil(total / limit)
-    };
+        return await PeopleService.getPeople({
+            tenantId,
+            ...params
+        });
+    });
 }
 
 export async function getMemberMetrics() {
@@ -191,9 +119,20 @@ import { logAudit } from "@/lib/audit";
 
 export async function createPerson(data: Prisma.MemberCreateInput) {
     const session = await auth();
-    if (!session) return { success: false, error: "Unauthorized" };
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
 
     try {
+        // Enforce Plan Limits
+        const { checkFeatureLimit } = await import("@/lib/billing-limits");
+        const { allowed, limit, current } = await checkFeatureLimit(session.user.tenantId, "MEMBER_COUNT");
+
+        if (!allowed) {
+            return {
+                success: false,
+                error: `Plan Limit Exceeded: Your plan allows ${limit} members. You currently have ${current}. Please upgrade your subscription.`
+            };
+        }
+
         // Generate Member Index (MEM-YYYY-XXXX)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { tenant, household, homeCell, ...rest } = data;

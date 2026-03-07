@@ -46,7 +46,7 @@ export default function RegisterChurchPage() {
                         Transform your <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">Ministry</span> with ease.
                     </h1>
                     <p className="text-slate-400 text-lg">
-                        Get started with Lumina Church OS today. Powerful management tools designed for the modern church.
+                        Get started with Rhema Suite today. Powerful management tools designed for the modern church.
                     </p>
                     <ul className="space-y-4">
                         {[

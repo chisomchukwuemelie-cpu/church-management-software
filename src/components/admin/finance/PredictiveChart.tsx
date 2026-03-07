@@ -1,7 +1,8 @@
 "use client";
 
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { TrendingUp, Info } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface PredictiveChartProps {
     data: any[];

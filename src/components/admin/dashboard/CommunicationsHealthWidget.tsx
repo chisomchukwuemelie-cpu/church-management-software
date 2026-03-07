@@ -55,7 +55,7 @@ export default function CommunicationsHealthWidget() {
                         <span className="text-xs font-bold text-slate-700">Wallet</span>
                     </div>
                     <span className="text-xs font-black text-slate-900">
-                        {balance?.currency} {balance?.balance.toLocaleString()}
+                        {balance?.currency || 'NGN'} {(balance?.balance || 0).toLocaleString()}
                     </span>
                 </div>
 

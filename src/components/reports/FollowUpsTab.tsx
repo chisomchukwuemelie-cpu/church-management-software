@@ -64,7 +64,6 @@ export default function FollowUpsTab() {
                 type,
                 notes,
                 scheduledFor: new Date(scheduledFor),
-                assignedToId: "user-1" // HARDCODED
             });
 
             if (result.success) {

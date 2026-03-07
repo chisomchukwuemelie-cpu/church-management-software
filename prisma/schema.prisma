@@ -1,6 +1,5 @@
-
 generator client {
-  provider = "prisma-client-js"
+  provider   = "prisma-client-js"
   engineType = "binary"
 }
 
@@ -9,197 +8,273 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model Tenant {
-  id          String   @id @default(uuid())
-  name        String
-  subdomain   String?  @unique
-  logo        String?
-  active      Boolean  @default(true)
-  
+  id        String  @id @default(uuid())
+  name      String
+  subdomain String? @unique
+  logo      String?
+  address   String?
+  active    Boolean @default(true)
+
   // Relations
-  users         User[]
-  households    Household[]
-  members       Member[]
-  departments   Department[]
-  homeCells     HomeCell[]
-  events        Event[]
-  transactions  Transaction[]
+  users          User[]
+  households     Household[]
+  members        Member[]
+  departments    Department[]
+  homeCells      HomeCell[]
+  events         Event[]
+  transactions   Transaction[]
   serviceReports ServiceReport[]
-  messages      Message[]
-  tasks         Task[]
-  settings      Settings?
-  media         Media[]
-  resources     Resource[]
-  channels      Channel[]
-  devotionals   Devotional[]
+  messages       Message[]
+  tasks          Task[]
+  settings       Settings?
+  media          Media[]
+  resources      Resource[]
+  channels       Channel[]
+  devotionals    Devotional[]
   prayerRequests PrayerRequest[]
-  announcements Announcement[]
-  feedback      Feedback[]
-  appointments  Appointment[]
-  
-  subscription  Subscription?
+  announcements  Announcement[]
+  feedback       Feedback[]
+  appointments   Appointment[]
 
-  auditLogs     AuditLog[]
-  roles         Role[]
-  smsTemplates  SmsTemplate[]
+  subscription Subscription?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  auditLogs         AuditLog[]
+  roles             Role[]
+  smsTemplates      SmsTemplate[]
+  financialGoals    FinancialGoal[]
+  bibleReadingPlans BibleReadingPlan[]
+  funds             Fund[]
+  communications    CommunicationTemplate[]
+  triggers          AutoTrigger[]
+  communicationLogs CommunicationRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  Ticket    Ticket[]
+}
+
+model CommunicationTemplate {
+  id       String  @id @default(uuid())
+  name     String
+  subject  String?
+  body     String // Markdown or HTML
+  type     String  @default("EMAIL") // EMAIL, SMS
+  category String  @default("GENERAL") // WELCOME, EVENT, FINANCIAL, PASTORAL
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  triggers AutoTrigger[]
+  records  CommunicationRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AutoTrigger {
+  id         String  @id @default(uuid())
+  name       String
+  event      String // MEMBER_CREATED, EVENT_CHECKIN, BIRTHDAY, ANNIVERSARY
+  delayHours Int     @default(0) // 0 for immediate
+  isActive   Boolean @default(true)
+
+  templateId String
+  template   CommunicationTemplate @relation(fields: [templateId], references: [id])
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model CommunicationRecord {
+  id        String  @id @default(uuid())
+  type      String // EMAIL, SMS
+  recipient String // Email address or Phone number
+  memberId  String?
+  member    Member? @relation(fields: [memberId], references: [id])
+
+  templateId String?
+  template   CommunicationTemplate? @relation(fields: [templateId], references: [id])
+
+  status String  @default("SENT") // SENT, FAILED, PENDING
+  error  String?
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
 }
 
 model Plan {
-  id          String   @id @default(uuid())
-  name        String   @unique // FREE, PRO, PREMIUM
-  price       Float    @default(0)
-  interval    String   @default("MONTHLY") // MONTHLY, YEARLY
-  features    String?  // JSON string of inclusive features
-  
+  id       String  @id @default(uuid())
+  name     String  @unique // FREE, PRO, PREMIUM
+  price    Float   @default(0)
+  interval String  @default("MONTHLY") // MONTHLY, YEARLY
+  features String? // JSON string of inclusive features
+
   subscriptions Subscription[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Subscription {
-  id            String    @id @default(uuid())
-  tenantId      String    @unique
-  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  
-  planId        String
-  plan          Plan      @relation(fields: [planId], references: [id])
-  
-  status        String    @default("ACTIVE") // ACTIVE, CANCELLED, PAST_DUE
-  startDate     DateTime  @default(now())
-  endDate       DateTime? // For renewals
-  
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id       String @id @default(uuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  status      String    @default("ACTIVE") // ACTIVE, CANCELLED, PAST_DUE, TRIALING
+  startDate   DateTime  @default(now())
+  endDate     DateTime? // For renewals
+  trialEndsAt DateTime? // End of trial period
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model User {
-  id            String    @id @default(uuid())
-  name          String?
-  email         String    @unique
-  passwordHash  String
-  role          String    @default("USER") // ADMIN, USER (Legacy)
-  
-  roleId        String?
-  userRole      Role?     @relation(fields: [roleId], references: [id])
-  
-  tenantId      String?
-  tenant        Tenant?   @relation(fields: [tenantId], references: [id])
-  
-  createdAt     DateTime  @default(now())
+  id           String  @id @default(uuid())
+  name         String?
+  email        String  @unique
+  passwordHash String
+  role         String  @default("USER") // ADMIN, USER (Legacy)
+
+  roleId   String?
+  userRole Role?   @relation(fields: [roleId], references: [id])
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
 }
 
 model Household {
-  id        String   @id @default(uuid())
-  name      String   // e.g. "The Smith Family"
-  address   String?
-  city      String?
-  state     String?
+  id         String  @id @default(uuid())
+  name       String // e.g. "The Smith Family"
+  address    String?
+  city       String?
+  state      String?
   postalCode String?
-  
-  members   Member[]
-  
-  tenantId  String?
-  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+
+  members Member[]
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Member {
-  id            String    @id @default(uuid())
-  memberCode    String?   @unique // e.g. MEM-2024-001
-  firstName     String
-  lastName      String
-  middleName    String?
-  title         String?   // Mr, Mrs, Dr, pastor etc
-  email         String?   @unique
-  phone         String?
-  address       String?
-  city          String?
-  state         String?
-  postalCode    String?
-  occupation    String?
-  nationality   String?
-  dob           DateTime?
-  gender        String?   // MALE, FEMALE
-  maritalStatus String?   // SINGLE, MARRIED...
-  anniversary   DateTime?
-  avatar        String?
+  id             String    @id @default(uuid())
+  memberCode     String?   @unique // e.g. MEM-2024-001
+  firstName      String
+  lastName       String
+  middleName     String?
+  title          String? // Mr, Mrs, Dr, pastor etc
+  email          String?   @unique
+  phone          String?
+  address        String?
+  city           String?
+  state          String?
+  postalCode     String?
+  occupation     String?
+  nationality    String?
+  dob            DateTime?
+  gender         String? // MALE, FEMALE
+  maritalStatus  String? // SINGLE, MARRIED...
+  anniversary    DateTime?
+  avatar         String?
   previousChurch String?
-  
-  status        String @default("VISITOR") // VISITOR, MEMBER, REGULAR, ARCHIVED
-  joinedAt      DateTime  @default(now())
-  
+
+  status   String   @default("VISITOR") // VISITOR, MEMBER, REGULAR, ARCHIVED
+  joinedAt DateTime @default(now())
+
   // Family & Household
-  householdId   String?
-  household     Household? @relation(fields: [householdId], references: [id])
-  isHouseholdHead Boolean @default(false)
-  isVIP         Boolean   @default(false) // For Pastors/Leaders to exclude from attrition/risk logic
+  householdId     String?
+  household       Household? @relation(fields: [householdId], references: [id])
+  isHouseholdHead Boolean    @default(false)
+  isVIP           Boolean    @default(false) // For Pastors/Leaders to exclude from attrition/risk logic
 
   // Relations
   departmentMembers DepartmentMember[]
-  homeCellId       String?
-  homeCell         HomeCell?         @relation(fields: [homeCellId], references: [id])
-  
-  attendances      Attendance[]
-  volunteers       VolunteerAssignment[]
-  transactions     Transaction[]
-  notes            Note[]
-  chatMessages     ChatMessage[]
-  initiatedCalls   Call[]
-  followUps        FollowUp[]
-  feedback         Feedback[]
+  homeCellId        String?
+  homeCell          HomeCell?          @relation(fields: [homeCellId], references: [id])
 
-  tenantId      String?
-  tenant        Tenant?   @relation(fields: [tenantId], references: [id])
+  attendances         Attendance[]
+  volunteers          VolunteerAssignment[]
+  transactions        Transaction[]
+  notes               Note[]
+  chatMessages        ChatMessage[]
+  initiatedCalls      Call[]
+  followUps           FollowUp[]
+  feedback            Feedback[]
+  sermonNotes         SermonNote[]
+  prayerRequests      PrayerRequest[]
+  notifications       Notification[]
+  readingPlanProgress MemberReadingPlanProgress[]
+  communicationLogs   CommunicationRecord[]
+
+  // Recurring Giving
+  isRecurring       Boolean @default(false)
+  recurringInterval String? // "WEEKLY", "MONTHLY"
+  recurringDay      Int? // Day of week (0-6) or Day of month (1-31)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  Ticket    Ticket[]
 }
 
 model Note {
-  id        String   @id @default(uuid())
-  content   String
-  type      String   @default("GENERAL") // GENERAL, PASTORAL, VISITATION, CALL, EMAIL
-  
-  memberId  String
-  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  
-  authorId  String?  // ID of the User who created the note
-  
+  id      String @id @default(uuid())
+  content String
+  type    String @default("GENERAL") // GENERAL, PASTORAL, VISITATION, CALL, EMAIL
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  authorId String? // ID of the User who created the note
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Department {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   name        String
   description String?
-  leaderId    String?  // Optional link to a Member who leads
-  
-  members     DepartmentMember[]
-  reports     DepartmentReport[]
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  leaderId    String? // Optional link to a Member who leads
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  members      DepartmentMember[]
+  reports      DepartmentReport[]
+  events       Event[]
+  qrCode       String?            @unique // For CCI-style departmental check-ins
+  whatsappLink String? // Optional WhatsApp Group link
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model DepartmentMember {
-  id           String     @id @default(uuid())
+  id           String @id @default(uuid())
   memberId     String
   departmentId String
-  role         String     @default("MEMBER") // MEMBER, LEADER, ASSISTANT
+  role         String @default("MEMBER") // MEMBER, LEADER, ASSISTANT
 
-  member       Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  member     Member     @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
 
   @@unique([memberId, departmentId])
 }
@@ -208,28 +283,29 @@ model DepartmentReport {
   id           String     @id @default(uuid())
   departmentId String
   department   Department @relation(fields: [departmentId], references: [id], onDelete: Cascade)
-  
-  title        String
-  content      String
-  date         DateTime   @default(now())
-  authorId     String?
-  
-  metrics      String?    // JSON string for custom metrics
-  
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+
+  title    String
+  content  String
+  date     DateTime @default(now())
+  authorId String?
+
+  metrics String? // JSON string for custom metrics
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model HomeCell {
-  id        String   @id @default(uuid())
-  name      String
-  address   String?
-  leaderId  String?
-  
-  members   Member[]
+  id       String  @id @default(uuid())
+  name     String
+  address  String?
+  leaderId String?
 
-  tenantId  String?
-  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+  members Member[]
+  qrCode  String?  @unique
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -237,429 +313,594 @@ model HomeCell {
 
 model Event {
   id          String   @id @default(uuid())
-  name        String   // e.g. "Sunday Service", "Bible Study"
-  type        String   // SUNDAY, MIDWEEK, OUTREACH, PROGRAM, REHEARSAL, CELL_MEETING
+  name        String // e.g. "Sunday Service", "Bible Study"
+  type        String // SUNDAY, MIDWEEK, OUTREACH, PROGRAM, REHEARSAL, CELL_MEETING
   date        DateTime
   location    String?
   description String?
 
-  status      String   @default("APPROVED") // APPROVED, PENDING, REJECTED
-  requestedBy String?  // Member ID if requested
-  
+  status      String  @default("APPROVED") // APPROVED, PENDING, REJECTED
+  requestedBy String? // Member ID if requested
+
+  // Ticketing & Registration
+  isTicketed  Boolean @default(false)
+  ticketPrice Float   @default(0)
+  capacity    Int?
+
   attendances Attendance[]
   reports     MeetingReport[]
   volunteers  VolunteerAssignment[]
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  tickets     Ticket[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  qrCode       String?     @unique
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+  id     String @id @default(uuid())
+  qrCode String @unique
+  status String @default("VALID") // VALID, USED, CANCELLED
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  memberId String?
+  member   Member? @relation(fields: [memberId], references: [id])
+
+  transactionId String?      @unique
+  transaction   Transaction? @relation(fields: [transactionId], references: [id])
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model VolunteerAssignment {
-  id          String   @id @default(uuid())
-  eventId     String
-  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  
-  memberId    String
-  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  
-  role        String   // e.g. "Lead Usher", "Backup Singer", "Sound Tech"
-  status      String   @default("PENDING") // PENDING, CONFIRMED, DECLINED
-  notes       String?
-  
-  tenantId    String?
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id      String @id @default(uuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  role   String // e.g. "Lead Usher", "Backup Singer", "Sound Tech"
+  status String  @default("PENDING") // PENDING, CONFIRMED, DECLINED
+  notes  String?
+
+  tenantId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([eventId, memberId, role])
 }
 
 model MeetingReport {
-  id          String   @id @default(uuid())
-  eventId     String
-  event       Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  
-  summary     String
-  attendanceCount Int @default(0)
-  decisions   String?  // Key decisions made
-  actionItems String?  // Action items
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id      String @id @default(uuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  summary         String
+  attendanceCount Int     @default(0)
+  decisions       String? // Key decisions made
+  actionItems     String? // Action items
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Attendance {
-  id        String   @id @default(uuid())
-  eventId   String
-  memberId  String
-  status    String   @default("PRESENT") // PRESENT, ABSENT, EXCUSED
-  
-  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  eventId  String
+  memberId String
+  status   String @default("PRESENT") // PRESENT, ABSENT, EXCUSED
+
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  checkInTime DateTime @default(now())
+  metadata    String? // JSON for extra info (e.g. "checked in by scanner 2")
 
   @@unique([eventId, memberId])
 }
 
 model FollowUp {
-  id          String   @id @default(uuid())
-  memberId    String
-  member      Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  
-  type        String   @default("VISIT") // VISIT, CALL, MESSAGE, EMAIL
-  status      String   @default("PENDING") // PENDING, COMPLETED, NO_ANSWER
-  notes       String?
+  id       String @id @default(uuid())
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  type         String    @default("VISIT") // VISIT, CALL, MESSAGE, EMAIL
+  status       String    @default("PENDING") // PENDING, COMPLETED, NO_ANSWER
+  notes        String?
   scheduledFor DateTime?
-  completedAt DateTime?
-  
+  completedAt  DateTime?
+
   assignedToId String? // Member ID of the person assigned to follow up
-  
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Transaction {
   id            String   @id @default(uuid())
   amount        Float
-  type          String   // TITHE, OFFERING, SEED_FAITH, MISSION, PROJECT, WELFARE, SALARY, UTILITY, MAINTENANCE, OTHER
+  type          String // TITHE, OFFERING, SEED_FAITH, MISSION, PROJECT, WELFARE, SALARY, UTILITY, MAINTENANCE, TICKET, OTHER
   category      String   @default("INCOME") // INCOME, EXPENSE
   paymentMethod String   @default("CASH") // CASH, TRANSFER, POS, CHECK
   status        String   @default("COMPLETED") // PENDING, COMPLETED, VOID
   date          DateTime @default(now())
   description   String?
-  
-  memberId      String?
-  member        Member?  @relation(fields: [memberId], references: [id])
-  
-  tenantId      String?
-  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  memberId String?
+  member   Member? @relation(fields: [memberId], references: [id])
+
+  fundId String?
+  fund   Fund?   @relation(fields: [fundId], references: [id])
+
+  ticket Ticket?
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ServiceReport {
-  id            String   @id @default(uuid())
-  date          DateTime @default(now())
-  serviceType   String   @default("SUNDAY_SERVICE") // SUNDAY, MIDWEEK, SPECIAL
-  
-  // Attendance Breakdown
-  menCount      Int      @default(0)
-  womenCount    Int      @default(0)
-  childrenCount Int      @default(0)
-  totalAttendance Int    @default(0)
-  
-  // Visitor Flow
-  firstTimers   Int      @default(0)
-  secondTimers  Int      @default(0)
-  newConverts   Int      @default(0)
-  
-  notes         String?
-  
-  tenantId      String?
-  tenant        Tenant?  @relation(fields: [tenantId], references: [id])
+  id          String   @id @default(uuid())
+  date        DateTime @default(now())
+  serviceType String   @default("SUNDAY_SERVICE") // SUNDAY, MIDWEEK, SPECIAL
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  // Attendance Breakdown
+  menCount        Int @default(0)
+  womenCount      Int @default(0)
+  childrenCount   Int @default(0)
+  teenagersCount  Int @default(0)
+  totalAttendance Int @default(0)
+
+  // Visitor Flow
+  firstTimers  Int @default(0)
+  secondTimers Int @default(0)
+  newConverts  Int @default(0)
+
+  // Service Details
+  preacher     String?
+  topic        String?
+  serviceStart DateTime?
+  serviceEnd   DateTime?
+
+  // Financials
+  financeBreakdown String? // JSON string for customizable categories (e.g. [{"category": "Offering", "amount": 500}])
+
+  notes String?
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Message {
   id              String   @id @default(uuid())
-  recipientType   String   // ALL, DEPARTMENT, INDIVIDUAL, BIRTHDAY
-  recipientFilter String?  // Department ID or 'TODAY' for birthdays
+  recipientType   String // ALL, DEPARTMENT, INDIVIDUAL, BIRTHDAY
+  recipientFilter String? // Department ID or 'TODAY' for birthdays
   recipientCount  Int      @default(0)
   body            String
   status          String   @default("SENT") // SENT, FAILED
   sentAt          DateTime @default(now())
-  
-  tenantId        String?
-  tenant          Tenant?  @relation(fields: [tenantId], references: [id])
-  updatedAt       DateTime @updatedAt
+
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+  updatedAt DateTime @updatedAt
 }
 
 model SmsTemplate {
-  id        String   @id @default(uuid())
-  name      String
-  category  String   @default("GENERAL") // WELCOME, EVENT, FINANCIAL, EMERGENCY
-  body      String
-  
-  tenantId  String?
-  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+  id       String @id @default(uuid())
+  name     String
+  category String @default("GENERAL") // WELCOME, EVENT, FINANCIAL, EMERGENCY
+  body     String
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Task {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   title       String
   description String?
   dueDate     DateTime?
-  type        String   @default("GENERAL") // DAILY, WEEKLY, YEARLY, GENERAL
-  status      String   @default("PENDING") // PENDING, COMPLETED, ARCHIVED
-  priority    String   @default("MEDIUM")  // LOW, MEDIUM, HIGH
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  type        String    @default("GENERAL") // DAILY, WEEKLY, YEARLY, GENERAL
+  status      String    @default("PENDING") // PENDING, COMPLETED, ARCHIVED
+  priority    String    @default("MEDIUM") // LOW, MEDIUM, HIGH
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Settings {
-  id              String   @id @default(uuid())
-  
+  id String @id @default(uuid())
+
   // Profile
-  firstName       String   @default("Church")
-  lastName        String   @default("Administrator")
-  email           String   @default("admin@church.org")
-  bio             String?
+  firstName String  @default("Church")
+  lastName  String  @default("Administrator")
+  email     String  @default("admin@church.org")
+  bio       String?
 
   // Notifications
-  emailDigest     Boolean  @default(true)
-  newMemberAlerts Boolean  @default(true)
-  eventReminders  Boolean  @default(false)
-  systemUpdates   Boolean  @default(true)
-  
+  emailDigest     Boolean @default(true)
+  newMemberAlerts Boolean @default(true)
+  eventReminders  Boolean @default(false)
+  systemUpdates   Boolean @default(true)
+
   // App Preference
-  darkMode        Boolean  @default(false)
+  darkMode Boolean @default(false)
+  currency String  @default("USD") // USD, NGN, GBP, EUR
 
   // Social Links
-  facebook        String?
-  instagram       String?
-  youtube         String?
-  twitter         String?
-  whatsapp        String?
+  facebook  String?
+  instagram String?
+  youtube   String?
+  twitter   String?
+  whatsapp  String?
 
-  tenantId        String? @unique
-  tenant          Tenant? @relation(fields: [tenantId], references: [id])
+  // Communication Providers
+  twilioAccountSid  String?
+  twilioAuthToken   String?
+  twilioPhoneNumber String?
 
-  updatedAt       DateTime @updatedAt
+  termiiApiKey   String? // Termii SMS API Key
+  termiiSenderId String? // Termii SMS Sender ID (e.g., Rhema)
+  smtpHost       String?
+  smtpPort       Int?
+  smtpUser       String?
+  smtpPass       String?
+  fromEmail      String?
+  fromName       String?
+
+  tenantId String? @unique
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  updatedAt DateTime @updatedAt
 }
 
 model Media {
-    id          String   @id @default(uuid())
-    title       String
-    description String?
-    type        String   @default("SERMON") // SERMON, VIDEO
-    url         String   // YouTube link or hosted URL
-    thumbnail   String?
-    preacher    String?  // For sermons
-    series      String?  // For sermon series
-    date        DateTime @default(now())
-    
-    tenantId    String?
-    tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  type        String   @default("SERMON") // SERMON, VIDEO
+  url         String // YouTube link or hosted URL
+  thumbnail   String?
+  preacher    String? // For sermons
+  series      String? // For sermon series
+  date        DateTime @default(now())
 
-    createdAt   DateTime @default(now())
-    updatedAt   DateTime @updatedAt
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  notes SermonNote[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Resource {
-    id          String   @id @default(uuid())
-    title       String
-    author      String
-    type        String   @default("BOOK") // BOOK, EBOOK, AUDIOBOOK, PDF
-    description String?
-    coverUrl    String?
-    purchaseUrl String?  // Link to buy or download
-    isFree      Boolean  @default(false)
-    
-    tenantId    String?
-    tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id          String  @id @default(uuid())
+  title       String
+  author      String
+  type        String  @default("BOOK") // BOOK, EBOOK, AUDIOBOOK, PDF
+  description String?
+  coverUrl    String?
+  purchaseUrl String? // Link to buy or download
+  isFree      Boolean @default(false)
 
-    createdAt   DateTime @default(now())
-    updatedAt   DateTime @updatedAt
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Channel {
-  id          String   @id @default(uuid())
-  name        String
-  type        String   @default("PUBLIC") // PUBLIC, DEPARTMENT, HOMECELL, PRIVATE
-  targetId    String?  // ID of Department or HomeCell
-  
-  messages    ChatMessage[]
-  calls       Call[]
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id       String  @id @default(uuid())
+  name     String
+  type     String  @default("PUBLIC") // PUBLIC, DEPARTMENT, HOMECELL, PRIVATE
+  targetId String? // ID of Department or HomeCell
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  messages ChatMessage[]
+  calls    Call[]
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model ChatMessage {
-  id        String   @id @default(uuid())
-  content   String
-  type      String   @default("TEXT") // TEXT, IMAGE, PRAYER
-  
+  id      String @id @default(uuid())
+  content String
+  type    String @default("TEXT") // TEXT, IMAGE, PRAYER
+
   channelId String
-  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  
-  senderId  String
-  sender    Member   @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  
+  channel   Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  senderId String
+  sender   Member @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Call {
-  id          String    @id @default(uuid())
-  channelId   String
-  channel     Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  
-  startedAt   DateTime  @default(now())
-  endedAt     DateTime?
-  
+  id        String  @id @default(uuid())
+  channelId String
+  channel   Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  startedAt DateTime  @default(now())
+  endedAt   DateTime?
+
   initiatorId String
-  initiator   Member    @relation(fields: [initiatorId], references: [id])
-  
-  status      String    @default("ACTIVE") // ACTIVE, ENDED
-  type        String    @default("AUDIO") // AUDIO, VIDEO
-  
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  initiator   Member @relation(fields: [initiatorId], references: [id])
+
+  status String @default("ACTIVE") // ACTIVE, ENDED
+  type   String @default("AUDIO") // AUDIO, VIDEO
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Devotional {
-  id          String   @id @default(uuid())
-  title       String
-  scripture   String   // e.g. "John 3:16"
-  content     String
-  author      String?
-  date        DateTime @default(now())
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id        String   @id @default(uuid())
+  title     String
+  scripture String // e.g. "John 3:16"
+  content   String
+  author    String?
+  date      DateTime @default(now())
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model PrayerRequest {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   content     String
-  isAnonymous Boolean  @default(false)
-  authorId    String?  // Optional linked member
-  
-  prayedCount Int      @default(0)
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  isAnonymous Boolean @default(false)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  authorId String? // Optional linked member
+  author   Member? @relation(fields: [authorId], references: [id])
+
+  prayedCount Int @default(0)
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Announcement {
-  id          String   @id @default(uuid())
-  title       String
-  content     String
-  scope       String   @default("GLOBAL") // GLOBAL, DEPARTMENT, LEADERS
-  expiresAt   DateTime?
-  
-  authorId    String?
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id        String    @id @default(uuid())
+  title     String
+  content   String
+  scope     String    @default("GLOBAL") // GLOBAL, DEPARTMENT, LEADERS
+  expiresAt DateTime?
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  authorId String?
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Feedback {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   content     String
-  category    String   @default("GENERAL") // GENERAL, SERVICE, FACILITIES, OTHER
-  isAnonymous Boolean  @default(false)
-  
-  memberId    String?
-  member      Member?  @relation(fields: [memberId], references: [id])
-  
-  status      String   @default("PENDING") // PENDING, REVIEWED, RESOLVED
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  category    String  @default("GENERAL") // GENERAL, SERVICE, FACILITIES, OTHER
+  isAnonymous Boolean @default(false)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  memberId String?
+  member   Member? @relation(fields: [memberId], references: [id])
+
+  status String @default("PENDING") // PENDING, REVIEWED, RESOLVED
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Appointment {
-  id          String   @id @default(uuid())
-  title       String
-  type        String   @default("COUNSELING") // COUNSELING, MEETING, VISIT, OTHER
-  
-  startTime   DateTime
-  endTime     DateTime
-  
-  notes       String?
-  status      String   @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED
-  
-  hostId      String?  // User ID (Pastor/Admin)
-  attendeeId  String?  // Member ID
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id    String @id @default(uuid())
+  title String
+  type  String @default("COUNSELING") // COUNSELING, MEETING, VISIT, OTHER
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  startTime DateTime
+  endTime   DateTime
+
+  notes  String?
+  status String  @default("SCHEDULED") // SCHEDULED, COMPLETED, CANCELLED
+
+  hostId     String? // User ID (Pastor/Admin)
+  attendeeId String? // Member ID
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model AuditLog {
-  id          String   @id @default(uuid())
-  action      String   // CREATE, UPDATE, DELETE, LOGIN, ERROR
-  entity      String   // Member, Event, Transaction, etc.
-  entityId    String?  // ID of the affected record
-  details     String?  // JSON string of changes
-  ipAddress   String?
-  userAgent   String?
-  
-  actorId     String?  // User ID who performed action
-  actorName   String?  // Cached name for display
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
+  id        String  @id @default(uuid())
+  action    String // CREATE, UPDATE, DELETE, LOGIN, ERROR
+  entity    String // Member, Event, Transaction, etc.
+  entityId  String? // ID of the affected record
+  details   String? // JSON string of changes
+  ipAddress String?
+  userAgent String?
 
-  createdAt   DateTime @default(now())
+  actorId   String? // User ID who performed action
+  actorName String? // Cached name for display
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
 }
 
 model Role {
-  id          String   @id @default(uuid())
+  id          String  @id @default(uuid())
   name        String
   description String?
-  isSystem    Boolean  @default(false) // Cannot be deleted if true
-  
+  isSystem    Boolean @default(false) // Cannot be deleted if true
+
   permissions RolePermission[]
   users       User[]
-  
-  tenantId    String?
-  tenant      Tenant?  @relation(fields: [tenantId], references: [id])
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Permission {
-  id          String   @id @default(uuid())
-  action      String   @unique // e.g., "member.create", "finance.view"
+  id          String  @id @default(uuid())
+  action      String  @unique // e.g., "member.create", "finance.view"
   description String?
-  
-  roles       RolePermission[]
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  roles RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model RolePermission {
-  id           String     @id @default(uuid())
+  id           String @id @default(uuid())
   roleId       String
   permissionId String
 
-  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
-  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@unique([roleId, permissionId])
+}
+
+model FinancialGoal {
+  id           String @id @default(uuid())
+  month        String // MM-YYYY e.g. "02-2026"
+  targetIncome Float  @default(0)
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, month])
+}
+
+model SermonNote {
+  id        String @id @default(uuid())
+  content   String
+  timestamp Float  @default(0) // time in seconds in the video
+
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BibleReadingPlan {
+  id          String  @id @default(uuid())
+  name        String
+  description String?
+  totalDays   Int
+  passages    String // JSON string: [{"day": 1, "reference": "Genesis 1-3"}]
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  progress MemberReadingPlanProgress[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MemberReadingPlanProgress {
+  id       String @id @default(uuid())
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   BibleReadingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  completedDays Int[]
+  currentDay    Int   @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([memberId, planId])
+}
+
+model Fund {
+  id            String  @id @default(cuid())
+  name          String
+  description   String?
+  targetAmount  Decimal @default(0)
+  currentAmount Decimal @default(0)
+  imageUrl      String?
+  isActive      Boolean @default(true)
+
+  transactions Transaction[]
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+}
+
+model Notification {
+  id       String @id @default(uuid())
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  title   String
+  message String
+  type    String  @default("GENERAL") // INFO, EVENT, VOLUNTEER, GIVING
+  read    Boolean @default(false)
+  link    String? // Optional URL to navigate to
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

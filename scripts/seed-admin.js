@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-    const email = 'admin@lumina.org';
+    const email = 'admin@rhema.org';
     const password = 'admin123';
     const hashedPassword = await bcrypt.hash(password, 10);
 

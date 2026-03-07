@@ -10,10 +10,15 @@ export async function getDepartments() {
     if (!session) return [];
 
     return await prisma.department.findMany({
-        include: {
-            _count: {
-                select: { members: true }
-            },
+        select: {
+            id: true,
+            name: true,
+            description: true,
+            whatsappLink: true,
+            qrCode: true,
+            createdAt: true,
+            updatedAt: true,
+            _count: { select: { members: true } },
             members: {
                 take: 5,
                 include: { member: true }
@@ -22,18 +27,59 @@ export async function getDepartments() {
     });
 }
 
-export async function createDepartment(name: string, description: string) {
+export async function createDepartment(name: string, description: string, whatsappLink?: string) {
     const session = await auth();
     if (!session) return { success: false, error: "Unauthorized" };
 
     try {
         await prisma.department.create({
-            data: { name, description }
+            data: { name, description, whatsappLink }
         });
         revalidatePath("/admin/units");
         return { success: true };
     } catch (e) {
         return { success: false, error: "Failed to create department" };
+    }
+}
+
+export async function publicJoinDepartment(departmentId: string, memberId: string) {
+    try {
+        const dept = await prisma.department.findUnique({
+            where: { id: departmentId },
+            select: { whatsappLink: true }
+        });
+
+        // Check if already a member
+        const existing = await prisma.departmentMember.findUnique({
+            where: { memberId_departmentId: { memberId, departmentId } }
+        });
+
+        if (!existing) {
+            await prisma.departmentMember.create({
+                data: { memberId, departmentId, role: "MEMBER" }
+            });
+        }
+
+        return { success: true, whatsappLink: dept?.whatsappLink };
+    } catch (e) {
+        console.error("Public join department error:", e);
+        return { success: false, error: "Failed to join department" };
+    }
+}
+
+export async function updateDepartment(id: string, name: string, description: string, whatsappLink?: string) {
+    const session = await auth();
+    if (!session) return { success: false, error: "Unauthorized" };
+
+    try {
+        await prisma.department.update({
+            where: { id },
+            data: { name, description, whatsappLink }
+        });
+        revalidatePath("/admin/units");
+        return { success: true };
+    } catch (e) {
+        return { success: false, error: "Failed to update department" };
     }
 }
 

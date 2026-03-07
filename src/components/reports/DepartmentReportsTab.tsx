@@ -4,22 +4,24 @@ import { useState, useEffect, useTransition } from "react";
 import { Plus, Search, FileText, Calendar, User, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { createDepartmentReport, getDepartmentReports } from "@/app/actions/reports";
+import { getDepartments } from "@/app/actions/units";
 import { toast } from "sonner";
 
 export default function DepartmentReportsTab() {
     const [reports, setReports] = useState<any[]>([]);
+    const [departments, setDepartments] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
 
-    // Form Stats
+    // Form State
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
-    const [departmentId, setDepartmentId] = useState(""); // Ideally specific to user, but open for now
+    const [selectedDeptId, setSelectedDeptId] = useState("");
 
-    // Fetch reports on mount
     useEffect(() => {
         loadReports();
+        loadDepartments();
     }, []);
 
     async function loadReports() {
@@ -34,14 +36,26 @@ export default function DepartmentReportsTab() {
         }
     }
 
+    async function loadDepartments() {
+        try {
+            const data = await getDepartments();
+            setDepartments(data);
+        } catch (error) {
+            console.error("Failed to load departments");
+        }
+    }
+
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (!selectedDeptId) {
+            toast.error("Please select a department");
+            return;
+        }
         startTransition(async () => {
             const result = await createDepartmentReport({
-                departmentId: "dept-1", // HARDCODED for MVP or need a Department Select
+                departmentId: selectedDeptId,
                 title,
                 content,
-                authorId: "user-1" // HARDCODED for MVP
             });
 
             if (result.success) {
@@ -49,6 +63,7 @@ export default function DepartmentReportsTab() {
                 setIsCreateOpen(false);
                 setTitle("");
                 setContent("");
+                setSelectedDeptId("");
                 loadReports();
             } else {
                 toast.error("Failed to submit report");
@@ -106,7 +121,7 @@ export default function DepartmentReportsTab() {
                 </div>
             )}
 
-            {/* Create Dialog (Inline Overlay for simplicity) */}
+            {/* Create Dialog */}
             {isCreateOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -115,6 +130,22 @@ export default function DepartmentReportsTab() {
                             <button onClick={() => setIsCreateOpen(false)} className="text-slate-400 hover:text-slate-600">✕</button>
                         </div>
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Department</label>
+                                <select
+                                    required
+                                    value={selectedDeptId}
+                                    onChange={e => setSelectedDeptId(e.target.value)}
+                                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 bg-white"
+                                >
+                                    <option value="">Select department...</option>
+                                    {departments.map(dept => (
+                                        <option key={dept.id} value={dept.id}>
+                                            {dept.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Report Title</label>
                                 <input

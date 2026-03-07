@@ -1,412 +1,247 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { getChannels, getMessages, postMessage, startCall, endCall, getActiveCall, getExploreGroups, joinGroup, getCurrentMemberShort } from "@/app/actions/community";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Send, Hash, Lock, ChevronLeft, Loader2, Phone, Video, X, Maximize2, Minimize2, MessageSquare, Users, UserPlus, Search, MapPin } from "lucide-react";
-import { format } from "date-fns";
+import { useState, useEffect } from "react";
+import { Search, Filter, Users, MessageSquare, Heart, MapPin, SearchCheck, Loader2, ChevronRight, Plus, Check } from "lucide-react";
+import { getMemberDirectory, getDirectoryDepartments } from "@/app/actions/directory";
+import { getPrayerRequests, createPrayerRequest, prayForRequest } from "@/app/actions/prayer";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { HubErrorBoundary } from "@/components/hub/HubErrorBoundary";
 import { toast } from "sonner";
+import { formatDistanceToNow } from "date-fns";
 
 export default function CommunityPage() {
-    const [view, setView] = useState("CHAT"); // CHAT, GROUPS
-    const [channels, setChannels] = useState<any[]>([]);
-    const [activeChannel, setActiveChannel] = useState<any>(null);
-    const [messages, setMessages] = useState<any[]>([]);
-    const [newMessage, setNewMessage] = useState("");
+    const [tab, setTab] = useState<"DIRECTORY" | "PRAYER">("DIRECTORY");
+    const [members, setMembers] = useState<any[]>([]);
+    const [prayerRequests, setPrayerRequests] = useState<any[]>([]);
+    const [departments, setDepartments] = useState<any[]>([]);
+    const [search, setSearch] = useState("");
+    const [selectedDept, setSelectedDept] = useState("");
     const [loading, setLoading] = useState(true);
-    const [sending, setSending] = useState(false);
 
-    // Call State
-    const [activeCall, setActiveCall] = useState<any>(null);
-    const [isJoiningCall, setIsJoiningCall] = useState(false);
-    const [showCallWindow, setShowCallWindow] = useState(false);
-
-    // Groups State
-    const [groups, setGroups] = useState<{ departments: any[], homeCells: any[] }>({ departments: [], homeCells: [] });
-    const [joiningGroup, setJoiningGroup] = useState<string | null>(null);
-
-    // User State
-    const [currentUser, setCurrentUser] = useState<any>(null);
-    const messagesEndRef = useRef<HTMLDivElement>(null);
-
-    // Mock User ID for demo - replaced by real user but kept for safety if null
-    const MOCK_USER_ID = "demo-user-id";
+    const [newPrayer, setNewPrayer] = useState("");
+    const [isAnonymous, setIsAnonymous] = useState(false);
+    const [posting, setPosting] = useState(false);
 
     useEffect(() => {
-        loadData();
+        if (tab === "DIRECTORY") loadDirectory();
+        else loadPrayers();
+    }, [tab, search, selectedDept]);
+
+    useEffect(() => {
+        const fetchDepts = async () => {
+            const data = await getDirectoryDepartments();
+            setDepartments(data);
+        };
+        fetchDepts();
     }, []);
 
-    const loadData = async () => {
-        const user = await getCurrentMemberShort();
-        setCurrentUser(user);
-
-        // Pass user ID if available
-        const res = await getChannels(user?.id);
-        setChannels(res);
-        if (res.length > 0) {
-            handleChannelSelect(res[0]);
-        }
-        setLoading(false);
-    };
-
-    // ... existing message useEffects ...
-    // Track previous messages length to only scroll on new items
-    const prevMessagesLength = useRef(0);
-
-    useEffect(() => {
-        // Only scroll if we have NEW messages or switched channels
-        if (messages.length > prevMessagesLength.current) {
-            messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-        }
-        prevMessagesLength.current = messages.length;
-    }, [messages.length, activeChannel?.id]);
-
-    useEffect(() => {
-        let interval: NodeJS.Timeout;
-        if (activeChannel && view === "CHAT") {
-            const poll = async () => {
-                const msgs = await getMessages(activeChannel.id);
-                setMessages(prev => {
-                    if (prev.length === msgs.length && prev[prev.length - 1]?.id === msgs[msgs.length - 1]?.id) return prev;
-                    return msgs;
-                });
-                const call = await getActiveCall(activeChannel.id);
-                setActiveCall(call);
-            };
-            poll();
-            interval = setInterval(poll, 3000);
-        }
-        return () => clearInterval(interval);
-    }, [activeChannel, view]);
-
-    useEffect(() => {
-        if (view === "GROUPS") {
-            loadGroups();
-        }
-    }, [view]);
-
-    const loadChannels = async () => {
-        const res = await getChannels(MOCK_USER_ID);
-        setChannels(res);
-        if (res.length > 0 && !activeChannel) {
-            handleChannelSelect(res[0]);
-        }
-        setLoading(false);
-    };
-
-    const loadGroups = async () => {
+    const loadDirectory = async () => {
         setLoading(true);
-        const res = await getExploreGroups();
-        setGroups(res);
+        const data = await getMemberDirectory({ search, departmentId: selectedDept });
+        setMembers(data);
         setLoading(false);
     };
 
-    const handleChannelSelect = async (channel: any) => {
-        setActiveChannel(channel);
-        setView("CHAT");
+    const loadPrayers = async () => {
         setLoading(true);
-        const msgs = await getMessages(channel.id);
-        const call = await getActiveCall(channel.id);
-        setMessages(msgs);
-        setActiveCall(call);
+        const data = await getPrayerRequests();
+        setPrayerRequests(data);
         setLoading(false);
     };
 
-    const handleJoinGroup = async (type: "DEPARTMENT" | "HOMECELL", id: string) => {
-        setJoiningGroup(id);
-        const res = await joinGroup(type, id);
+    const handlePostPrayer = async () => {
+        if (!newPrayer.trim()) return;
+        setPosting(true);
+        const res = await createPrayerRequest(newPrayer, isAnonymous);
         if (res.success) {
-            toast.success(`Joined ${type.toLowerCase()} successfully!`);
-            await loadGroups();
-            // Refresh channels to show the new one
-            const updatedChannels = await getChannels(currentUser?.id);
-            setChannels(updatedChannels);
-        } else {
-            toast.error(res.error || "Failed to join");
+            toast.success("Prayer request posted to the wall!");
+            setNewPrayer("");
+            loadPrayers();
         }
-        setJoiningGroup(null);
+        setPosting(false);
     };
 
-    // ... handleSend, handleStartCall, etc ...
-    const handleSend = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!newMessage.trim() || !activeChannel) return;
-
-        setSending(true);
-        const tempMsg = {
-            id: "temp-" + Date.now(),
-            content: newMessage,
-            createdAt: new Date(),
-            sender: { firstName: "You", lastName: "", id: MOCK_USER_ID }
-        };
-        setMessages(prev => [...prev, tempMsg]);
-        setNewMessage("");
-
-        await postMessage(activeChannel.id, MOCK_USER_ID, tempMsg.content);
-        setSending(false);
-    };
-
-    const handleStartCall = async () => {
-        if (!activeChannel) return;
-        setIsJoiningCall(true);
-        const res = await startCall(activeChannel.id, MOCK_USER_ID);
+    const handlePray = async (id: string) => {
+        toast.success("Praying with you! 🙏");
+        const res = await prayForRequest(id);
         if (res.success) {
-            setShowCallWindow(true);
-            const call = await getActiveCall(activeChannel.id);
-            setActiveCall(call);
+            loadPrayers();
         }
-        setIsJoiningCall(false);
-    }
-
-    // ... other call handlers ...
-    const handleJoinCall = () => setShowCallWindow(true);
-    const handleLeaveCall = () => setShowCallWindow(false);
-    const handleEndCall = async () => {
-        if (!activeChannel) return;
-        if (confirm("End the call for everyone?")) {
-            await endCall(activeChannel.id);
-            setShowCallWindow(false);
-            setActiveCall(null);
-        }
-    }
+    };
 
     return (
-        <div className="flex flex-col h-[100dvh] bg-[#0f172a] overflow-hidden w-full max-w-7xl mx-auto border-x border-slate-800">
-            {/* Header */}
-            <div className="flex-none p-4 border-b border-slate-800 flex items-center justify-between bg-[#0f172a] z-20 shadow-sm">
-                <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-bold text-white tracking-tight">Community</h1>
-                    {view === "CHAT" && activeChannel && (
-                        <span className="text-slate-400 text-sm flex items-center gap-1 font-medium bg-slate-900 px-2 py-0.5 rounded-md">
-                            <Hash className="w-3 h-3" /> {activeChannel.name}
-                        </span>
-                    )}
+        <HubErrorBoundary>
+            <div className="pb-32 animate-in fade-in duration-700">
+                {/* Header Section */}
+                <div className="pt-12 px-6 pb-6 bg-gradient-to-b from-indigo-950/20 to-transparent flex justify-between items-end">
+                    <div>
+                        <h1 className="text-3xl font-black text-white tracking-tighter mb-2">Community</h1>
+                        <p className="text-slate-500 text-sm font-medium">United in faith and fellowship.</p>
+                    </div>
                 </div>
 
-                <div className="flex bg-slate-900 p-1 rounded-lg">
+                {/* Tab Switcher */}
+                <div className="px-6 flex gap-1 bg-[#020617] py-2 sticky top-0 z-30 border-b border-white/5 backdrop-blur-md">
                     <button
-                        onClick={() => setView("CHAT")}
-                        className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${view === "CHAT" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"}`}
+                        onClick={() => setTab("DIRECTORY")}
+                        className={`flex-1 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 ${tab === "DIRECTORY" ? "bg-indigo-600 text-white shadow-[0_10px_30px_rgba(79,70,229,0.3)] scale-[1.02]" : "bg-white/5 text-slate-500 hover:bg-white/10"}`}
                     >
-                        Chat
+                        Members
                     </button>
                     <button
-                        onClick={() => setView("GROUPS")}
-                        className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${view === "GROUPS" ? "bg-indigo-600 text-white" : "text-slate-400 hover:text-white"}`}
+                        onClick={() => setTab("PRAYER")}
+                        className={`flex-1 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 ${tab === "PRAYER" ? "bg-indigo-600 text-white shadow-[0_10px_30px_rgba(79,70,229,0.3)] scale-[1.02]" : "bg-white/5 text-slate-500 hover:bg-white/10"}`}
                     >
-                        Groups
+                        Prayer Wall
                     </button>
                 </div>
 
-                {/* Call Actions - Only show in Chat */}
-                {view === "CHAT" && activeChannel && (
-                    <div className="flex items-center gap-2">
-                        {activeCall ? (
-                            <button
-                                onClick={handleJoinCall}
-                                className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-full animate-pulse shadow-[0_0_20px_rgba(16,185,129,0.4)]"
-                            >
-                                <Video className="w-4 h-4" />
-                                <span className="hidden sm:inline">Join Live Call</span>
-                                <span className="sm:hidden">Join</span>
-                            </button>
-                        ) : (
-                            <button
-                                onClick={handleStartCall}
-                                disabled={isJoiningCall}
-                                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white hover:text-white text-xs font-bold rounded-full transition-all shadow-lg shadow-indigo-900/20 active:scale-95"
-                            >
-                                {isJoiningCall ? <Loader2 className="w-4 h-4 animate-spin" /> : <Phone className="w-4 h-4" />}
-                                <span className="hidden sm:inline">Start Call</span>
-                                <span className="sm:hidden">Call</span>
-                            </button>
-                        )}
+                {tab === "DIRECTORY" ? (
+                    <>
+                        {/* Search & Filter Bar */}
+                        <div className="px-6 py-4 space-y-4">
+                            <div className="relative group">
+                                <Input
+                                    placeholder="Find someone..."
+                                    className="bg-slate-900/50 border-white/10 rounded-2xl h-14 pl-12 pr-4 text-white placeholder:text-slate-600 focus:ring-2 focus:ring-indigo-500/50 transition-all shadow-2xl"
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                />
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-600 group-focus-within:text-indigo-400 transition-colors" />
+                            </div>
+
+                            <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                                <button
+                                    onClick={() => setSelectedDept("")}
+                                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap ${!selectedDept ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/20" : "bg-white/5 border-white/5 text-slate-500"}`}
+                                >
+                                    All Members
+                                </button>
+                                {departments.map(dept => (
+                                    <button
+                                        key={dept.id}
+                                        onClick={() => setSelectedDept(dept.id)}
+                                        className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all whitespace-nowrap ${selectedDept === dept.id ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-600/20" : "bg-white/5 border-white/5 text-slate-500"}`}
+                                    >
+                                        {dept.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Directory List */}
+                        <div className="px-6 space-y-3">
+                            {loading ? (
+                                [1, 2, 3, 4, 5].map(i => <div key={i} className="h-20 bg-slate-900/50 rounded-3xl animate-pulse" />)
+                            ) : members.length === 0 ? (
+                                <div className="py-20 text-center space-y-4">
+                                    <SearchCheck className="w-12 h-12 text-slate-800 mx-auto" />
+                                    <p className="text-slate-500 text-sm font-bold italic">No one found matching your search.</p>
+                                </div>
+                            ) : (
+                                members.map((member) => (
+                                    <div key={member.id} className="group bg-white/[0.03] backdrop-blur-md border border-white/5 rounded-[2.5rem] p-4 flex items-center gap-4 hover:bg-white/[0.08] transition-all duration-500 cursor-pointer shadow-lg">
+                                        <Avatar className="w-14 h-14 border-2 border-white/10 shadow-xl group-hover:scale-110 transition-transform duration-500">
+                                            <AvatarImage src={member.avatar || ""} />
+                                            <AvatarFallback className="bg-gradient-to-br from-indigo-600 to-violet-700 text-white font-black text-lg">{member.firstName[0]}{member.lastName[0]}</AvatarFallback>
+                                        </Avatar>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <h3 className="font-bold text-slate-100 truncate tracking-tight">{member.firstName} {member.lastName}</h3>
+                                                {member.title && <Badge variant="outline" className="text-[8px] h-4 font-black bg-indigo-500/10 text-indigo-400 border-indigo-500/20 uppercase">{member.title}</Badge>}
+                                            </div>
+                                            <div className="flex flex-wrap gap-1 mt-1">
+                                                {member.departmentMembers?.map((dm: any) => (
+                                                    <span key={dm.department.name} className="text-[9px] font-bold text-slate-500 flex items-center gap-1"><Users className="w-2.5 h-2.5" />{dm.department.name}</span>
+                                                ))}
+                                                {(!member.departmentMembers || member.departmentMembers.length === 0) && <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">Active Member</span>}
+                                            </div>
+                                        </div>
+                                        <ChevronRight className="w-5 h-5 text-slate-700" />
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </>
+                ) : (
+                    <div className="px-6 space-y-8 py-6">
+                        {/* Post Prayer */}
+                        <div className="bg-gradient-to-br from-indigo-600/20 to-violet-800/10 p-6 rounded-[2.5rem] border border-white/10 shadow-2xl relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                                <Heart className="w-24 h-24 text-white" />
+                            </div>
+                            <h3 className="text-xl font-bold text-white mb-4 tracking-tight flex items-center gap-2">
+                                <Plus className="w-5 h-5 text-indigo-400" />
+                                Request Prayer
+                            </h3>
+                            <textarea
+                                value={newPrayer}
+                                onChange={(e) => setNewPrayer(e.target.value)}
+                                placeholder="I need prayer for..."
+                                className="w-full bg-slate-900/50 border border-white/10 rounded-2xl p-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 h-28 resize-none mb-4"
+                            />
+                            <div className="flex items-center justify-between">
+                                <label className="flex items-center gap-2 cursor-pointer select-none">
+                                    <input
+                                        type="checkbox"
+                                        checked={isAnonymous}
+                                        onChange={(e) => setIsAnonymous(e.target.checked)}
+                                        className="sr-only"
+                                    />
+                                    <div className={`w-10 h-6 rounded-full transition-colors flex items-center px-1 ${isAnonymous ? 'bg-indigo-600' : 'bg-slate-800'}`}>
+                                        <div className={`w-4 h-4 bg-white rounded-full transition-transform ${isAnonymous ? 'translate-x-4' : 'translate-x-0'}`} />
+                                    </div>
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-none">Post Anonymously</span>
+                                </label>
+                                <button
+                                    onClick={handlePostPrayer}
+                                    disabled={posting || !newPrayer.trim()}
+                                    className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-indigo-600/30 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+                                >
+                                    {posting ? "Posting..." : "Post to Wall"}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            {prayerRequests.map((prayer) => (
+                                <div key={prayer.id} className="glass-panel rounded-[2.5rem] p-6 space-y-4 animate-in slide-in-from-bottom-4 duration-500 shadow-2xl transition-transform hover:scale-[1.01]">
+                                    <div className="flex justify-between items-start">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 bg-indigo-500/10 rounded-xl flex items-center justify-center">
+                                                <Heart className={`w-5 h-5 ${prayer.prayedCount > 0 ? 'text-rose-500 fill-rose-500' : 'text-slate-700'}`} />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-black text-white uppercase tracking-widest">{prayer.isAnonymous ? "Anonymous Saint" : "Church Family"}</p>
+                                                <p className="text-[9px] font-bold text-slate-500 uppercase tracking-tighter">{formatDistanceToNow(new Date(prayer.createdAt))} ago</p>
+                                            </div>
+                                        </div>
+                                        <div className="bg-slate-800 px-3 py-1 rounded-full flex items-center gap-2">
+                                            <span className="text-[9px] font-black text-indigo-400 tabular-nums">{prayer.prayedCount}</span>
+                                            <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">intercessions</span>
+                                        </div>
+                                    </div>
+                                    <p className="text-sm text-slate-300 leading-relaxed font-medium italic">"{prayer.content}"</p>
+                                    <button
+                                        onClick={() => handlePray(prayer.id)}
+                                        className="w-full py-3 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3 group hover:bg-indigo-600 transition-all duration-500 hover:border-indigo-400 shadow-xl"
+                                    >
+                                        <Check className="w-4 h-4 text-emerald-400 group-hover:text-white group-hover:scale-125 transition-all" />
+                                        <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest group-hover:text-white">I prayed for this</span>
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                 )}
+
+                {/* Footer Insight */}
+                <div className="px-10 py-12 text-center opacity-30 select-none pointer-events-none">
+                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] italic">Behold, how good and how pleasant it is for brethren to dwell together in unity!</p>
+                </div>
             </div>
-
-            {/* Channels List (Only in Chat view) */}
-            {view === "CHAT" && (
-                <div className="flex-none px-4 py-3 flex gap-3 overflow-x-auto scrollbar-hide border-b border-white/5 bg-[#0f172a]">
-                    {channels.map(channel => (
-                        <button
-                            key={channel.id}
-                            onClick={() => handleChannelSelect(channel)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${activeChannel?.id === channel.id
-                                ? "bg-indigo-600 text-white border-indigo-500 shadow-md shadow-indigo-900/20"
-                                : "bg-slate-900 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-white"
-                                }`}
-                        >
-                            {channel.type === "PRIVATE" ? <Lock className="w-3 h-3" /> : <Hash className="w-3 h-3" />}
-                            {channel.name}
-                        </button>
-                    ))}
-                    <button onClick={() => setView("GROUPS")} className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap bg-slate-800 text-indigo-400 border border-slate-700 hover:bg-slate-700">
-                        <Search className="w-3 h-3" /> Find Groups
-                    </button>
-                </div>
-            )}
-
-            {/* Video Call Window (Overlay - FIXED to cover everything) */}
-            {showCallWindow && activeChannel && (
-                <div className="fixed inset-0 z-[100] bg-black flex flex-col animate-in slide-in-from-bottom duration-300">
-                    <div className="p-4 bg-slate-900 flex items-center justify-between border-b border-slate-800 safe-area-top">
-                        <div className="flex items-center gap-3 text-white font-bold">
-                            <div className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.5)]" />
-                            <span>{activeChannel.name}</span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <button onClick={handleLeaveCall} className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs rounded-full font-bold transition-colors">
-                                Minimize
-                            </button>
-                            <button onClick={handleEndCall} className="p-2 bg-red-500/10 hover:bg-red-500/20 text-red-500 rounded-full transition-colors" title="End Call">
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-                    </div>
-                    <div className="flex-1 bg-slate-950 relative">
-                        <iframe
-                            src={`https://meet.jit.si/lumina-cms-${activeChannel.id}#config.prejoinPageEnabled=false&interfaceConfig.TOOLBAR_BUTTONS=['microphone','camera','closedcaptions','desktop','fullscreen','fodeviceselection','hangup','profile','chat','recording','livestreaming','etherpad','sharedvideo','shareaudio','settings','raisehand','videoquality','filmstrip','invite','feedback','stats','shortcuts','tileview','videobackgroundblur','download','help','mute-everyone']`}
-                            className="w-full h-full border-none"
-                            allow="camera; microphone; fullscreen; display-capture; autoplay"
-                        />
-                    </div>
-                </div>
-            )}
-
-            {/* Chat Area (Grow to fill space) */}
-            {view === "CHAT" && (
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth bg-[#0f172a]">
-                    {loading ? (
-                        <div className="flex justify-center p-8"><Loader2 className="w-6 h-6 animate-spin text-indigo-500" /></div>
-                    ) : messages.length === 0 ? (
-                        <div className="text-center text-slate-400 py-20 flex flex-col items-center">
-                            <div className="w-16 h-16 bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
-                                <MessageSquare className="w-8 h-8 opacity-50" />
-                            </div>
-                            <p>No messages yet.</p>
-                            <p className="text-sm opacity-60">Be the first to say hello!</p>
-                        </div>
-                    ) : (
-                        messages.map((msg) => {
-                            const isMe = msg.sender?.id === currentUser?.id;
-                            return (
-                                <div key={msg.id} className={`flex gap-3 ${isMe ? "flex-row-reverse" : ""}`}>
-                                    {!isMe && (
-                                        <Avatar className="w-8 h-8 border-2 border-slate-800 shadow-sm">
-                                            <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-purple-500 text-[10px] text-white font-bold">
-                                                {msg.sender?.firstName?.[0]}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                    )}
-                                    <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${isMe
-                                        ? "bg-indigo-600 text-white rounded-br-none"
-                                        : "bg-slate-800 text-slate-200 rounded-bl-none border border-slate-700"
-                                        }`}>
-                                        {!isMe && <p className="text-[10px] font-bold text-indigo-400 mb-1">{msg.sender?.firstName}</p>}
-                                        {msg.content}
-                                        <p className={`text-[9px] mt-1 text-right ${isMe ? "text-indigo-200" : "text-slate-400"}`}>{format(new Date(msg.createdAt), "h:mm a")}</p>
-                                    </div>
-                                </div>
-                            );
-                        })
-                    )}
-                    <div ref={messagesEndRef} />
-                </div>
-            )}
-
-            {/* GROUPS DISCOVERY VIEW */}
-            {view === "GROUPS" && (
-                <div className="flex-1 overflow-y-auto p-4 space-y-8 scroll-smooth bg-[#0f172a]">
-                    {loading ? (
-                        <div className="flex justify-center p-8"><Loader2 className="w-6 h-6 animate-spin text-indigo-500" /></div>
-                    ) : (
-                        <>
-                            {/* Departments */}
-                            <div>
-                                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                                    <Users className="w-5 h-5 text-indigo-400" />
-                                    Departments
-                                </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {groups.departments.map(dept => (
-                                        <div key={dept.id} className="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between group hover:border-indigo-500/50 transition-colors">
-                                            <div>
-                                                <h3 className="font-bold text-white">{dept.name}</h3>
-                                                <p className="text-xs text-slate-400 mt-1">{dept.memberCount || 0} members</p>
-                                            </div>
-                                            {dept.isJoined ? (
-                                                <button disabled className="px-4 py-2 bg-slate-800 text-emerald-500 font-bold text-xs rounded-lg border border-slate-700">
-                                                    Joined
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    onClick={() => handleJoinGroup("DEPARTMENT", dept.id)}
-                                                    disabled={joiningGroup === dept.id}
-                                                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-lg shadow-lg shadow-indigo-900/20 transition-all flex items-center gap-2"
-                                                >
-                                                    {joiningGroup === dept.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}
-                                                    Join
-                                                </button>
-                                            )}
-                                        </div>
-                                    ))}
-                                    {groups.departments.length === 0 && <p className="text-slate-500 text-sm">No departments found.</p>}
-                                </div>
-                            </div>
-
-                            {/* Home Cells */}
-                            <div>
-                                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-                                    <MapPin className="w-5 h-5 text-emerald-400" />
-                                    Home Cells
-                                </h2>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    {groups.homeCells.map(cell => (
-                                        <div key={cell.id} className="bg-slate-900 border border-slate-800 p-5 rounded-xl flex items-center justify-between group hover:border-emerald-500/50 transition-colors">
-                                            <div>
-                                                <h3 className="font-bold text-white">{cell.name}</h3>
-                                                <p className="text-xs text-slate-400 mt-1">{cell.address || "No address"}</p>
-                                            </div>
-                                            {/* Logic for Home Cell joining usually only allows one at a time, but for discovery we show 'Join' */}
-                                            <button
-                                                onClick={() => handleJoinGroup("HOMECELL", cell.id)}
-                                                disabled={joiningGroup === cell.id}
-                                                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs rounded-lg border border-slate-700 transition-all flex items-center gap-2"
-                                            >
-                                                {joiningGroup === cell.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <Users className="w-3 h-3" />}
-                                                Join
-                                            </button>
-                                        </div>
-                                    ))}
-                                    {groups.homeCells.length === 0 && <p className="text-slate-500 text-sm">No home cells found.</p>}
-                                </div>
-                            </div>
-                        </>
-                    )}
-                </div>
-            )}
-
-            {/* Input Area (Sticky Footer) - Only in Chat View */}
-            {view === "CHAT" && (
-                <div className="flex-none p-4 pb-24 lg:pb-4 bg-[#0f172a] border-t border-slate-800">
-                    <form onSubmit={handleSend} className="relative max-w-4xl mx-auto">
-                        <input
-                            value={newMessage}
-                            onChange={(e) => setNewMessage(e.target.value)}
-                            placeholder={`Message #${activeChannel?.name || "chat"}...`}
-                            className="w-full bg-slate-900 border border-slate-800 rounded-full pl-5 pr-12 py-3.5 text-sm text-white focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all placeholder:text-slate-600 shadow-lg"
-                        />
-                        <button
-                            type="submit"
-                            disabled={!newMessage.trim() || sending}
-                            className="absolute right-1.5 top-1.5 p-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-full transition-all disabled:opacity-50 disabled:bg-slate-800 disabled:text-slate-600 hover:scale-105 active:scale-95"
-                        >
-                            {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                        </button>
-                    </form>
-                </div>
-            )}
-        </div>
+        </HubErrorBoundary>
     );
 }

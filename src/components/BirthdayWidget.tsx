@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Gift } from 'lucide-react';
 
 interface BirthdayMember {
@@ -17,8 +18,18 @@ export function BirthdayWidget() {
     useEffect(() => {
         fetch('/api/birthdays')
             .then(res => res.json())
-            .then(data => setBirthdays(data))
-            .catch(err => console.error(err));
+            .then(data => {
+                if (Array.isArray(data)) {
+                    setBirthdays(data);
+                } else {
+                    console.error("Birthdays API error or invalid data:", data);
+                    setBirthdays([]);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                setBirthdays([]);
+            });
     }, []);
 
     const today = new Date().getDate();
@@ -59,9 +70,9 @@ export function BirthdayWidget() {
                     </div>
                 ))}
                 {birthdays.length > 4 && (
-                    <p className="text-xs text-center text-pink-100 pt-2">
-                        + {birthdays.length - 4} more
-                    </p>
+                    <Link href="/admin/people" className="block text-xs text-center text-pink-100 pt-2 hover:text-white hover:underline transition-colors">
+                        + {birthdays.length - 4} more (View All)
+                    </Link>
                 )}
             </div>
         </div>

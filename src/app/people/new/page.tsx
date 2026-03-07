@@ -68,7 +68,7 @@ export default async function NewPersonPage() {
                             name="firstName"
                             required
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600"
-                            placeholder="John"
+                            placeholder="First Name"
                         />
                     </div>
                     <div className="space-y-2">
@@ -79,7 +79,7 @@ export default async function NewPersonPage() {
                             name="lastName"
                             required
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600"
-                            placeholder="Doe"
+                            placeholder="Last Name"
                         />
                     </div>
                     <div className="space-y-2">
@@ -90,7 +90,7 @@ export default async function NewPersonPage() {
                             name="email"
                             type="email"
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600"
-                            placeholder="john@example.com"
+                            placeholder="email@ministry.org"
                         />
                     </div>
                     <div className="space-y-2">
@@ -100,7 +100,7 @@ export default async function NewPersonPage() {
                         <input
                             name="phone"
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-white focus:ring-2 focus:ring-indigo-500/50 outline-none transition-all placeholder:text-slate-600"
-                            placeholder="+1 (555) 000-0000"
+                            placeholder="+000 000 0000"
                         />
                     </div>
                     <div className="md:col-span-2 space-y-2">

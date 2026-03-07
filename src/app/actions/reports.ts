@@ -181,16 +181,46 @@ export async function createFollowUp(data: {
 }
 
 // SERVICE REPORTS
-export async function getServiceReports() {
+export async function getServiceReports(serviceType?: string, period: 'year' | 'quarter' | 'all' = 'year') {
     const session = await auth();
     if (!session) return [];
 
+    const where: any = {
+        tenantId: session.user.tenantId
+    };
+
+    if (serviceType && serviceType !== 'all') {
+        where.serviceType = serviceType;
+    }
+
+    // Date Filtering
+    if (period !== 'all') {
+        const startDate = new Date();
+        if (period === 'quarter') {
+            startDate.setMonth(startDate.getMonth() - 3);
+        } else {
+            startDate.setFullYear(startDate.getFullYear() - 1);
+        }
+        where.date = { gte: startDate };
+    }
+
     return await prisma.serviceReport.findMany({
+        where,
+        orderBy: { date: "desc" },
+        // Remove strict limit to allow full visibility within period, but cap at 100 for sanity
+        take: 100
+    });
+}
+
+export async function getLatestServiceReport() {
+    const session = await auth();
+    if (!session) return null;
+
+    return await prisma.serviceReport.findFirst({
         where: {
             tenantId: session.user.tenantId
         },
-        orderBy: { date: "desc" },
-        take: 12 // Last 12 reports (approx 3 months)
+        orderBy: { createdAt: "desc" }
     });
 }
 
@@ -199,32 +229,82 @@ export async function createServiceReport(data: {
     serviceType: string;
     menCount: number;
     womenCount: number;
+    teenagersCount: number;
     childrenCount: number;
     firstTimers: number;
     secondTimers: number;
     newConverts: number;
     notes?: string;
+    preacher?: string;
+    topic?: string;
+    serviceStart?: string;
+    serviceEnd?: string;
+    financeBreakdown?: any;
 }) {
     const session = await auth();
     if (!session) return { success: false, error: "Unauthorized" };
 
     try {
-        const totalAttendance = data.menCount + data.womenCount + data.childrenCount;
+        const totalAttendance = data.menCount + data.womenCount + data.teenagersCount + data.childrenCount;
 
-        await prisma.serviceReport.create({
+        // Convert time strings to Date objects relative to the report date
+        let start: Date | undefined;
+        let end: Date | undefined;
+
+        if (data.serviceStart) {
+            start = new Date(data.date);
+            const [sh, sm] = data.serviceStart.split(':');
+            start.setHours(parseInt(sh), parseInt(sm));
+        }
+
+        if (data.serviceEnd) {
+            end = new Date(data.date);
+            const [eh, em] = data.serviceEnd.split(':');
+            end.setHours(parseInt(eh), parseInt(em));
+        }
+
+        const result = await prisma.serviceReport.create({
             data: {
-                ...data,
+                date: data.date,
+                serviceType: data.serviceType,
+                menCount: data.menCount,
+                womenCount: data.womenCount,
+                teenagersCount: data.teenagersCount,
+                childrenCount: data.childrenCount,
                 totalAttendance,
+                firstTimers: data.firstTimers,
+                secondTimers: data.secondTimers,
+                newConverts: data.newConverts,
+                notes: data.notes,
+                preacher: data.preacher,
+                topic: data.topic,
+                serviceStart: start,
+                serviceEnd: end,
+                financeBreakdown: data.financeBreakdown ? JSON.stringify(data.financeBreakdown) : null,
                 tenantId: session.user.tenantId
             }
         });
+
+
         revalidatePath("/admin/reports");
         revalidatePath("/admin");
         return { success: true };
-    } catch (e) {
-        console.error(e);
-        return { success: false, error: "Failed to create service report" };
+    } catch (e: any) {
+        console.error("FAILED TO CREATE SERVICE REPORT:", e);
+        return { success: false, error: e.message || "Failed to create service report" };
     }
+}
+
+export async function getServiceReportById(id: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return null;
+
+    return await prisma.serviceReport.findUnique({
+        where: {
+            id,
+            tenantId: session.user.tenantId
+        }
+    });
 }
 
 export async function importAttendance(items: { name: string; date: string }[]) {
@@ -326,15 +406,36 @@ export async function importAttendance(items: { name: string; date: string }[]) 
                             }
                         });
 
-                        // Update Report Aggregates
-                        const updateData: any = { totalAttendance: { increment: 1 } };
-                        if (member.gender === "MALE") updateData.menCount = { increment: 1 };
-                        else if (member.gender === "FEMALE") updateData.womenCount = { increment: 1 };
+                        // Intelligence: Update Report aggregates ONLY if they are currently 0 
+                        // or if we want the "Names" to drive the counts.
+                        // If the user already set totalAttendance to 150, we don't want to increment it to 151
+                        // unless we are sure this person wasn't part of the 150.
 
-                        await prisma.serviceReport.update({
-                            where: { id: report.id },
-                            data: updateData
+                        // Current Logic: Only increment if the bulk counts are lower than matched names
+                        const currentRefreshedReport = await prisma.serviceReport.findUnique({ where: { id: report.id } });
+                        const matchedCountForThisReport = await prisma.attendance.count({
+                            where: { eventId: event.id }
                         });
+
+                        if (currentRefreshedReport && currentRefreshedReport.totalAttendance < matchedCountForThisReport) {
+                            const updateData: any = { totalAttendance: matchedCountForThisReport };
+
+                            // We don't increment, we SET to ensure accuracy
+                            const maleCount = await prisma.attendance.count({
+                                where: { eventId: event.id, member: { gender: "MALE" } }
+                            });
+                            const femaleCount = await prisma.attendance.count({
+                                where: { eventId: event.id, member: { gender: "FEMALE" } }
+                            });
+
+                            if (maleCount > currentRefreshedReport.menCount) updateData.menCount = maleCount;
+                            if (femaleCount > currentRefreshedReport.womenCount) updateData.womenCount = femaleCount;
+
+                            await prisma.serviceReport.update({
+                                where: { id: report.id },
+                                data: updateData
+                            });
+                        }
 
                         matchedCount++;
                     }
@@ -351,38 +452,50 @@ export async function importAttendance(items: { name: string; date: string }[]) 
     }
 }
 
-export async function getAttendanceStats() {
+export async function getAttendanceStats(period: 'year' | 'quarter' | 'all' = 'year', serviceType?: string) {
     const session = await auth();
     if (!session) return { monthly: [], weeklyGrowth: 0, currentTotal: 0 };
 
     const tenantId = session.user.tenantId;
 
-    // Fetch last 12 months of reports
-    const oneYearAgo = new Date();
-    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const where: any = {
+        tenantId,
+    };
+
+    // Determine Date Range
+    if (period !== 'all') {
+        const startDate = new Date();
+        if (period === 'quarter') {
+            startDate.setMonth(startDate.getMonth() - 3); // Last 3 months for quarter view
+        } else {
+            startDate.setFullYear(startDate.getFullYear() - 1); // Last 12 months for year view
+        }
+        where.date = { gte: startDate };
+    }
+
+    if (serviceType && serviceType !== 'all') {
+        where.serviceType = serviceType;
+    }
 
     const reports = await prisma.serviceReport.findMany({
-        where: {
-            tenantId,
-            date: { gte: oneYearAgo },
-            serviceType: "SUNDAY_SERVICE"
-        },
+        where,
         orderBy: { date: "asc" }
     });
 
     if (reports.length === 0) return { monthly: [], weeklyGrowth: 0, currentTotal: 0 };
 
     // 1. Calculate Monthly Averages
-    const monthlyGroups: Record<string, { total: number; count: number; men: number; women: number; children: number }> = {};
+    const monthlyGroups: Record<string, { total: number; count: number; men: number; women: number; teenagers: number; children: number }> = {};
 
     reports.forEach(r => {
         const monthKey = r.date.toLocaleString('default', { month: 'short', year: 'numeric' }); // e.g., "Jan 2024"
         if (!monthlyGroups[monthKey]) {
-            monthlyGroups[monthKey] = { total: 0, count: 0, men: 0, women: 0, children: 0 };
+            monthlyGroups[monthKey] = { total: 0, count: 0, men: 0, women: 0, teenagers: 0, children: 0 };
         }
         monthlyGroups[monthKey].total += r.totalAttendance;
         monthlyGroups[monthKey].men += r.menCount;
         monthlyGroups[monthKey].women += r.womenCount;
+        monthlyGroups[monthKey].teenagers += (r as any).teenagersCount || 0;
         monthlyGroups[monthKey].children += r.childrenCount;
         monthlyGroups[monthKey].count += 1;
     });
@@ -392,10 +505,34 @@ export async function getAttendanceStats() {
         avgTotal: Math.round(data.total / data.count),
         avgMen: Math.round(data.men / data.count),
         avgWomen: Math.round(data.women / data.count),
+        avgTeenagers: Math.round(data.teenagers / data.count),
         avgChildren: Math.round(data.children / data.count)
     }));
 
-    // 2. Calculate Weekly Growth (Last 2 records)
+    // 3. Sunday vs Midweek Comparison
+    const comparisonGroups: Record<string, { sunday: number; midweek: number; sundayCount: number; midweekCount: number }> = {};
+
+    reports.forEach(r => {
+        const monthKey = r.date.toLocaleString('default', { month: 'short', year: 'numeric' });
+        if (!comparisonGroups[monthKey]) {
+            comparisonGroups[monthKey] = { sunday: 0, midweek: 0, sundayCount: 0, midweekCount: 0 };
+        }
+        if (r.serviceType === "SUNDAY_SERVICE") {
+            comparisonGroups[monthKey].sunday += r.totalAttendance;
+            comparisonGroups[monthKey].sundayCount++;
+        } else {
+            comparisonGroups[monthKey].midweek += r.totalAttendance;
+            comparisonGroups[monthKey].midweekCount++;
+        }
+    });
+
+    const comparisonData = Object.entries(comparisonGroups).map(([month, data]) => ({
+        month,
+        sunday: data.sundayCount > 0 ? Math.round(data.sunday / data.sundayCount) : 0,
+        midweek: data.midweekCount > 0 ? Math.round(data.midweek / data.midweekCount) : 0
+    }));
+
+    // 4. Calculate Weekly Growth
     let weeklyGrowth = 0;
     let currentTotal = 0;
 
@@ -413,6 +550,7 @@ export async function getAttendanceStats() {
 
     return {
         monthly: monthlyData,
+        sundayVsMidweek: comparisonData,
         weeklyGrowth,
         currentTotal
     };

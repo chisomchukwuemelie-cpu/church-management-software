@@ -52,7 +52,7 @@ export async function POST(req: Request) {
         const {
             firstName, lastName, bio, email,
             emailDigest, newMemberAlerts, eventReminders, systemUpdates,
-            darkMode,
+            darkMode, currency, // Added currency
             facebook, instagram, youtube, twitter, whatsapp
         } = body;
 
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
                 data: {
                     firstName, lastName, bio, email,
                     emailDigest, newMemberAlerts, eventReminders, systemUpdates,
-                    darkMode,
+                    darkMode, currency, // Added currency
                     facebook, instagram, youtube, twitter, whatsapp
                 },
             });
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
                     tenantId,
                     firstName, lastName, bio, email,
                     emailDigest, newMemberAlerts, eventReminders, systemUpdates,
-                    darkMode,
+                    darkMode, currency, // Added currency
                     facebook, instagram, youtube, twitter, whatsapp
                 },
             });

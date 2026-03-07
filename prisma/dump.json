@@ -53,7 +53,7 @@
     {
       "id": "7c1040eb-b535-4ce2-8e05-88af8de56d18",
       "name": "Platform Creator",
-      "email": "owner@lumina.com",
+      "email": "owner@rhema.com",
       "passwordHash": "$2b$12$R1oFnqAaeHn.S16cQiRozuHkvlL5qFPdI7BwanBY0xKQkZdRxREqu",
       "role": "SUPER_ADMIN",
       "tenantId": null,

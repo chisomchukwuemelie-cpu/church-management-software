@@ -310,7 +310,7 @@ export default function PersonProfilePage() {
                             <div className="relative pl-8">
                                 <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-slate-200 border-2 border-slate-300"></div>
                                 <div className="py-1">
-                                    <p className="text-sm text-slate-900">Joined <span className="font-bold">Lumina</span></p>
+                                    <p className="text-sm text-slate-900">Joined <span className="font-bold">Rhema Suite</span></p>
                                     <p className="text-xs text-slate-500">{format(new Date(person.joinedAt), "MMMM d, yyyy")}</p>
                                 </div>
                             </div>

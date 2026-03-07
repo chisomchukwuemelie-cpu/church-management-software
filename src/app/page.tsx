@@ -1,8 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import {
     ArrowRight,
-    CheckCircle2,
-    PlayCircle,
     Users,
     Heart,
     Calendar,
@@ -10,290 +10,236 @@ import {
     ShieldCheck,
     Music,
     MessageCircle,
-    BarChart3,
-    Smartphone
+    Zap,
+    CreditCard,
+    LayoutGrid,
+    ChevronRight,
+    Sparkles,
+    Globe,
+    Lock,
+    BarChart3
 } from "lucide-react";
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { motion } from "framer-motion";
 
-export default async function LandingPage() {
-    const session = await auth();
-
-    // Redundant but robust server-side redirect for logged-in users
-    if (session?.user) {
-        const role = (session.user as any).role;
-        if (role === "SUPER_ADMIN") redirect("/super-admin");
-        if (role === "ADMIN") redirect("/admin");
-        redirect("/app");
-    }
-
+export default function LandingPage() {
     return (
-        <div className="min-h-screen bg-[#020617] text-white selection:bg-indigo-500/30 overflow-x-hidden">
-            {/* Navigation */}
-            <header className="fixed top-0 left-0 w-full z-50 border-b border-white/5 bg-[#020617]/80 backdrop-blur-xl">
+        <div className="min-h-screen bg-[#020617] text-slate-200 selection:bg-indigo-500/30 overflow-x-hidden font-sans">
+            {/* Premium Navigation */}
+            <nav className="fixed top-0 left-0 w-full z-[100] border-b border-white/5 bg-[#020617]/80 backdrop-blur-xl">
                 <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-                    <div className="flex items-center gap-2 group cursor-pointer">
-                        <div className="bg-indigo-600 p-2 rounded-xl group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-indigo-500/20">
+                    <div className="flex items-center gap-2.5">
+                        <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
                             <Heart className="w-5 h-5 text-white fill-current" />
                         </div>
-                        <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">Lumina</span>
+                        <span className="text-2xl font-black tracking-tighter text-white uppercase italic">RHEMA SUITE<span className="text-indigo-500 not-italic">.</span></span>
                     </div>
 
-                    <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
-                        <Link href="#features" className="hover:text-white transition-colors hover:scale-105 transform">Features</Link>
-                        <Link href="#solutions" className="hover:text-white transition-colors hover:scale-105 transform">Solutions</Link>
-                        <Link href="#pricing" className="hover:text-white transition-colors hover:scale-105 transform">Pricing</Link>
-                        <Link href="#resources" className="hover:text-white transition-colors hover:scale-105 transform">Resources</Link>
-                    </nav>
+                    <div className="hidden lg:flex items-center gap-10 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
+                        <Link href="#features" className="hover:text-white transition-colors">Platform</Link>
+                        <Link href="#solutions" className="hover:text-white transition-colors">Solutions</Link>
+                        <Link href="#pricing" className="hover:text-white transition-colors">Enterprise</Link>
+                        <Link href="/demo" className="hover:text-white transition-colors">Resources</Link>
+                    </div>
 
-                    <div className="flex items-center gap-4">
-                        <Link href="/admin" className="text-sm font-medium text-slate-300 hover:text-white transition-colors flex items-center gap-2">
-                            <ShieldCheck className="w-4 h-4" />
-                            Admin Login
+                    <div className="flex items-center gap-6">
+                        <Link href="/login" className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-white transition-colors">
+                            Sign In
                         </Link>
                         <Link
-                            href="/signup"
-                            className="px-5 py-2.5 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-full transition-all hover:scale-105 active:scale-95 shadow-lg shadow-indigo-500/25 flex items-center gap-2"
+                            href="/register-church"
+                            className="px-6 py-3 text-xs font-black uppercase tracking-widest text-white bg-indigo-600 hover:bg-indigo-500 rounded-full transition-all shadow-xl shadow-indigo-600/20 active:scale-95"
                         >
                             Get Started
                         </Link>
                     </div>
                 </div>
-            </header>
+            </nav>
 
             {/* Hero Section */}
-            <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-                {/* Dynamic Background */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[800px] bg-indigo-600/20 rounded-full blur-[120px] -z-10 mix-blend-screen animate-pulse-slow" />
-                <div className="absolute bottom-0 right-0 w-[800px] h-[800px] bg-purple-600/10 rounded-full blur-[100px] -z-10 mix-blend-screen" />
+            <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
+                {/* Background Elements */}
+                <div className="absolute inset-0 z-0">
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[1000px] bg-indigo-600/10 rounded-full blur-[120px]" />
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-violet-600/10 rounded-full blur-[100px]" />
+                    <div
+                        className="absolute inset-0 opacity-20"
+                        style={{
+                            backgroundImage: `url('/images/hero-bg.png')`,
+                            backgroundSize: 'cover',
+                            backgroundPosition: 'center'
+                        }}
+                    />
+                </div>
 
-                <div className="max-w-7xl mx-auto px-6 text-center relative z-10">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-indigo-300 text-sm font-medium mb-8 animate-fade-in-up backdrop-blur-md hover:bg-white/10 transition-colors cursor-default">
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
-                        </span>
-                        Reimagining Church Management
+                <div className="max-w-7xl mx-auto px-6 relative z-10 w-full">
+                    <div className="max-w-4xl">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8 }}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-8"
+                        >
+                            <Sparkles className="w-4 h-4 text-indigo-400" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-300">New: AI-Powered Insights Enabled</span>
+                        </motion.div>
+
+                        <motion.h1
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.1 }}
+                            className="text-6xl md:text-8xl font-black tracking-tighter text-white leading-[0.9] mb-10 italic uppercase border-l-8 border-indigo-600 pl-8"
+                        >
+                            Unleash the <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400">future of ministry.</span>
+                        </motion.h1>
+
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2 }}
+                            className="text-xl text-slate-400 max-w-2xl mb-12 font-medium leading-relaxed italic"
+                        >
+                            The most advanced church management suite built for the modern era. Seamless automation, radical engagement, and total control.
+                        </motion.p>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.3 }}
+                            className="flex flex-col sm:flex-row items-center gap-6"
+                        >
+                            <Link
+                                href="/register-church"
+                                className="w-full sm:w-auto px-10 py-6 text-sm font-black uppercase tracking-[0.2em] text-slate-950 bg-white hover:bg-slate-200 rounded-2xl transition-all shadow-2xl shadow-white/5 active:scale-95 flex items-center justify-center gap-3"
+                            >
+                                Start 30-Day Trial <ArrowRight className="w-5 h-5" />
+                            </Link>
+                            <Link
+                                href="/demo"
+                                className="w-full sm:w-auto px-10 py-6 text-sm font-black uppercase tracking-[0.2em] text-white bg-white/5 border border-white/10 hover:bg-white/10 rounded-2xl transition-all backdrop-blur-md"
+                            >
+                                Book a Demo
+                            </Link>
+                        </motion.div>
+                    </div>
+                </div>
+
+                {/* Floating Stats */}
+                <div className="absolute right-0 bottom-20 hidden xl:block">
+                    <motion.div
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 1, delay: 0.5 }}
+                        className="bg-white/5 backdrop-blur-2xl border-l border-t border-white/10 p-12 rounded-tl-[100px] flex gap-12"
+                    >
+                        <div className="space-y-1">
+                            <p className="text-4xl font-black text-white italic">2.4M+</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-indigo-400">Members Managed</p>
+                        </div>
+                        <div className="space-y-1 border-l border-white/10 pl-12">
+                            <p className="text-4xl font-black text-white italic">99.9%</p>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-indigo-400">System Uptime</p>
+                        </div>
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* Platform Feature Grid (CCI Style Bento) */}
+            <section id="features" className="py-32 relative">
+                <div className="max-w-7xl mx-auto px-6">
+                    <div className="mb-20">
+                        <h2 className="text-xs font-black uppercase tracking-[0.3em] text-indigo-500 mb-4">Core Platform</h2>
+                        <h3 className="text-5xl font-black text-white italic tracking-tighter uppercase italic">Engineered for <br /> <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-violet-500">Excellence.</span></h3>
                     </div>
 
-                    <h1 className="text-5xl lg:text-8xl font-bold tracking-tight mb-8 bg-clip-text text-transparent bg-gradient-to-b from-white via-white to-slate-400 leading-[1.1]">
-                        The Operating System <br />
-                        <span className="text-indigo-500">for Modern Ministry.</span>
-                    </h1>
-
-                    <p className="text-lg lg:text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed">
-                        Lumina is an all-in-one platform designed to help your church grow, connect, and thrive.
-                        From kids check-in to giving, we&apos;ve got you covered.
-                    </p>
-
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-24">
-                        <Link
-                            href="/register-church"
-                            className="w-full sm:w-auto px-8 py-4 text-white bg-indigo-600 hover:bg-indigo-500 rounded-2xl font-bold transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-3 shadow-xl shadow-indigo-500/20"
-                        >
-                            Start Your Free Trial
-                            <ArrowRight className="w-5 h-5" />
-                        </Link>
-                        <Link
-                            href="/demo"
-                            className="w-full sm:w-auto px-8 py-4 text-slate-300 bg-white/5 hover:bg-white/10 hover:text-white backdrop-blur-sm border border-white/10 rounded-2xl font-bold transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-3"
-                        >
-                            <PlayCircle className="w-5 h-5" />
-                            Watch Demo
-                        </Link>
-                    </div>
-
-                    {/* Bento Grid Features */}
-                    <div id="features" className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-7xl mx-auto text-left">
-
-                        {/* 1. People & Membership (Large) */}
-                        <div className="col-span-1 md:col-span-2 lg:col-span-2 row-span-2 p-8 rounded-[2rem] bg-gradient-to-br from-indigo-900/40 to-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-indigo-500/30 transition-all duration-500 overflow-hidden relative">
-                            <div className="absolute top-0 right-0 p-8 opacity-20 group-hover:opacity-30 transition-opacity">
-                                <Users className="w-48 h-48 text-indigo-500 rotate-12 transform translate-x-10 -translate-y-10" />
+                    <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                        {/* Member Hub - Large Card */}
+                        <div className="md:col-span-4 lg:col-span-3 bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[3rem] p-10 overflow-hidden relative group hover:border-indigo-500/30 transition-all">
+                            <div className="relative z-10">
+                                <Users className="w-12 h-12 text-indigo-500 mb-8" />
+                                <h4 className="text-3xl font-black text-white italic uppercase tracking-tighter mb-4">Member Hub</h4>
+                                <p className="text-slate-400 font-medium leading-relaxed max-w-sm italic">
+                                    The ultimate membership experience. Custom cards, growth tracks, and personal ministry dashboards.
+                                </p>
                             </div>
-                            <div className="relative z-10 h-full flex flex-col justify-between">
-                                <div>
-                                    <div className="w-14 h-14 bg-indigo-500 rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-indigo-500/30 group-hover:scale-110 transition-transform duration-300">
-                                        <Users className="w-7 h-7 text-white" />
-                                    </div>
-                                    <h3 className="text-3xl font-bold mb-4 text-white">People & Membership</h3>
-                                    <p className="text-slate-400 text-lg leading-relaxed max-w-md">
-                                        Know your people, not just their names. Track spiritual journeys, manage households, and ensure no one falls through the cracks.
-                                    </p>
-                                </div>
-                                <div className="mt-8">
-                                    <div className="inline-flex items-center gap-2 text-indigo-400 font-semibold group-hover:gap-3 transition-all">
-                                        Explore Directory <ArrowUpRight className="w-4 h-4" />
-                                    </div>
-                                </div>
-                            </div>
+                            <div className="absolute bottom-[-10%] right-[-10%] w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl group-hover:bg-indigo-600/40 transition-all" />
                         </div>
 
-                        {/* 2. Giving (Tall) */}
-                        <div className="col-span-1 md:col-span-1 lg:col-span-1 row-span-2 p-8 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-emerald-500/30 transition-all duration-500 relative overflow-hidden">
-                            <div className="absolute inset-0 bg-emerald-500/5 group-hover:bg-emerald-500/10 transition-colors" />
-                            <div className="w-12 h-12 bg-emerald-500/20 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                                <Heart className="w-6 h-6 text-emerald-400" />
-                            </div>
-                            <h3 className="text-2xl font-bold mb-3 text-white">Generosity</h3>
-                            <p className="text-slate-400 leading-relaxed mb-6">
-                                Secure, seamless giving for your congregation. Online, mobile, and recurring donations.
+                        {/* Automated Triggers */}
+                        <div className="md:col-span-2 lg:col-span-3 bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[3rem] p-10 group hover:border-violet-500/30 transition-all">
+                            <Zap className="w-12 h-12 text-violet-500 mb-8" />
+                            <h4 className="text-3xl font-black text-white italic uppercase tracking-tighter mb-4">Automations</h4>
+                            <p className="text-slate-400 font-medium leading-relaxed italic">
+                                Set workflows on autopilot. Auto-welcome first-timers and nurture leaders with zero manual input.
                             </p>
-                            <div className="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-emerald-900/20 to-transparent" />
                         </div>
 
-                        {/* 3. Worship Planning */}
-                        <div className="col-span-1 p-8 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-pink-500/30 transition-all duration-500">
-                            <div className="w-12 h-12 bg-pink-500/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                                <Music className="w-6 h-6 text-pink-400" />
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">Worship</h3>
-                            <p className="text-slate-400 text-sm">Plan services, schedule teams, and manage songs effortlessly.</p>
+                        {/* QR Ecosystem */}
+                        <div className="md:col-span-2 lg:col-span-2 bg-[#020617] border border-white/5 rounded-[3rem] p-10 group hover:border-emerald-500/30 transition-all">
+                            <BarChart3 className="w-10 h-10 text-emerald-500 mb-6" />
+                            <h4 className="text-xl font-black text-white uppercase tracking-tighter mb-4 italic">Live Analytics</h4>
+                            <p className="text-sm text-slate-500 font-medium italic">
+                                Real-time headcount and engagement tracking for every service.
+                            </p>
                         </div>
 
-                        {/* 4. Events */}
-                        <div className="col-span-1 p-8 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-orange-500/30 transition-all duration-500">
-                            <div className="w-12 h-12 bg-orange-500/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-                                <Calendar className="w-6 h-6 text-orange-400" />
-                            </div>
-                            <h3 className="text-xl font-bold mb-2 text-white">Events</h3>
-                            <p className="text-slate-400 text-sm">Registration, ticketing, and calendar management made simple.</p>
+                        {/* Secure Financials */}
+                        <div className="md:col-span-2 lg:col-span-2 bg-slate-900/40 backdrop-blur-xl border border-white/5 rounded-[3rem] p-10 group hover:border-amber-500/30 transition-all">
+                            <CreditCard className="w-10 h-10 text-amber-500 mb-6" />
+                            <h4 className="text-xl font-black text-white uppercase tracking-tighter mb-4 italic">Giving Suite</h4>
+                            <p className="text-sm text-slate-500 font-medium italic">
+                                Frictionless tithes, offerings, and fund management with instant statements.
+                            </p>
                         </div>
 
-                        {/* 5. Check-in (Wide) */}
-                        <div className="col-span-1 md:col-span-2 p-8 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-blue-500/30 transition-all duration-500 flex items-center gap-6">
-                            <div className="w-16 h-16 bg-blue-500/20 rounded-2xl flex flex-shrink-0 items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <ShieldCheck className="w-8 h-8 text-blue-400" />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-bold mb-2 text-white">Kids Check-in & Security</h3>
-                                <p className="text-slate-400 text-sm">Fast, secure check-in for children and volunteers. Peace of mind for parents.</p>
-                            </div>
-                        </div>
-
-                        {/* 6. Communication */}
-                        <div className="col-span-1 md:col-span-2 lg:col-span-2 p-8 rounded-[2rem] bg-slate-900/40 border border-white/10 backdrop-blur-md group hover:border-purple-500/30 transition-all duration-500 flex items-center justify-between">
-                            <div className="max-w-xs">
-                                <h3 className="text-xl font-bold mb-2 text-white">Communication</h3>
-                                <p className="text-slate-400 text-sm">Email, SMS, and Voice. Keep your community in the loop with powerful messaging tools.</p>
-                            </div>
-                            <div className="w-16 h-16 bg-purple-500/20 rounded-2xl flex flex-shrink-0 items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                                <MessageCircle className="w-8 h-8 text-purple-400" />
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-            </section >
-
-
-            {/* Solutions Section */}
-            < section id="solutions" className="py-24 relative overflow-hidden" >
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
-                            Solutions for Every Ministry
-                        </h2>
-                        <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-                            Whether you're a church plant or a multi-site campus, Lumina adapts to your needs.
-                        </p>
-                    </div>
-                </div>
-            </section >
-
-            {/* Pricing Section */}
-            < section id="pricing" className="py-24 bg-slate-900/20 relative" >
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
-                            Simple, Transparent Pricing
-                        </h2>
-                        <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-                            Start for free, upgrade as you grow. No hidden fees.
-                        </p>
-                    </div>
-                    {/* Pricing Cards */}
-                    <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-                        {/* Starter Plan */}
-                        <div className="p-8 rounded-3xl bg-slate-900/50 border border-white/5 hover:border-indigo-500/30 transition-all group flex flex-col">
-                            <h3 className="text-xl font-bold text-white mb-2">Starter</h3>
-                            <div className="text-4xl font-bold text-white mb-4">Free<span className="text-lg text-slate-400 font-medium">/mo</span></div>
-                            <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">Forever Free</p>
-                            <p className="text-slate-400 text-sm mb-6">Essential tools for church plants and small ministries.</p>
-                            <ul className="space-y-3 mb-8 flex-1">
-                                {["Up to 50 members", "Kids Check-in", "Manual Giving Recording", "Volunteer Management"].map(feat => (
-                                    <li key={feat} className="flex items-center gap-2 text-sm text-slate-300">
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" /> {feat}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link href="/signup" className="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-medium transition-all text-center">Get Started</Link>
-                        </div>
-
-                        {/* Growth Plan */}
-                        <div className="p-8 rounded-3xl bg-indigo-900/20 border border-indigo-500/50 relative overflow-hidden flex flex-col transform md:-translate-y-4">
-                            <div className="absolute top-0 right-0 bg-indigo-500 text-white text-xs font-bold px-3 py-1 rounded-bl-xl">POPULAR</div>
-                            <h3 className="text-xl font-bold text-white mb-2">Growth</h3>
-                            <div className="text-4xl font-bold text-white mb-4">$5<span className="text-lg text-slate-400 font-medium">/mo</span></div>
-                            <p className="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">1 Month Free Trial</p>
-                            <p className="text-slate-400 text-sm mb-6">Everything you need to engage and retain members.</p>
-                            <ul className="space-y-3 mb-8 flex-1">
-                                {["Unlimited members", "Online Giving", "SMS & Email Automation", "Service Planning", "Advanced Reporting"].map(feat => (
-                                    <li key={feat} className="flex items-center gap-2 text-sm text-indigo-200">
-                                        <CheckCircle2 className="w-4 h-4 text-indigo-400 flex-shrink-0" /> {feat}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link href="/register-church" className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-all text-center shadow-lg shadow-indigo-500/25">Start Free Trial</Link>
-                        </div>
-
-                        {/* Scale Plan */}
-                        <div className="p-8 rounded-3xl bg-slate-900/50 border border-white/5 hover:border-purple-500/30 transition-all group flex flex-col">
-                            <h3 className="text-xl font-bold text-white mb-2">Scale</h3>
-                            <div className="text-4xl font-bold text-white mb-4">Custom</div>
-                            <p className="text-slate-400 text-sm mb-6">Advanced features for multi-site and large organizations.</p>
-                            <ul className="space-y-3 mb-8 flex-1">
-                                {["Multi-campus support", "Custom App Branding", "Dedicated Success Manager", "API Access", "SSO Integration"].map(feat => (
-                                    <li key={feat} className="flex items-center gap-2 text-sm text-slate-300">
-                                        <CheckCircle2 className="w-4 h-4 text-purple-500 flex-shrink-0" /> {feat}
-                                    </li>
-                                ))}
-                            </ul>
-                            <Link href="/contact" className="w-full py-3 rounded-xl bg-purple-600/10 hover:bg-purple-600/20 text-purple-300 border border-purple-500/20 font-medium transition-all text-center">Contact Sales</Link>
+                        {/* Communication */}
+                        <div className="md:col-span-2 lg:col-span-2 bg-gradient-to-br from-indigo-600 to-violet-700 rounded-[3rem] p-10 shadow-2xl shadow-indigo-500/10">
+                            <MessageCircle className="w-10 h-10 text-white mb-6" />
+                            <h4 className="text-xl font-black text-white uppercase tracking-tighter mb-4 italic">Broadcast</h4>
+                            <p className="text-sm text-indigo-100 font-medium italic">
+                                Segmentation-based SMS and Email alerts with built-in templates.
+                            </p>
                         </div>
                     </div>
                 </div>
-            </section >
+            </section>
 
-            {/* Resources Section */}
-            < section id="resources" className="py-24 relative" >
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400 mb-4">
-                            Ministry Resources
-                        </h2>
-                        <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-                            Guides, templates, and articles to help you lead better.
-                        </p>
+            <section id="pricing" className="py-40 relative">
+                <div className="max-w-7xl mx-auto px-6 text-center">
+                    <div className="relative bg-[#080c1d] border border-white/5 rounded-[4rem] p-20 overflow-hidden">
+                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-indigo-600/20 to-transparent opacity-50" />
+                        <div className="relative z-10 max-w-3xl mx-auto">
+                            <h2 className="text-5xl md:text-7xl font-black text-white uppercase italic tracking-tighter mb-10 leading-[0.9]">
+                                Elevate your <br />
+                                <span className="text-indigo-500">Ministry.</span>
+                            </h2>
+                            <p className="text-xl text-slate-400 font-medium mb-12 italic">
+                                Join 1,000+ churches globally utilizing Rhema Suite to drive radical spiritual and organizational growth.
+                            </p>
+                            <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                                <Link href="/register-church" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white text-slate-900 font-bold hover:bg-slate-50 transition-colors">
+                                    Start Free Trial <ArrowRight size={18} />
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </section >
+            </section>
 
-            <footer className="border-t border-white/5 bg-[#020617] py-12">
+            {/* Footer */}
+            <footer className="border-t border-white/5 py-12">
                 <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6">
-                    <p className="text-slate-500 text-sm">
-                        © {new Date().getFullYear()} Lumina. All rights reserved.
-                    </p>
-                    <div className="flex items-center gap-6">
-                        <Link href="/privacy" className="text-sm text-slate-600 hover:text-white transition-colors">Privacy Policy</Link>
-                        <Link href="/terms" className="text-sm text-slate-600 hover:text-white transition-colors">Terms of Service</Link>
-                        <Link href="/admin" className="text-sm text-slate-600 hover:text-indigo-400 transition-colors flex items-center gap-2">
-                            <CheckCircle2 className="w-4 h-4" />
-                            Admin Portal
-                        </Link>
+                    <div className="flex items-center gap-6 text-[11px] font-black uppercase tracking-widest text-slate-500">
+                        <Link href="#" className="hover:text-white transition-colors">Privacy</Link>
+                        <Link href="#" className="hover:text-white transition-colors">Terms</Link>
+                        <Link href="#" className="hover:text-white transition-colors">API</Link>
                     </div>
+
+                    <p className="text-[10px] font-bold text-slate-600 uppercase tracking-widest">
+                        &copy; {new Date().getFullYear()} Rhema Suite. All rights reserved.
+                    </p>
                 </div>
             </footer>
-        </div >
+        </div>
     );
 }

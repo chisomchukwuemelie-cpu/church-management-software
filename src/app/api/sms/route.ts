@@ -1,8 +1,15 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { auth } from '@/auth';
 
 export async function POST(req: Request) {
     try {
+        const session = await auth();
+        if (!session?.user?.tenantId) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
+        const tenantId = session.user.tenantId;
         const body = await req.json();
         const { recipientType, recipientFilter, body: messageBody } = body;
 
@@ -46,13 +53,12 @@ export async function POST(req: Request) {
         // Actually send the message if there are recipients
         let sendResult = { success: true, messageId: undefined as string | undefined };
         if (recipientNumbers.length > 0) {
-            const { smsClient } = await import('@/lib/sms/client');
-            // Check if Termii or Twilio
-            const provider = process.env.SMS_PROVIDER?.toUpperCase();
+            // Initialize the SMS Client with the Tenant's specific API keys
+            const { SmsClient } = await import('@/lib/sms/client');
+            const smsProvider = await SmsClient.getInstance(tenantId);
 
-            // Termii/Twilio usually handles bulk or we loop if the provider client is simple
-            // Our updated TermiiProvider handles arrays
-            const result = await smsClient.send(recipientNumbers.join(","), messageBody);
+            // Send the SMS
+            const result = await smsProvider.send(recipientNumbers.join(","), messageBody);
             sendResult = { success: result.success, messageId: result.messageId };
         }
 
@@ -64,6 +70,7 @@ export async function POST(req: Request) {
                 recipientCount,
                 body: messageBody,
                 status: sendResult.success ? 'SENT' : 'FAILED',
+                tenantId: tenantId,
             }
         });
 

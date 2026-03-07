@@ -10,7 +10,8 @@ import {
     ChevronRight,
     Loader2,
     Copy,
-    RefreshCw
+    RefreshCw,
+    Shield
 } from "lucide-react";
 
 export default function AIAssistantPage() {
@@ -25,9 +26,9 @@ export default function AIAssistantPage() {
             if (type === "sermon") {
                 setResult("### Sermon Outline: Faith in the Storm\n\n**Scripture:** Mark 4:35-41\n\n1. **The Setting (vs 35-37):** Even when we follow Jesus' instructions, storms can arise. Understanding that peace doesn't depend on the absence of trouble.\n\n2. **The Question (vs 38):** 'Teacher, do you not care that we are perishing?' Addressing our internal fear when God seems silent.\n\n3. **The Command (vs 39):** 'Peace, be still!' The authority of Jesus over our external and internal chaos.\n\n4. **The Lesson (vs 40-41):** Shifting from fear to great awe of WHO is in the boat with us.");
             } else if (type === "announcement") {
-                setResult("📢 **Church Announcement: Youth Takeover Sunday!**\n\nJoin us this Sunday, Feb 2nd, for a special service led entirely by our Teen Church! \n\n🔥 **What to expect:** High-energy worship, testimonies from our graduating class, and a powerful word from our Youth Pastor.\n\n📍 **Time:** 10:00 AM Sharp\n👉 **Bring a friend!** #NextGen #LuminaLife");
+                setResult("📢 **Church Announcement: Youth Takeover Sunday!**\n\nJoin us this Sunday, Feb 2nd, for a special service led entirely by our Teen Church! \n\n🔥 **What to expect:** High-energy worship, testimonies from our graduating class, and a powerful word from our Youth Pastor.\n\n📍 **Time:** 10:00 AM Sharp\n👉 **Bring a friend!** #NextGen #RhemaSuiteLife");
             } else if (type === "insight") { // The instruction had `text.toLowerCase().includes("data")` here, but the original code uses `type === "insight"`. Sticking to `type === "insight"` for consistency with the existing `handleAction` calls.
-                setResult("📊 **Lumina Growth Insight**\n\nBased on your data from the last 30 days:\n\n*   **Giving:** Weekly giving has increased by 12% following the 'Covenant Partners' series.\n*   **Visitor Retention:** 65% of first-time visitors in December returned for a second visit. \n*   **Recommendation:** Your Teen Church attendance is peaking at 10 AM. Consider starting a dedicated mid-week hang-out to further engagement.");
+                setResult("📊 **Rhema Suite Growth Insight**\n\nBased on your data from the last 30 days:\n\n*   **Giving:** Weekly giving has increased by 12% following the 'Covenant Partners' series.\n*   **Visitor Retention:** 65% of first-time visitors in December returned for a second visit. \n*   **Recommendation:** Your Teen Church attendance is peaking at 10 AM. Consider starting a dedicated mid-week hang-out to further engagement.");
             }
             setLoading(false);
         }, 1500);
@@ -42,7 +43,7 @@ export default function AIAssistantPage() {
                         <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-white tracking-tight">Lumina AI Assistant</h1>
+                        <h1 className="text-3xl font-bold text-white tracking-tight">Rhema Suite AI Assistant</h1>
                         <p className="text-slate-400 mt-1">Your pro-level ministry partner for content and growth insights.</p>
                     </div>
                 </div>
@@ -135,10 +136,13 @@ export default function AIAssistantPage() {
 
                     <div className="p-6 bg-slate-900/50 border border-slate-800 rounded-2xl backdrop-blur-sm">
                         <h3 className="text-lg font-bold text-white mb-2">Private & Secure</h3>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                            Lumina AI only processes your anonymized church metadata. No personal identifying information (PII)
-                            is ever used to train public models.
-                        </p>
+                        <div className="flex items-center justify-center gap-2 mt-6">
+                            <Shield className="w-4 h-4 text-emerald-500" />
+                            <p className="text-xs text-slate-500 font-medium text-center">
+                                Rhema Suite AI only processes your anonymized church metadata. No personal identifying information (PII)
+                                is stored or shared with external LLM providers.
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -356,10 +356,10 @@ function getDemoGrowthData() {
 
 function getDemoVisitorData(): VisitorStatus[] {
     return [
-        { memberId: "1", name: "Sarah Johnson", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 5, status: "ReadyForMembership" },
-        { memberId: "2", name: "Michael Chen", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 1, status: "Fresh" },
-        { memberId: "3", name: "David Okon", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 25), visitCount: 3, status: "AtRisk" },
-        { memberId: "4", name: "Emily Davis", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 3, status: "Returning" },
-        { memberId: "5", name: "James Wilson", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 5), visitCount: 8, status: "Regular" },
+        { memberId: "1", name: "Sarah Johnson", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 5, status: "ReadyForMembership", daysSinceLast: 2 },
+        { memberId: "2", name: "Michael Chen", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 1, status: "Fresh", daysSinceLast: 1 },
+        { memberId: "3", name: "David Okon", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 25), visitCount: 3, status: "AtRisk", daysSinceLast: 25 },
+        { memberId: "4", name: "Emily Davis", firstVisitDate: new Date(), lastVisitDate: new Date(), visitCount: 3, status: "Returning", daysSinceLast: 4 },
+        { memberId: "5", name: "James Wilson", firstVisitDate: new Date(), lastVisitDate: new Date(Date.now() - 86400000 * 5), visitCount: 8, status: "Returning", daysSinceLast: 5 },
     ];
 }

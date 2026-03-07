@@ -1,13 +1,18 @@
-
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { auth } from '@/auth';
 import { getMonth, getDate } from 'date-fns';
 
 export async function GET() {
     try {
-        // Fetch members with DOB
+        const session = await auth();
+        const tenantId = session?.user?.tenantId;
+        if (!tenantId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+        // Fetch members with DOB for this tenant
         const members = await prisma.member.findMany({
             where: {
+                tenantId,
                 dob: { not: null }
             },
             select: {

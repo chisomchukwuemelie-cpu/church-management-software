@@ -15,23 +15,15 @@ export function MobileHeader() {
         if (pathname.includes("/profile")) return "Profile";
         if (pathname.includes("/give")) return "Giving";
         if (pathname.includes("/community")) return "Community";
-        if (pathname.includes("/communications")) return "Inbox";
+        if (pathname.includes("/notifications")) return "Notifications";
+        if (pathname.includes("/bible")) return "Scriptorium";
+        if (pathname.includes("/volunteer")) return "Volunteer Hub";
         if (pathname.includes("/events")) return "Events";
         if (pathname.includes("/sermons")) return "Sermons";
-        return "Lumina";
+        return "Rhema Suite";
     };
 
-    if (pathname === "/app") return (
-        <div className="flex items-center justify-between p-6 pb-2 w-full max-w-7xl mx-auto">
-            <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">Good Morning</p>
-                <h1 className="text-2xl font-black text-white tracking-tight">Sunday Service 🌟</h1>
-            </div>
-            <button className="p-2 bg-white/5 rounded-full border border-white/10 text-slate-300">
-                <Bell className="w-5 h-5" />
-            </button>
-        </div>
-    );
+    if (pathname === "/app") return null;
 
     return (
         <div className="sticky top-0 bg-[#020617]/80 backdrop-blur-md z-40 border-b border-white/5">
@@ -44,9 +36,15 @@ export function MobileHeader() {
                         <ChevronLeft className="w-6 h-6" />
                     </button>
                 )}
-                <h1 className="text-lg font-bold text-white tracking-tight flex-1 text-center pr-8">
+                <h1 className="text-lg font-bold text-white tracking-tight flex-1">
                     {getTitle()}
                 </h1>
+                <button
+                    onClick={() => router.push("/app/notifications")}
+                    className="p-2 hover:bg-white/5 rounded-2xl transition-all relative"
+                >
+                    <Bell className="w-5 h-5 text-slate-400" />
+                </button>
             </div>
         </div>
     );

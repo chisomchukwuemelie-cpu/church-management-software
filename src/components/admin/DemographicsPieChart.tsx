@@ -6,7 +6,7 @@ interface DemographicsPieChartProps {
     data: { name: string; value: number }[];
 }
 
-const COLORS = ['#0ea5e9', '#ec4899', '#f59e0b']; // Blue (Men), Pink (Women), Amber (Children)
+const COLORS = ['#0ea5e9', '#f472b6', '#f59e0b', '#10b981']; // Blue (Men), Pink (Women), Amber (Teens), Emerald (Children)
 
 const RADIAN = Math.PI / 180;
 const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) => {

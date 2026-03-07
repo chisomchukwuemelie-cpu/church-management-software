@@ -48,7 +48,7 @@ export default function RetentionDashboardPage() {
 
     // Calculate quick stats
     const readyForMembership = visitors.filter(v => v.status === "ReadyForMembership").length;
-    const atRisk = visitors.filter(v => v.status === "AtRisk" || v.status === "DroppingOff").length;
+    const atRisk = visitors.filter(v => v.status === "AtRisk").length;
     const freshFaces = visitors.filter(v => v.status === "Fresh").length;
 
     return (

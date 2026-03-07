@@ -41,8 +41,7 @@ export default function AnnouncementsTab() {
             const res = await createAnnouncement({
                 title: formData.title,
                 content: formData.content,
-                type: formData.scope,
-                date: new Date(),
+                scope: formData.scope,
                 expiresAt: formData.expiresAt ? new Date(formData.expiresAt) : undefined
             });
 

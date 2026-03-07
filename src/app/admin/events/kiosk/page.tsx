@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef } from "react";
 import { Html5QrcodeScanner } from "html5-qrcode";
-import { checkInMember, getTodaysEvent } from "@/app/actions/events";
-import { Loader2, CheckCircle2, XCircle, AlertTriangle, RefreshCw } from "lucide-react";
+import { processUniversalScan, getOrCreateTodaysService } from "@/app/actions/qr";
+import { getTodaysEvent } from "@/app/actions/events";
+import { Loader2, CheckCircle2, XCircle, AlertTriangle, RefreshCw, Zap, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -13,6 +14,7 @@ export default function CheckInKioskPage() {
     const router = useRouter();
     const [event, setEvent] = useState<any>(null);
     const [loading, setLoading] = useState(true);
+    const [checkedInCount, setCheckedInCount] = useState(0);
 
     useEffect(() => {
         if (authStatus === "unauthenticated") {
@@ -34,22 +36,27 @@ export default function CheckInKioskPage() {
     const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
     useEffect(() => {
-        // Load Today's Event
-        getTodaysEvent().then(evt => {
+        async function loadEvent() {
+            let evt = await getTodaysEvent();
+            if (!evt && session?.user?.tenantId) {
+                evt = await getOrCreateTodaysService(session.user.tenantId);
+            }
             setEvent(evt);
             setLoading(false);
-        });
+        }
+        if (authStatus === "authenticated") {
+            loadEvent();
+        }
 
         return () => {
             if (scannerRef.current) {
                 scannerRef.current.clear();
             }
         };
-    }, []);
+    }, [authStatus, session]);
 
     useEffect(() => {
         if (!loading && event && !scannerRef.current) {
-            // Initialize Scanner
             const scanner = new Html5QrcodeScanner(
                 "reader",
                 { fps: 10, qrbox: { width: 250, height: 250 } },
@@ -62,23 +69,25 @@ export default function CheckInKioskPage() {
     }, [loading, event]);
 
     async function onScanSuccess(decodedText: string) {
-        if (decodedText === lastScanned) return; // Debounce
+        if (decodedText === lastScanned) return;
         setLastScanned(decodedText);
 
-        // Pause scanning briefly
         scannerRef.current?.pause(true);
 
         try {
-            const result = await checkInMember(decodedText, event.id);
+            // Use universal pipeline — event ID as target, scanned code as member
+            const result = await processUniversalScan(event.id, decodedText);
 
             if (result.success) {
                 setScanResult({
                     status: 'success',
-                    message: 'Checked In!',
+                    message: result.alreadyCheckedIn ? 'Already Checked In' : 'Checked In!',
                     name: result.memberName
                 });
+                if (!result.alreadyCheckedIn) {
+                    setCheckedInCount(prev => prev + 1);
+                }
                 toast.success(`Welcome ${result.memberName}!`);
-                // Play beep sound logic here if we had audio
             } else {
                 setScanResult({
                     status: 'error',
@@ -90,7 +99,6 @@ export default function CheckInKioskPage() {
             setScanResult({ status: 'error', message: "Scan Error" });
         }
 
-        // Resume scanning after 2 seconds
         setTimeout(() => {
             setScanResult(null);
             setLastScanned(null);
@@ -99,7 +107,7 @@ export default function CheckInKioskPage() {
     }
 
     function onScanFailure(error: any) {
-        // console.warn(`Code scan error = ${error}`);
+        // Silent
     }
 
     if (loading) return <div className="h-screen flex items-center justify-center bg-slate-950 text-white"><Loader2 className="w-10 h-10 animate-spin" /></div>;
@@ -109,7 +117,7 @@ export default function CheckInKioskPage() {
             <AlertTriangle className="w-16 h-16 text-amber-500 mb-4" />
             <h1 className="text-3xl font-bold mb-2">No Event Found</h1>
             <p className="text-slate-400 max-w-md">
-                There is no active "Approved" event for today. Please create one in the Calendar/Events page first.
+                There is no active event for today and one could not be auto-created. Please create one in the Calendar/Events page first.
             </p>
         </div>
     );
@@ -120,10 +128,22 @@ export default function CheckInKioskPage() {
 
                 {/* Header */}
                 <div className="text-center space-y-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-widest mb-2">
+                        <Zap className="w-3 h-3 fill-current" /> Universal Pipeline Active
+                    </div>
                     <h1 className="text-2xl font-bold text-indigo-400 tracking-widest uppercase">Check-In Kiosk</h1>
                     <h2 className="text-4xl font-black text-white">{event.name}</h2>
                     <p className="text-slate-500 font-mono text-sm">{new Date().toDateString()}</p>
                 </div>
+
+                {/* Live Count */}
+                {checkedInCount > 0 && (
+                    <div className="flex items-center gap-3 px-6 py-3 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl">
+                        <Users className="w-5 h-5 text-indigo-400" />
+                        <span className="text-2xl font-black text-indigo-400 tabular-nums">{checkedInCount}</span>
+                        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Checked In</span>
+                    </div>
+                )}
 
                 {/* Scanner Area */}
                 <div className="w-full bg-slate-900 p-4 rounded-3xl border border-slate-800 shadow-2xl relative overflow-hidden">
@@ -161,7 +181,7 @@ export default function CheckInKioskPage() {
                         Camera is active & scanning...
                     </div>
                     <p className="text-slate-500 text-xs max-w-xs mx-auto">
-                        Position your QR code within the frame above. Hold steady for a moment.
+                        Position your QR code or barcode within the frame above. Attendance and demographics are updated automatically.
                     </p>
                 </div>
 
@@ -169,6 +189,3 @@ export default function CheckInKioskPage() {
         </div>
     );
 }
-
-// Add some CSS to hide the html5-qrcode default branding if possible, though strict CSP might block it.
-// We are relying on standard styling.

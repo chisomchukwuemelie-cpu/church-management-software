@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 
 async function ensureSuperAdmin() {
     const session = await auth();
-    console.log("SUPER ADMIN DEBUG: Session user role:", (session?.user as any)?.role);
     if ((session?.user as any)?.role !== 'SUPER_ADMIN') {
         console.error("Access Denied: User role is " + (session?.user as any)?.role);
         throw new Error('Unauthorized');

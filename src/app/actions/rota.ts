@@ -61,6 +61,16 @@ export async function assignVolunteer(data: {
     if (!session?.user?.tenantId) return { error: "Unauthorized" };
 
     try {
+        // Verify event and member belong to tenant
+        const [event, member] = await Promise.all([
+            prisma.event.findUnique({ where: { id: data.eventId, tenantId: session.user.tenantId } }),
+            prisma.member.findUnique({ where: { id: data.memberId, tenantId: session.user.tenantId } })
+        ]);
+
+        if (!event || !member) {
+            return { error: "Event or Member not found in this organization" };
+        }
+
         await prisma.volunteerAssignment.upsert({
             where: {
                 eventId_memberId_role: {
@@ -97,7 +107,10 @@ export async function updateAssignmentStatus(assignmentId: string, status: "CONF
 
     try {
         await prisma.volunteerAssignment.update({
-            where: { id: assignmentId },
+            where: {
+                id: assignmentId,
+                tenantId: session.user.tenantId
+            },
             data: { status }
         });
 
@@ -117,7 +130,10 @@ export async function removeAssignment(assignmentId: string) {
 
     try {
         await prisma.volunteerAssignment.delete({
-            where: { id: assignmentId }
+            where: {
+                id: assignmentId,
+                tenantId: session.user.tenantId
+            }
         });
 
         revalidatePath("/admin/units/rota");
@@ -141,5 +157,47 @@ export async function getUpcomingEvents() {
         },
         orderBy: { date: "asc" },
         take: 10
+    });
+}
+
+/**
+ * Fetches all assignments for the currently logged-in member
+ */
+export async function getMemberAssignments() {
+    const session = await auth();
+    if (!session?.user?.email || !session?.user?.tenantId) return [];
+
+    const member = await prisma.member.findFirst({
+        where: {
+            email: session.user.email,
+            tenantId: session.user.tenantId
+        }
+    });
+
+    if (!member) return [];
+
+    return await prisma.volunteerAssignment.findMany({
+        where: {
+            memberId: member.id,
+            tenantId: session.user.tenantId,
+            event: {
+                date: { gte: new Date() }
+            }
+        },
+        include: {
+            event: {
+                select: {
+                    id: true,
+                    name: true,
+                    date: true,
+                    location: true
+                }
+            }
+        },
+        orderBy: {
+            event: {
+                date: "asc"
+            }
+        }
     });
 }

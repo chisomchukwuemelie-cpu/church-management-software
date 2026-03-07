@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -13,14 +12,18 @@ import {
     Church,
     BarChart3,
     MessageSquare,
-    CheckSquare,
+    Zap,
+    ShieldCheck,
+    FileText,
     Video,
     BookOpen,
-    Sparkles,
-    Zap,
-    ShieldCheck
+    Layers,
+    ChevronRight,
+    Search,
+    Bell,
+    Globe
 } from "lucide-react";
-import { CommandPalette } from "./CommandPalette";
+import { motion, AnimatePresence } from "framer-motion";
 import { useSession } from "next-auth/react";
 
 const routes = [
@@ -28,202 +31,175 @@ const routes = [
         label: "Dashboard",
         icon: LayoutDashboard,
         href: "/admin",
-        color: "text-sky-500",
+        category: "CORE"
     },
     {
         label: "Member Hub (App)",
         icon: Zap,
         href: "/app",
-        color: "text-indigo-500",
+        category: "CORE"
     },
     {
         label: "Analytics & Growth",
         icon: BarChart3,
         href: "/admin/analytics",
-        color: "text-amber-500",
+        category: "INSIGHTS"
+    },
+    {
+        label: "Service Reports",
+        icon: FileText,
+        href: "/admin/reports",
+        category: "INSIGHTS"
     },
     {
         label: "People Directory",
         icon: Users,
         href: "/admin/people",
-        color: "text-violet-500",
+        category: "MANAGEMENT"
     },
     {
         label: "Calendar & Events",
         icon: Calendar,
         href: "/admin/calendar",
-        color: "text-pink-500",
+        category: "MANAGEMENT"
     },
     {
         label: "Communications",
         icon: MessageSquare,
         href: "/admin/communications",
-        color: "text-emerald-500",
+        category: "ENGAGEMENT"
     },
     {
         label: "Finance & Giving",
         icon: CreditCard,
         href: "/admin/finance",
-        color: "text-emerald-500",
+        category: "ENGAGEMENT"
     },
     {
         label: "Media Library",
         icon: Video,
         href: "/admin/media",
-        color: "text-rose-500",
+        category: "RESOURCES"
     },
     {
-        label: "Bookstore / Resources",
+        label: "Bookstore",
         icon: BookOpen,
         href: "/admin/resources",
-        color: "text-amber-500",
-    },
-    {
-        label: "Child Check-in",
-        icon: ShieldCheck,
-        href: "/admin/check-in",
-        color: "text-cyan-500",
-    },
-    {
-        label: "Departments & Hubs",
-        icon: Church,
-        href: "/admin/units",
-        color: "text-slate-400",
-    },
-    {
-        label: "Settings",
-        icon: Settings,
-        href: "/settings",
-    },
-    {
-        label: "Billing & Subscription",
-        icon: CreditCard,
-        href: "/admin/billing",
-        color: "text-green-500",
-    },
-    {
-        label: "Security & Audit",
-        icon: ShieldCheck,
-        href: "/admin/settings/security",
-        color: "text-indigo-500",
-        allowedRoles: ["ADMIN", "SUPER_ADMIN"],
-    },
-    {
-        label: "Team & Roles",
-        icon: Users,
-        href: "/admin/settings/users",
-        color: "text-blue-500",
-        allowedRoles: ["ADMIN", "SUPER_ADMIN"],
+        category: "RESOURCES"
     },
     {
         label: "Check-in Kiosk",
         icon: ShieldCheck,
-        href: "/admin/events/kiosk",
-        color: "text-cyan-400",
+        href: "/admin/check-in",
+        category: "OPERATIONS"
     },
     {
-        label: "System & Creator",
-        icon: Zap,
-        href: "/admin/system",
-        color: "text-red-500",
-        allowedRoles: ["SUPER_ADMIN"],
+        label: "Departments",
+        icon: Church,
+        href: "/admin/units",
+        category: "OPERATIONS"
     },
+    {
+        label: "Billing",
+        icon: CreditCard,
+        href: "/admin/billing",
+        category: "ADMIN"
+    },
+    {
+        label: "Settings",
+        icon: Settings,
+        href: "/admin/settings",
+        category: "ADMIN"
+    }
 ];
 
-interface SidebarProps {
-    permissions?: string[];
-}
-
-export function Sidebar({ permissions = [] }: SidebarProps) {
+export function Sidebar({ permissions = [] }: { permissions?: string[] }) {
     const pathname = usePathname();
     const { data: session } = useSession();
     const role = (session?.user as any)?.role;
 
-    if (pathname === "/" || pathname === "/login" || pathname === "/signup" || pathname === "/register-church") return null;
-
-    // Helper to check if route is allowed
-    const isRouteAllowed = (route: any) => {
-        // 1. Super Admin bypass
-        if (role === "SUPER_ADMIN") return true;
-
-        // 2. Check Role (Legacy)
-        if (route.allowedRoles && !route.allowedRoles.includes(role || "")) return false;
-
-        // 3. Check Permissions (New)
-        if (route.requiredPermission) {
-            // If explicit permission required, check it
-            // Wildcard '*' in user permissions allows everything
-            if (permissions.includes("*")) return true;
-            if (!permissions.includes(route.requiredPermission)) return false;
-        }
-
-        return true;
-    };
+    // Filter categories
+    const categories = ["CORE", "INSIGHTS", "MANAGEMENT", "ENGAGEMENT", "RESOURCES", "OPERATIONS", "ADMIN"];
 
     return (
-        <div className="space-y-4 py-4 flex flex-col h-full bg-[#0f172a]/95 backdrop-blur-xl text-white border-r border-slate-800 shadow-2xl relative overflow-hidden z-50">
-            {/* Ambient Background Glow */}
-            <div className="absolute top-0 left-0 w-full h-96 bg-indigo-500/10 rounded-full blur-3xl -translate-y-1/2 pointer-events-none z-0" />
+        <div className="flex flex-col h-full bg-[#020617] text-slate-400 border-r border-white/5 select-none relative overflow-hidden">
+            {/* Design Elements */}
+            <div className="absolute top-0 left-0 w-full h-64 bg-indigo-600/5 blur-[80px] -translate-y-1/2" />
 
-            <div className="px-6 py-2 flex-1 relative z-10 overflow-y-auto custom-scrollbar">
-                <Link href="/" className="flex items-center gap-3 mb-8 pl-2 group sticky top-0 bg-[#0f172a] z-20 py-2">
-                    <div className="p-2.5 bg-indigo-600 rounded-xl shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform duration-300 ring-1 ring-white/10">
-                        <Church className="h-6 w-6 text-white" />
+            {/* Header */}
+            <div className="px-8 py-10 relative z-10 flex items-center justify-between">
+                <Link href="/" className="flex items-center gap-3 group">
+                    <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform duration-500">
+                        <Church className="h-5 w-5 text-white" />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-white group-hover:text-indigo-200 transition-colors">Lumina</h1>
-                        <p className="text-[10px] text-slate-300 font-semibold tracking-widest uppercase ml-0.5">Church OS</p>
+                        <h1 className="text-xl font-black tracking-tight text-white italic uppercase leading-none">RHEMA SUITE</h1>
+                        <p className="text-[9px] text-indigo-400 font-black tracking-[0.2em] uppercase mt-1">Church OS</p>
                     </div>
                 </Link>
-
-                <div className="mb-6">
-                    <CommandPalette />
-                </div>
-
-                <div className="space-y-1.5 pb-4">
-                    {routes.filter(isRouteAllowed).map((route) => (
-                        <Link
-                            key={route.href}
-                            href={route.href}
-                            className={cn(
-                                "group flex items-center p-3 text-sm font-medium rounded-xl transition-all duration-200 relative overflow-hidden",
-                                pathname === route.href
-                                    ? "text-white bg-indigo-600/10 shadow-[0_0_20px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/50 backdrop-blur-md"
-                                    : "text-slate-400 hover:text-white hover:bg-white/5"
-                            )}
-                        >
-                            <route.icon className={cn("h-4 w-4 mr-3 transition-colors duration-300",
-                                pathname === route.href ? "text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]" : "text-slate-500 group-hover:text-white"
-                            )} />
-                            <span className={cn("relative z-10 font-medium tracking-wide", pathname === route.href && "text-glow")}>{route.label}</span>
-                            {pathname === route.href && (
-                                <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-indigo-400 to-indigo-600 rounded-r-full shadow-[0_0_15px_rgba(99,102,241,0.6)]" />
-                            )}
-                        </Link>
-                    ))}
-                </div>
             </div>
-            <div className="px-6 py-4 border-t border-slate-800/50 bg-slate-900/30 backdrop-blur-sm space-y-2">
-                {role === "SUPER_ADMIN" && (
-                    <Link href="/super-admin" className="flex items-center gap-3 p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-red-500/20 transition-all cursor-pointer group mb-2">
-                        <ShieldCheck className="h-5 w-5 text-red-500" />
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-bold text-red-500 truncate">Super Admin</p>
-                            <p className="text-[10px] text-red-500/60 uppercase tracking-widest font-bold">Platform Control</p>
-                        </div>
-                    </Link>
-                )}
 
-                <Link href="/settings" className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/5 transition-colors cursor-pointer border border-transparent hover:border-slate-700/50 group">
-                    <div className="h-9 w-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+            {/* Navigation */}
+            <div className="flex-1 px-4 py-2 space-y-8 overflow-y-auto no-scrollbar relative z-10">
+                {categories.map((cat) => (
+                    <div key={cat} className="space-y-2">
+                        <h3 className="px-4 text-[10px] font-black text-slate-600 uppercase tracking-[0.2em] mb-4">{cat}</h3>
+                        <div className="space-y-1">
+                            {routes.filter(r => r.category === cat).map((route) => {
+                                const isActive = pathname === route.href || (route.href !== "/admin" && pathname?.startsWith(route.href));
+                                return (
+                                    <Link
+                                        key={route.href}
+                                        href={route.href}
+                                        className={cn(
+                                            "group flex items-center px-4 py-3 rounded-2xl transition-all duration-300 relative overflow-hidden",
+                                            isActive
+                                                ? "bg-white/5 text-white shadow-xl shadow-black/20 ring-1 ring-white/10"
+                                                : "hover:bg-white/[0.03] hover:text-slate-200"
+                                        )}
+                                    >
+                                        {isActive && (
+                                            <motion.div
+                                                layoutId="active-pill"
+                                                className="absolute left-0 w-1 h-5 bg-indigo-500 rounded-full"
+                                                transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                                            />
+                                        )}
+                                        <route.icon className={cn(
+                                            "w-4 h-4 mr-4 transition-all duration-500",
+                                            isActive ? "text-indigo-400 scale-110" : "text-slate-500 group-hover:text-slate-300"
+                                        )} />
+                                        <span className={cn(
+                                            "text-xs font-bold tracking-wide uppercase italic",
+                                            isActive ? "text-white" : "text-slate-400"
+                                        )}>
+                                            {route.label}
+                                        </span>
+                                        {isActive && (
+                                            <div className="absolute right-4">
+                                                <div className="w-1.5 h-1.5 bg-indigo-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.8)]" />
+                                            </div>
+                                        )}
+                                    </Link>
+                                );
+                            })}
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+            {/* Profile Section */}
+            <div className="p-6 border-t border-white/5 bg-slate-950/50 backdrop-blur-xl shrink-0">
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors group cursor-pointer">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-black shadow-lg shadow-indigo-500/10 group-hover:scale-105 transition-transform duration-500 uppercase italic">
                         {session?.user?.name?.[0] || "U"}
                     </div>
                     <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-white truncate group-hover:text-indigo-200">{session?.user?.name || "User"}</p>
-                        <p className="text-xs text-slate-400 truncate">{session?.user?.email}</p>
+                        <p className="text-xs font-black text-white truncate uppercase italic">{session?.user?.name || "Church Admin"}</p>
+                        <p className="text-[10px] text-slate-500 truncate font-bold">{session?.user?.email}</p>
                     </div>
-                    <Settings className="h-4 w-4 text-slate-500 group-hover:text-white transition-colors" />
-                </Link>
+                    <Settings className="w-4 h-4 text-slate-600 group-hover:text-white transition-all transform group-hover:rotate-90 duration-500" />
+                </div>
             </div>
         </div>
     );

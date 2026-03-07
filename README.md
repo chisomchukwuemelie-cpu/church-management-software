@@ -1,4 +1,4 @@
-# Lumina Church CMS
+# Rhema Suite
 
 A modern, all-in-one platform for church management and member engagement.
 

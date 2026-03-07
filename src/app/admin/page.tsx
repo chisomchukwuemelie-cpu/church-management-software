@@ -1,261 +1,259 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { Users, TrendingUp, UserPlus, DollarSign, ArrowUpRight, Bell, Calendar } from "lucide-react";
-import Link from "next/link";
-// import { StatsCard } from "@/components/StatsCard"; // Unused now
-import { ChartCard } from "@/components/ChartCard";
-import { BirthdayWidget } from "@/components/BirthdayWidget";
-import { QuickTasksWidget } from "@/components/QuickTasksWidget";
-import ChurchHealthDashboard from "@/components/admin/ChurchHealthDashboard";
-import DemographicsPieChart from "@/components/admin/DemographicsPieChart";
-import ActionableInsights from "@/components/admin/ActionableInsights";
+import {
+  Users,
+  ShieldCheck,
+  Zap,
+  Activity,
+  ArrowUpRight,
+  TrendingUp,
+  Heart,
+  Calendar,
+  ChevronDown,
+  Crown,
+  UserCheck,
+  Briefcase,
+  Sparkles,
+  ChevronRight
+} from "lucide-react";
+import { format, subMonths, startOfMonth } from "date-fns";
+import { motion, AnimatePresence } from "framer-motion";
+import AttendanceTrend from "@/components/admin/AttendanceTrendChart";
+import Demographics from "@/components/admin/DemographicsPieChart";
+import RecentInsights from "@/components/admin/ActionableInsights";
 import AttendanceForecast from "@/components/admin/AttendanceForecast";
-import AiMinistryAssistant from "@/components/admin/AiMinistryAssistant";
-import AttendanceTrendChart from "@/components/admin/AttendanceTrendChart";
-import MonthlySummaryCard from "@/components/admin/MonthlySummaryCard";
-import MemberHeatmap from "@/components/admin/MemberHeatmap";
-import AtRiskMembersList from "@/components/admin/AtRiskMembersList";
-import CommunicationsHealthWidget from "@/components/admin/dashboard/CommunicationsHealthWidget";
+import ServiceWeeklyChart from "@/components/admin/dashboard/ServiceWeeklyChart";
+import { ChartCard } from "@/components/ChartCard";
+import DashboardSkeleton from "@/components/admin/dashboard/DashboardSkeleton";
+import { EngagementOverview } from "@/components/admin/EngagementOverview";
+import NextEventHero from "@/components/admin/dashboard/NextEventHero";
+import FinancialGoalRing from "@/components/admin/dashboard/FinancialGoalRing";
 
-interface DashboardData {
-  stats: {
-    members: number;
-    visitors: number; // or first timers
-    departments: number;
-    homecells: number;
-  };
-  chartData: { name: string; members: number; visitors: number }[];
-  weeklyStats: { date: string; day: number; type: string; total: number; men: number; women: number }[];
-  demographics: { men: number; women: number; children: number };
-  forecast: { nextSunday: number; trend: 'up' | 'down' };
-  insights: { type: 'success' | 'warning' | 'strategy'; text: string }[];
-  retentionRate: number;
-  user?: { email: string; tenantName?: string };
-  atRiskMembers?: any[];
-  mapMembers?: any[];
-  healthScore?: number;
-}
-
-export default function DashboardPage() {
-  const [data, setData] = useState<DashboardData | null>(null);
+export default function AdminDashboard() {
+  const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [chartView, setChartView] = useState<'monthly' | 'weekly'>('weekly'); // Default to weekly as per user interest
+
+  const [selectedMonth, setSelectedMonth] = useState(format(new Date(), 'MM-yyyy'));
+  const [showMonthPicker, setShowMonthPicker] = useState(false);
+
+  const months = Array.from({ length: 12 }).map((_, i) => subMonths(new Date(), i));
 
   useEffect(() => {
-    fetch('/api/dashboard')
-      // ... fetch logic remains same ...
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch data');
-        return res.json();
+    fetch(`/api/dashboard?month=${selectedMonth}`)
+      .then(res => res.json())
+      .then(d => {
+        setData(d);
+        setLoading(false);
       })
-      .then(setData)
-      // ...
       .catch(err => {
-        console.error(err);
-        setError("Failed to load dashboard data.");
-      })
-      .finally(() => setLoading(false));
-  }, []);
+        console.error("Dashboard failed to load", err);
+        setLoading(false);
+      });
+  }, [selectedMonth]);
 
-  // ... loading/error states ...
-
-  if (loading) return <div className="p-8">Loading...</div>; // Simplified for brevity in replace, keep original if possible or this is fine
-  if (error) return <div className="p-8 text-red-500">{error}</div>;
-  if (!data) return null;
-
-  const demographicsData = [
-    { name: 'Men', value: data.demographics?.men || 0 },
-    { name: 'Women', value: data.demographics?.women || 0 },
-    { name: 'Children', value: data.demographics?.children || 0 },
-  ].filter(d => d.value > 0);
-
-  // Pre-calculate metrics to avoid complex JSX logic
-  const latestSunday = [...(data.weeklyStats || [])].reverse().find(s => s.type === 'Sun');
-  const lastWeek = latestSunday || data.weeklyStats[data.weeklyStats.length - 1];
-
-  const churchHealthData = {
-    score: data.healthScore || 0,
-    insight: data.insights[0]?.text || "Church health is stable.",
-    metrics: {
-      attendance: { last: lastWeek?.total || 0 },
-      finance: { monthly: 0 },
-      members: { newCount: latestSunday?.total || 0 }
-    }
-  };
-
-  const totalAttendance = data.weeklyStats.reduce((acc, curr) => acc + curr.total, 0);
-  const averageAttendance = Math.round(totalAttendance / (data.weeklyStats.length || 1));
-  const bestDay = data.weeklyStats.reduce(
-    (max, curr) => (curr.total > max.count ? { date: curr.date, count: curr.total } : max),
-    { date: new Date().toISOString(), count: 0 }
-  );
-  const averageAbsent = Math.max(0, data.stats.members - averageAttendance);
+  if (loading) return <DashboardSkeleton />;
+  if (!data) return <div className="p-8 text-white font-black italic uppercase tracking-widest bg-[#020617] min-h-screen flex items-center justify-center">Engine Failure: Data Sync Error</div>;
 
   return (
-    <div className="p-6 lg:p-8 max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* ... HEADER ... */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="min-h-screen p-8 space-y-12 bg-[#020617] text-white overflow-hidden relative">
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[120px] -mr-64 -mt-64" />
+
+      {/* Header section with intelligence breadcrumbs */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 relative z-50">
         <div>
-          <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-500 mb-4 drop-shadow-sm animate-fade-in-down">
-            Church Dashboard
-          </h1>
-          <p className="text-slate-500 dark:text-slate-400 font-medium text-lg max-w-2xl leading-relaxed animate-fade-in-up delay-100">
-            Welcome back, <span className="text-indigo-600 font-bold">{data.user?.email || 'User'}</span>. Here is what is happening in <span className="font-semibold text-slate-700">{data.user?.tenantName || 'your church'}</span> today.
-          </p>
+          <div className="flex items-center gap-2 mb-2">
+            <Sparkles className="w-4 h-4 text-indigo-400" />
+            <span className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400">Intelligence Layer Active</span>
+          </div>
+          <h1 className="text-5xl font-black tracking-tighter italic uppercase">Dashboard <span className="text-indigo-500 not-italic">.</span></h1>
         </div>
-        <div className="flex items-center gap-3">
-          {/* ... Buttons ... */}
-          <div className="flex bg-muted p-1 rounded-lg">
+        <div className="flex gap-4">
+          <div className="relative">
             <button
-              onClick={() => setChartView('weekly')}
-              className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${chartView === 'weekly' ? 'bg-white shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+              onClick={() => setShowMonthPicker(!showMonthPicker)}
+              className="bg-white/5 border border-white/10 px-6 py-4 rounded-[2rem] flex items-center gap-3 hover:bg-white/10 transition-all font-black text-[10px] uppercase tracking-widest text-indigo-400"
             >
-              Weekly (Jan)
+              <Calendar className="w-4 h-4" />
+              {format(new Date(selectedMonth.split('-').reverse().join('-')), 'MMMM yyyy')}
+              <ChevronDown className={`w-4 h-4 transition-transform ${showMonthPicker ? 'rotate-180' : ''}`} />
             </button>
-            <button
-              onClick={() => setChartView('monthly')}
-              className={`px-3 py-1 text-sm font-medium rounded-md transition-all ${chartView === 'monthly' ? 'bg-white shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              Monthly Trends
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <ChurchHealthDashboard data={churchHealthData} />
-
-      {/* ANALYTICS ROW */}
-      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6">
-        <div className="md:col-span-1 hover:scale-[1.02] transition-transform cursor-pointer">
-          <Link href="/admin/reports">
-            <AttendanceForecast data={data.forecast || { nextSunday: 0, trend: 'up' }} />
-          </Link>
-        </div>
-        <div className="md:col-span-2 xl:col-span-2">
-          <ActionableInsights insights={data.insights || []} />
-        </div>
-        <div className="md:col-span-3 xl:col-span-1 space-y-4">
-          <AiMinistryAssistant insights={data.insights} demographics={data.demographics} />
-          <CommunicationsHealthWidget />
-        </div>
-        <div className="md:col-span-3 xl:col-span-4">
-          <MonthlySummaryCard
-            data={{
-              totalAttendance,
-              averageAttendance,
-              servicesCount: data.weeklyStats.length,
-              bestDay,
-              totalMembers: data.stats.members,
-              averageAbsent
-            }}
-          />
-        </div>
-      </div>
-
-      {/* MAIN CONTENT ROW */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-
-        {/* GROWTH CHART */}
-        <div className="xl:col-span-2">
-          <ChartCard
-            title={chartView === 'weekly' ? "January Attendance" : "Growth Trends"}
-            description={chartView === 'weekly' ? "Weekly breakdown for January 2026" : "Membership growth over the last 6 months"}
-            className="h-full"
-            action={
-              <div className="flex items-center gap-2 text-sm">
-                {/* Dynamic trend indicator could go here */}
-              </div>
-            }
-          >
-            <div className="h-[300px] w-full mt-4">
-              <ResponsiveContainer width="100%" height="100%">
-                {chartView === 'weekly' ? (
-                  <BarChart data={data.weeklyStats}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
-                    <XAxis
-                      dataKey="day"
-                      tickFormatter={(day, idx) => {
-                        const item = data.weeklyStats[idx];
-                        const month = item ? new Date(item.date).toLocaleDateString(undefined, { month: 'short' }) : '';
-                        return `${day} ${month}`;
-                      }}
-                      axisLine={false} tickLine={false} dy={10}
-                    />
-                    <YAxis axisLine={false} tickLine={false} />
-                    <Tooltip
-                      cursor={{ fill: 'var(--muted)' }}
-                      contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
-                      labelFormatter={(day, items) => {
-                        const item = items[0]?.payload;
-                        return item ? `${new Date(item.date).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}` : day;
-                      }}
-                    />
-                    <Bar dataKey="total" name="Total Attendance" fill="var(--primary)" radius={[4, 4, 0, 0]} barSize={40} />
-                  </BarChart>
-                ) : (
-                  <AttendanceTrendChart data={data.chartData} />
-                )}
-              </ResponsiveContainer>
-            </div>
-          </ChartCard>
-        </div>
-
-        {/* RISK & MAP ROW */}
-        <div className="xl:col-span-3 grid grid-cols-1 xl:grid-cols-3 gap-6">
-          <div className="xl:col-span-2 h-[400px]">
-            <MemberHeatmap members={data.mapMembers || []} />
-          </div>
-          <div className="xl:col-span-1 h-[400px] relative group border border-transparent hover:border-slate-200 rounded-xl transition-all h-full">
-            <AtRiskMembersList members={data.atRiskMembers || []} />
-            <div className="absolute inset-x-0 bottom-0 p-4 bg-white/10 backdrop-blur-sm pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity rounded-b-xl flex justify-center gap-2">
-              <Link href="/admin/pastoral-care" className="pointer-events-auto text-[10px] font-black text-slate-900 bg-white px-3 py-2 rounded-full shadow-lg border border-slate-200 uppercase tracking-tighter">
-                Pastoral Hub →
-              </Link>
-              <Link href="/admin/units/rota" className="pointer-events-auto text-[10px] font-black text-white bg-indigo-600 px-3 py-2 rounded-full shadow-lg border border-indigo-500 uppercase tracking-tighter">
-                Volunteer Rota →
-              </Link>
-            </div>
-          </div>
-        </div>
-        {/* SIDE PANELS */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6">
-          <Link href="/admin/people" className="block hover:scale-[1.01] transition-transform">
-            <DemographicsPieChart data={demographicsData} />
-          </Link>
-
-          <div className="bg-card text-card-foreground p-6 rounded-xl shadow-sm border border-border md:col-span-2 xl:col-span-1 relative group hover:border-indigo-300 transition-colors">
-            <Link href="/admin/calendar" className="absolute inset-0 z-10" aria-label="View Calendar" />
-            <div className="flex items-center gap-2 mb-4">
-              <Calendar className="h-5 w-5 text-primary" />
-              <h3 className="font-semibold text-lg">Upcoming</h3>
-            </div>
-            {/* Simple list of upcoming events */}
-            <div className="space-y-4">
-              <div className="flex gap-4 items-center">
-                <div className="text-center min-w-[3rem] p-2 bg-muted rounded-lg group-hover:bg-indigo-50 transition-colors">
-                  <div className="text-xs font-bold text-muted-foreground uppercase">Sun</div>
-                  <div className="text-lg font-bold text-foreground">
-                    {(() => {
-                      const d = new Date();
-                      d.setDate(d.getDate() + (7 - d.getDay()) % 7);
-                      return d.getDate();
-                    })()}
+            <AnimatePresence>
+              {showMonthPicker && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: 10 }}
+                  className="absolute top-full right-0 mt-3 w-64 bg-slate-900 border border-white/10 rounded-[2rem] p-3 z-50 shadow-2xl backdrop-blur-3xl overflow-hidden"
+                >
+                  <div className="grid grid-cols-1 gap-1 max-h-64 overflow-y-auto">
+                    {months.map((m) => {
+                      const id = format(m, 'MM-yyyy');
+                      return (
+                        <button
+                          key={id}
+                          onClick={() => {
+                            setSelectedMonth(id);
+                            setShowMonthPicker(false);
+                          }}
+                          className={`w-full text-left px-5 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${selectedMonth === id ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}
+                        >
+                          {format(m, 'MMMM yyyy')}
+                        </button>
+                      );
+                    })}
                   </div>
-                </div>
-                <div>
-                  <h4 className="font-medium text-sm">Sunday Service</h4>
-                  <p className="text-xs text-muted-foreground">09:00 AM • Main Sanctuary</p>
-                </div>
-              </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+          <div className="hidden lg:block px-6 py-4 bg-white/5 border border-white/10 rounded-[2rem] backdrop-blur-xl">
+            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">System Pulse</p>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+              <p className="text-xs font-bold text-emerald-500 uppercase italic">All Systems Online</p>
             </div>
           </div>
-
-
-          <QuickTasksWidget />
         </div>
+      </div>
+
+      {/* 1. Premier Hero Section: Next Event Countdown */}
+      <div className="relative z-10">
+        <NextEventHero event={data.nextEvent} />
+      </div>
+
+      {/* 1b. People Pulse Widget [NEW] */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+        {[
+          { label: "Pastors / Leaders", count: data.stats?.leaders || 0, icon: Crown, color: "amber" },
+          { label: "Ministry Workers", count: data.stats?.workers || 0, icon: UserCheck, color: "indigo" },
+          { label: "Active Members", count: data.stats?.members || 0, icon: Users, color: "emerald" },
+          { label: "New Visitors", count: data.stats?.visitors || 0, icon: Sparkles, color: "blue" }
+        ].map(p => (
+          <div key={p.label} className="bg-slate-900/40 backdrop-blur-xl border border-white/5 p-6 rounded-[2.5rem] flex items-center gap-5 group hover:border-white/20 transition-all shadow-xl">
+            <div className={`w-14 h-14 rounded-2xl bg-${p.color}-500/10 flex items-center justify-center text-${p.color}-500 group-hover:bg-${p.color}-500 group-hover:text-white transition-all`}>
+              <p.icon className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-0.5">{p.label}</p>
+              <h3 className="text-2xl font-black tracking-tighter italic">{p.count}</h3>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* 2. Top Tier Metrics (Premium CCI Style) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 relative z-10">
+        <PremiumMetricCard
+          label="Active Community"
+          value={data.stats?.members || 0}
+          trend="+4.2%"
+          icon={Users}
+          gradient="from-indigo-600 to-violet-600"
+        />
+        <PremiumMetricCard
+          label="Health Index"
+          value={`${data.healthScore || 0}%`}
+          trend={data.healthScore > 80 ? "EXCELLENT" : "STABLE"}
+          icon={ShieldCheck}
+          gradient="from-emerald-600 to-teal-600"
+        />
+        <PremiumMetricCard
+          label="Conversion flow"
+          value={`${data.conversionRate || 0}%`}
+          trend="OPTIMIZE"
+          icon={Zap}
+          gradient="from-amber-600 to-orange-600"
+        />
+        <PremiumMetricCard
+          label="Next Sunday Est."
+          value={data.forecast?.nextSunday || 0}
+          trend={`TRENDING ${data.forecast?.trend || 'STABLE'}`}
+          icon={Activity}
+          gradient="from-fuchsia-600 to-pink-600"
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative z-10">
+        {/* 3. Left Column: Trends & Insights */}
+        <div className="lg:col-span-2 space-y-8">
+          <PremiumChartCard title="Movement Dynamics" subtitle="Community attendance vs participation benchmarks.">
+            <AttendanceTrend data={data.chartData} />
+          </PremiumChartCard>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <PremiumChartCard title="Service Velocity">
+              <ServiceWeeklyChart data={data.weeklyStats} />
+            </PremiumChartCard>
+            <PremiumChartCard title="AI Intelligence">
+              <RecentInsights insights={data.insights || []} />
+            </PremiumChartCard>
+          </div>
+        </div>
+
+        {/* 4. Right Column: Stewardship & Makeup */}
+        <div className="space-y-8">
+          <div className="bg-slate-900/40 backdrop-blur-2xl border border-white/5 rounded-[3rem] p-8">
+            <FinancialGoalRing
+              currentIncome={data.financialGoal?.current || 0}
+              targetIncome={data.financialGoal?.target || 5000}
+            />
+          </div>
+
+          <PremiumChartCard title="Demographics">
+            <Demographics data={data.demographics || []} />
+          </PremiumChartCard>
+
+          <div className="bg-gradient-to-br from-indigo-900/20 to-violet-900/20 backdrop-blur-xl border border-white/5 rounded-[3rem] p-8">
+            <AttendanceForecast data={data.forecast || { nextSunday: 0, trend: 'up' }} />
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Engagement Overview */}
+      <div className="relative z-10">
+        <EngagementOverview />
+      </div>
+    </div>
+  );
+}
+
+function PremiumMetricCard({ label, value, trend, icon: Icon, gradient }: any) {
+  return (
+    <div className="bg-slate-900/40 backdrop-blur-2xl border border-white/5 p-8 rounded-[3rem] hover:border-white/10 transition-all group overflow-hidden relative">
+      <div className={`absolute -right-8 -top-8 w-32 h-32 bg-gradient-to-br ${gradient} opacity-0 group-hover:opacity-10 blur-2xl transition-opacity duration-1000`} />
+
+      <div className="relative z-10 flex justify-between items-start mb-6">
+        <div className={`p-4 rounded-2xl bg-gradient-to-br ${gradient} shadow-lg shadow-indigo-500/10`}>
+          <Icon className="w-6 h-6 text-white" />
+        </div>
+        <div className="text-[10px] font-black uppercase tracking-widest text-indigo-400 italic">
+          {trend}
+        </div>
+      </div>
+      <div className="relative z-10">
+        <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.2em] italic mb-1">{label}</h3>
+        <p className="text-4xl font-black text-white italic tracking-tighter uppercase leading-none">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function PremiumChartCard({ title, subtitle, children }: any) {
+  return (
+    <div className="bg-slate-900/40 backdrop-blur-2xl border border-white/5 rounded-[3rem] p-8 overflow-hidden group hover:border-white/10 transition-all">
+      <div className="flex justify-between items-start mb-8">
+        <div>
+          <h3 className="text-xl font-black text-white uppercase italic tracking-tighter underline decoration-indigo-600 decoration-4 underline-offset-8">{title}</h3>
+          {subtitle && <p className="text-xs font-medium text-slate-500 mt-4 italic">{subtitle}</p>}
+        </div>
+        <button className="p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-all">
+          <ChevronRight className="w-4 h-4 text-slate-400" />
+        </button>
+      </div>
+      <div className="relative">
+        {children}
       </div>
     </div>
   );
