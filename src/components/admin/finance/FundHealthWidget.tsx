@@ -17,10 +17,10 @@ export function FundHealthWidget({ funds }: FundHealthProps) {
         <div className="bg-white p-8 rounded-3xl border border-slate-200 shadow-sm space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h3 className="text-xl font-bold text-slate-900">Fund Objectives</h3>
+                    <h3 className="text-xl font-bold text-foreground">Fund Objectives</h3>
                     <p className="text-sm text-slate-500">Real-time tracking of mission-critical goals.</p>
                 </div>
-                <Target className="w-6 h-6 text-indigo-500" />
+                <Target className="w-6 h-6 text-primary" />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -56,15 +56,15 @@ export function FundHealthWidget({ funds }: FundHealthProps) {
                                     />
                                 </svg>
                                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                                    <span className="text-3xl font-black text-slate-900">{percentage}%</span>
+                                    <span className="text-3xl font-black text-foreground">{percentage}%</span>
                                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Complete</span>
                                 </div>
                             </div>
 
                             <div className="text-center">
-                                <h4 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors uppercase text-xs tracking-wider">{fund.name}</h4>
+                                <h4 className="font-bold text-foreground group-hover:text-indigo-600 transition-colors uppercase text-xs tracking-wider">{fund.name}</h4>
                                 <div className="mt-2 flex items-center justify-center gap-2">
-                                    <span className="text-lg font-black text-slate-900">${fund.current.toLocaleString()}</span>
+                                    <span className="text-lg font-black text-foreground">${fund.current.toLocaleString()}</span>
                                     <span className="text-[10px] text-slate-400 font-bold">/ ${fund.goal.toLocaleString()}</span>
                                 </div>
                                 {isAtRisk && (

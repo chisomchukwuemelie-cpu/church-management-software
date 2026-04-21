@@ -1,51 +1,45 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { getMemberDashboardData } from "@/app/actions/member-portal";
 import {
     Heart,
     BookOpen,
     Calendar,
-    ChevronRight,
     Zap,
     Users,
-    Activity,
     Compass
 } from "lucide-react";
 import Link from "next/link";
 import { PersonalizedHeader } from "@/components/app/PersonalizedHeader";
 import { ServiceModeBanner } from "@/components/app/ServiceModeBanner";
 import { MembershipCardWidget } from "@/components/app/MembershipCardWidget";
-import { Skeleton } from "@/components/ui/skeleton";
-import { DashboardData } from "@/types/hub";
 import { GrowthPath } from "@/components/app/GrowthPath";
 import { PersonalImpactDashboard } from "@/components/app/PersonalImpactDashboard";
+import { redirect } from "next/navigation";
 
-export default function MemberAppHome() {
-    const [data, setData] = useState<DashboardData | null>(null);
-    const [loading, setLoading] = useState(true);
+export default async function MemberAppHome() {
+    const res = await getMemberDashboardData();
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
-        const res = await getMemberDashboardData();
-        if (res.success && res.data) {
-            setData(res.data);
-        }
-        setLoading(false);
-    };
-
-    if (loading) return (
-        <div className="space-y-10 pb-32 p-6 animate-pulse">
-            <div className="flex items-center gap-4">
-                <Skeleton className="w-16 h-16 rounded-full" />
-                <div className="space-y-2" />
+    if (!res.success || !res.data || !res.data.member) {
+        // If they shouldn't be here or data is missing, show a fallback UI instead of throwing NEXT_REDIRECT which gets caught by ErrorBoundary
+        return (
+            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+                <div className="bg-slate-800/50 backdrop-blur-md p-8 rounded-3xl border border-white/10 max-w-md w-full">
+                    <Compass className="w-16 h-16 text-primary mx-auto mb-6" />
+                    <h1 className="text-2xl font-bold text-white mb-2">Member Profile Required</h1>
+                    <p className="text-slate-400 mb-8">
+                        You are logged in, but your account isn't linked to a Member Profile yet. If you are an admin, please ensure you have a member record linked to your email.
+                    </p>
+                    <Link
+                        href="/admin/people"
+                        className="inline-flex w-full items-center justify-center py-4 px-6 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-bold transition-all"
+                    >
+                        Go to People Directory
+                    </Link>
+                </div>
             </div>
-            <Skeleton className="h-48 w-full rounded-[2.5rem]" />
-        </div>
-    );
+        );
+    }
+
+    const data = res.data;
 
     const quickActions = [
         { id: "bible", title: "Daily Bible", href: "/app/bible", icon: BookOpen, color: "from-emerald-500 to-teal-500" },
@@ -61,21 +55,21 @@ export default function MemberAppHome() {
     return (
         <div className="space-y-8 pb-32 animate-in fade-in duration-1000 max-w-2xl mx-auto">
             {/* 1. Personalized Header */}
-            <PersonalizedHeader member={data?.member} />
+            <PersonalizedHeader member={data.member} />
 
             {/* 1.5 Membership Card (Competitive Feature) */}
             <div className="px-6">
-                {data?.member && <MembershipCardWidget member={data.member} />}
+                {data.member && <MembershipCardWidget member={data.member} />}
             </div>
 
             {/* 2. Service Mode (Dynamic) */}
-            {data?.isLive && <ServiceModeBanner event={data.liveEvent} />}
+            {data.isLive && <ServiceModeBanner event={data.liveEvent} />}
 
             {/* 3. The Growth Path */}
-            <GrowthPath milestones={data?.milestones || []} />
+            <GrowthPath milestones={data.milestones || []} />
 
             {/* 4. Personal Impact Section */}
-            <PersonalImpactDashboard stats={data?.personalStats || []} />
+            <PersonalImpactDashboard stats={data.personalStats || []} />
 
             {/* 5. Modern Grid Actions */}
             <div className="px-6 grid grid-cols-2 gap-4">
@@ -96,16 +90,16 @@ export default function MemberAppHome() {
             </div>
 
             {/* 6. Today's Devotional */}
-            {data?.devotional ? (
+            {data.devotional ? (
                 <div className="px-6">
                     <Link
                         href="/app/bible"
                         className="block relative p-8 bg-gradient-to-br from-indigo-900/40 to-slate-900/40 backdrop-blur-3xl rounded-[2.5rem] border border-white/5 group hover:border-indigo-500/30 transition-all active:scale-[0.98]"
                     >
                         <div className="absolute top-8 right-8 w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center border border-white/5 group-hover:rotate-12 transition-transform">
-                            <Compass className="w-6 h-6 text-indigo-400" />
+                            <Compass className="w-6 h-6 text-primary" />
                         </div>
-                        <span className="px-3 py-1 bg-indigo-500/20 rounded-full text-[10px] font-black text-indigo-300 uppercase tracking-[0.2em] mb-4 inline-block">Daily Word</span>
+                        <span className="px-3 py-1 bg-primary/20 rounded-full text-[10px] font-black text-indigo-300 uppercase tracking-[0.2em] mb-4 inline-block">Daily Word</span>
                         <div className="space-y-4">
                             <h2 className="text-2xl font-black text-white leading-tight">
                                 {data.devotional.title}
@@ -114,8 +108,8 @@ export default function MemberAppHome() {
                                 &ldquo;{data.devotional.content}&rdquo;
                             </p>
                             <div className="flex items-center gap-2">
-                                <div className="w-6 h-0.5 bg-indigo-500 rounded-full" />
-                                <span className="text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+                                <div className="w-6 h-0.5 bg-primary rounded-full text-primary-foreground" />
+                                <span className="text-[10px] font-black text-primary uppercase tracking-widest">
                                     {data.devotional.scripture}
                                 </span>
                             </div>
@@ -126,9 +120,9 @@ export default function MemberAppHome() {
                 /* Fallback Devotional if none in DB - Competitive feel */
                 <div className="px-6">
                     <div className="p-8 bg-slate-900/40 backdrop-blur-3xl rounded-[2.5rem] border border-dashed border-white/10 text-center space-y-4">
-                        <Compass className="w-10 h-10 text-slate-800 mx-auto" />
+                        <Compass className="w-10 h-10 text-foreground mx-auto" />
                         <p className="text-slate-500 text-xs font-bold uppercase tracking-widest">Connect with God daily</p>
-                        <Link href="/app/bible" className="inline-block px-6 py-2 bg-white text-slate-900 rounded-full text-xs font-black uppercase tracking-wider">Read Bible</Link>
+                        <Link href="/app/bible" className="inline-block px-6 py-2 bg-white text-foreground rounded-full text-xs font-black uppercase tracking-wider">Read Bible</Link>
                     </div>
                 </div>
             )}

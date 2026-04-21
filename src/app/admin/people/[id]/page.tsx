@@ -72,7 +72,7 @@ export default function PersonProfilePage() {
             {/* Header / Cover */}
             <div className="bg-white border-b border-slate-200">
                 <div className="max-w-7xl mx-auto px-6 py-6">
-                    <Link href="/admin/people" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 mb-6 transition-colors">
+                    <Link href="/admin/people" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary/80 mb-6 transition-colors">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Directory
                     </Link>
@@ -80,14 +80,14 @@ export default function PersonProfilePage() {
                     <div className="flex flex-col md:flex-row gap-8 items-start">
                         <Avatar className="w-32 h-32 border-4 border-white shadow-xl bg-slate-100">
                             <AvatarImage src={person.avatar} />
-                            <AvatarFallback className="text-4xl bg-indigo-100 text-indigo-600 font-bold">
+                            <AvatarFallback className="text-4xl bg-indigo-100 text-primary font-bold">
                                 {person.firstName[0]}{person.lastName[0]}
                             </AvatarFallback>
                         </Avatar>
 
                         <div className="flex-1 space-y-4">
                             <div>
-                                <h1 className="text-3xl font-bold text-slate-900 flex items-center gap-3">
+                                <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
                                     {person.title} {person.firstName} {person.lastName}
                                     <Badge status={person.status} />
                                 </h1>
@@ -127,7 +127,7 @@ export default function PersonProfilePage() {
                             >
                                 Edit Profile
                             </Link>
-                            <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20">
+                            <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-indigo-500/20">
                                 Contact
                             </button>
                         </div>
@@ -141,38 +141,38 @@ export default function PersonProfilePage() {
                 {/* Left Column: Stats & Info */}
                 <div className="space-y-6">
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                            <Shield className="w-4 h-4 text-indigo-500" />
+                        <h3 className="font-bold text-foreground mb-4 flex items-center gap-2">
+                            <Shield className="w-4 h-4 text-primary" />
                             About
                         </h3>
                         <div className="space-y-4 text-sm">
                             <div className="flex justify-between border-b border-slate-50 pb-2">
                                 <span className="text-slate-500">Gender</span>
-                                <span className="font-medium text-slate-900 capitalize">{person.gender?.toLowerCase() || "N/A"}</span>
+                                <span className="font-medium text-foreground capitalize">{person.gender?.toLowerCase() || "N/A"}</span>
                             </div>
                             <div className="flex justify-between border-b border-slate-50 pb-2">
                                 <span className="text-slate-500">Marital Status</span>
-                                <span className="font-medium text-slate-900 capitalize">{person.maritalStatus?.toLowerCase() || "N/A"}</span>
+                                <span className="font-medium text-foreground capitalize">{person.maritalStatus?.toLowerCase() || "N/A"}</span>
                             </div>
                             <div className="flex justify-between border-b border-slate-50 pb-2">
                                 <span className="text-slate-500">Birthday</span>
-                                <span className="font-medium text-slate-900">{person.dob ? format(new Date(person.dob), "MMM d") : "N/A"}</span>
+                                <span className="font-medium text-foreground">{person.dob ? format(new Date(person.dob), "MMM d") : "N/A"}</span>
                             </div>
                             <div className="flex justify-between border-b border-slate-50 pb-2">
                                 <span className="text-slate-500">Anniversary</span>
-                                <span className="font-medium text-slate-900">{person.anniversary ? format(new Date(person.anniversary), "MMM d") : "N/A"}</span>
+                                <span className="font-medium text-foreground">{person.anniversary ? format(new Date(person.anniversary), "MMM d") : "N/A"}</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                            <User className="w-4 h-4 text-indigo-500" />
+                        <h3 className="font-bold text-foreground mb-4 flex items-center gap-2">
+                            <User className="w-4 h-4 text-primary" />
                             Household
                         </h3>
                         {person.household ? (
                             <div className="space-y-4">
-                                <p className="text-sm font-medium text-slate-900 flex items-center gap-2">
+                                <p className="text-sm font-medium text-foreground flex items-center gap-2">
                                     <Briefcase className="w-4 h-4 text-slate-400" />
                                     {person.household.name}
                                 </p>
@@ -193,7 +193,7 @@ export default function PersonProfilePage() {
                         ) : (
                             <div className="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
                                 <p className="text-sm text-slate-500">No household assigned</p>
-                                <button className="text-xs text-indigo-600 font-bold mt-2 hover:underline">Assign to Household</button>
+                                <button className="text-xs text-primary font-bold mt-2 hover:underline">Assign to Household</button>
                             </div>
                         )}
                     </div>
@@ -201,10 +201,10 @@ export default function PersonProfilePage() {
                     {/* Engagement Score Card */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-4 opacity-10">
-                            <TrendingUp className="w-24 h-24 text-indigo-600" />
+                            <TrendingUp className="w-24 h-24 text-primary" />
                         </div>
-                        <h3 className="font-bold text-slate-900 mb-4 flex items-center gap-2 relative z-10">
-                            <TrendingUp className="w-4 h-4 text-indigo-500" />
+                        <h3 className="font-bold text-foreground mb-4 flex items-center gap-2 relative z-10">
+                            <TrendingUp className="w-4 h-4 text-primary" />
                             Engagement Score
                         </h3>
 
@@ -228,7 +228,7 @@ export default function PersonProfilePage() {
                                         strokeWidth="3.8"
                                     />
                                 </svg>
-                                <span className="absolute text-xl font-bold text-slate-800">{person.engagement?.score || 0}</span>
+                                <span className="absolute text-xl font-bold text-foreground">{person.engagement?.score || 0}</span>
                             </div>
                             <div className="space-y-1">
                                 <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Health Status</p>
@@ -260,7 +260,7 @@ export default function PersonProfilePage() {
                             <div className="relative">
                                 <MessageSquare className="absolute top-3 left-3 w-4 h-4 text-slate-400" />
                                 <textarea
-                                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-sm min-h-[100px] resize-none"
+                                    className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm min-h-[100px] resize-none"
                                     placeholder="Add a pastoral note, visit record, or interaction detail..."
                                     value={noteContent}
                                     onChange={(e) => setNoteContent(e.target.value)}
@@ -273,7 +273,7 @@ export default function PersonProfilePage() {
                                 </div>
                                 <button
                                     disabled={isSubmittingNote || !noteContent.trim()}
-                                    className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors shadow-lg shadow-indigo-500/20"
+                                    className="px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors shadow-lg shadow-indigo-500/20"
                                 >
                                     {isSubmittingNote ? "Saving..." : "Save Note"}
                                 </button>
@@ -283,7 +283,7 @@ export default function PersonProfilePage() {
 
                     {/* Timeline */}
                     <div className="space-y-6">
-                        <h3 className="font-bold text-slate-900 flex items-center gap-2">
+                        <h3 className="font-bold text-foreground flex items-center gap-2">
                             <Clock className="w-4 h-4 text-slate-400" />
                             Timeline & History
                         </h3>
@@ -292,10 +292,10 @@ export default function PersonProfilePage() {
                             {person.notes && person.notes.length > 0 ? (
                                 person.notes.map((note: any) => (
                                     <div key={note.id} className="relative pl-8">
-                                        <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-white border-2 border-indigo-500"></div>
+                                        <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-white border-2 border-primary"></div>
                                         <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
                                             <div className="flex justify-between items-start mb-2">
-                                                <span className="text-[10px] font-bold px-2 py-1 bg-indigo-50 text-indigo-600 rounded-full uppercase tracking-wider">{note.type}</span>
+                                                <span className="text-[10px] font-bold px-2 py-1 bg-indigo-50 text-primary rounded-full uppercase tracking-wider">{note.type}</span>
                                                 <span className="text-xs text-slate-400">{format(new Date(note.createdAt), "MMM d, yyyy • h:mm a")}</span>
                                             </div>
                                             <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{note.content}</p>
@@ -310,7 +310,7 @@ export default function PersonProfilePage() {
                             <div className="relative pl-8">
                                 <div className="absolute -left-[9px] top-0 h-4 w-4 rounded-full bg-slate-200 border-2 border-slate-300"></div>
                                 <div className="py-1">
-                                    <p className="text-sm text-slate-900">Joined <span className="font-bold">Rhema Suite</span></p>
+                                    <p className="text-sm text-foreground">Joined <span className="font-bold">Rhema Suite</span></p>
                                     <p className="text-xs text-slate-500">{format(new Date(person.joinedAt), "MMMM d, yyyy")}</p>
                                 </div>
                             </div>

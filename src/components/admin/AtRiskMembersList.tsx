@@ -25,7 +25,7 @@ export default function AtRiskMembersList({ members }: AtRiskMembersListProps) {
                 <div className="bg-green-100 p-3 rounded-full mb-3">
                     <Clock className="w-6 h-6 text-green-600" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-800">Retention is High!</h3>
+                <h3 className="text-lg font-bold text-foreground">Retention is High!</h3>
                 <p className="text-sm text-slate-500 mt-1">No members are currently flagged as "At-Risk" (absent 4+ weeks).</p>
             </div>
         )
@@ -51,7 +51,7 @@ export default function AtRiskMembersList({ members }: AtRiskMembersListProps) {
                         </Avatar>
 
                         <div className="flex-1 min-w-0">
-                            <p className="font-semibold text-slate-800 truncate">{member.name}</p>
+                            <p className="font-semibold text-foreground truncate">{member.name}</p>
                             <p className="text-xs text-red-500 font-medium">Absent {member.daysAbsent} days</p>
                         </div>
 
@@ -62,7 +62,7 @@ export default function AtRiskMembersList({ members }: AtRiskMembersListProps) {
                                 </a>
                             )}
                             {member.email && (
-                                <a href={`mailto:${member.email}`} className="p-2 hover:bg-white hover:shadow-sm rounded-full text-slate-400 hover:text-indigo-600 border border-transparent hover:border-slate-200 transition-all" title="Email">
+                                <a href={`mailto:${member.email}`} className="p-2 hover:bg-white hover:shadow-sm rounded-full text-slate-400 hover:text-primary/80 border border-transparent hover:border-slate-200 transition-all" title="Email">
                                     <Mail className="w-4 h-4" />
                                 </a>
                             )}

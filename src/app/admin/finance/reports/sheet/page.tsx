@@ -163,7 +163,7 @@ export default function FinancialReportSheetPage() {
                         </DialogContent>
                     </Dialog>
 
-                    <Button onClick={() => window.print()} className="bg-indigo-600 text-white hover:bg-indigo-700">
+                    <Button onClick={() => window.print()} className="bg-primary text-primary-foreground hover:bg-primary/90">
                         <Printer className="mr-2 h-4 w-4" /> Print Report
                     </Button>
                 </div>

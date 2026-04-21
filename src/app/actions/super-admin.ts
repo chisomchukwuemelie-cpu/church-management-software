@@ -47,7 +47,7 @@ export async function getPlatformStats() {
             where: { status: 'ACTIVE' },
             include: { plan: true }
         })).reduce((sum, sub) => {
-            return sum + (sub.plan?.price || 0);
+            return sum + Number(sub.plan?.price ?? 0);
         }, 0);
 
         return {
@@ -89,4 +89,49 @@ export async function getAllTenants() {
         },
         orderBy: { createdAt: 'desc' }
     });
+}
+
+export async function getBillingDashboardStats() {
+    await ensureSuperAdmin();
+
+    const subscriptions = await prisma.subscription.findMany({
+        include: {
+            plan: true,
+            tenant: {
+                select: { name: true, subdomain: true }
+            }
+        }
+    });
+
+    const activeMRR = subscriptions
+        .filter(s => s.status === "ACTIVE" && String(s.plan?.billingCycle) === "MONTHLY")
+        .reduce((sum, s) => sum + Number(s.plan.price), 0);
+        
+    const activeARR = subscriptions
+        .filter(s => s.status === "ACTIVE" && String(s.plan?.billingCycle) === "ANNUAL")
+        .reduce((sum, s) => sum + Number(s.plan.price), 0);
+
+    const activeTrials = subscriptions.filter(s => s.status === "TRIALING").length;
+    const expiredSubs = subscriptions.filter(s => s.status === "EXPIRED").length;
+    const activePaid = subscriptions.filter(s => s.status === "ACTIVE").length;
+
+    // Last 10 invoices for recent activity
+    const recentInvoices = await prisma.invoice.findMany({
+        take: 10,
+        orderBy: { createdAt: 'desc' },
+        include: {
+            tenant: { select: { name: true } },
+            plan: { select: { name: true } }
+        }
+    });
+
+    return {
+        mrr: activeMRR + (activeARR / 12),
+        arr: (activeMRR * 12) + activeARR,
+        activeTrials,
+        expiredSubs,
+        activePaid,
+        recentInvoices,
+        subscriptions
+    };
 }

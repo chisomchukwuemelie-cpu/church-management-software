@@ -11,7 +11,7 @@ interface ProtectProps {
 }
 
 export function Protect({ permission, children, fallback = null }: ProtectProps) {
-    const permissions = useUserPermissions();
+    const { permissions } = useUserPermissions();
 
     if (permissions.includes("*")) {
         return <>{children}</>;

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "church-cms-v1";
+const CACHE_NAME = "church-cms-v2";
 
 const ASSETS_TO_CACHE = [
     "/manifest.json",
@@ -54,20 +54,20 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // 2. Static Assets (Images, JS, CSS) -> Stale While Revalidate
+    // 2. Static Assets (Images, JS, CSS) -> Network First
+    // Using Network First ensures development chunks aren't stale.
     if (
         url.pathname.startsWith("/_next/static/") ||
         url.pathname.match(/\.(png|jpg|jpeg|svg|ico|css|js)$/)
     ) {
         event.respondWith(
-            caches.match(event.request).then((cachedResponse) => {
-                const fetchPromise = fetch(event.request).then((networkResponse) => {
-                    caches.open(CACHE_NAME).then((cache) => {
-                        cache.put(event.request, networkResponse.clone());
-                    });
-                    return networkResponse;
+            fetch(event.request).then((networkResponse) => {
+                caches.open(CACHE_NAME).then((cache) => {
+                    cache.put(event.request, networkResponse.clone());
                 });
-                return cachedResponse || fetchPromise;
+                return networkResponse;
+            }).catch(() => {
+                return caches.match(event.request);
             })
         );
         return;

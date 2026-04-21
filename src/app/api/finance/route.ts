@@ -1,72 +1,89 @@
-
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { withAuth, rateLimit, sanitizeString } from "@/lib/api-security";
 
 export async function GET(req: Request) {
+    const ip = req.headers.get("x-forwarded-for") ?? "unknown";
+    const rl = rateLimit(`finance-get:${ip}`, 60, 60_000);
+    if (rl) return rl;
+
+    const authResult = await withAuth(req);
+    if (!authResult.ok) return authResult.response;
+    const { tenantId } = authResult;
+
     const { searchParams } = new URL(req.url);
-    const type = searchParams.get('type');
-    const limit = searchParams.get('limit');
+    const type = sanitizeString(searchParams.get("type") ?? "", 20);
+    const limitRaw = parseInt(searchParams.get("limit") ?? "100");
+    const limit = Math.min(Math.max(1, isNaN(limitRaw) ? 100 : limitRaw), 500);
 
     try {
-        const where = type ? { type } : {};
+        const where: any = { tenantId };
+        if (type) where.type = type;
 
-        const transactions = await prisma.transaction.findMany({
-            where,
-            orderBy: { date: 'desc' },
-            take: limit ? parseInt(limit) : undefined,
-            include: {
-                member: {
-                    select: {
-                        firstName: true,
-                        lastName: true
-                    }
-                }
-            }
-        });
+        const [transactions, summary] = await Promise.all([
+            prisma.transaction.findMany({
+                where,
+                orderBy: { date: "desc" },
+                take: limit,
+                include: { member: { select: { firstName: true, lastName: true } } }
+            }),
+            prisma.transaction.groupBy({
+                by: ["type"],
+                where: { tenantId },
+                _sum: { amount: true },
+            })
+        ]);
 
-        // Calculate summary
-        // In a real app, you might want to aggregate explicitly or cache this
-        const allTransactions = await prisma.transaction.findMany();
-        const income = allTransactions
-            .filter(t => t.type !== 'EXPENSE')
-            .reduce((sum, t) => sum + t.amount, 0);
+        const income = summary.filter((s) => s.type !== "EXPENSE").reduce((a, s) => a + (s._sum.amount ?? 0), 0);
+        const expense = summary.filter((s) => s.type === "EXPENSE").reduce((a, s) => a + (s._sum.amount ?? 0), 0);
 
-        const expense = allTransactions
-            .filter(t => t.type === 'EXPENSE')
-            .reduce((sum, t) => sum + t.amount, 0);
-
-        const summary = {
-            income,
-            expense,
-            balance: income - expense
-        };
-
-        return NextResponse.json({ transactions, summary });
-    } catch (error) {
-        console.error("Error fetching transactions:", error);
-        return NextResponse.json({ error: 'Failed to fetch transactions' }, { status: 500 });
+        return NextResponse.json({ transactions, summary: { income, expense, balance: income - expense } });
+    } catch {
+        return NextResponse.json({ error: "Failed to fetch transactions" }, { status: 500 });
     }
 }
 
 export async function POST(req: Request) {
-    try {
-        const body = await req.json();
-        const { amount, type, description, date, paymentMethod, memberId } = body;
+    const ip = req.headers.get("x-forwarded-for") ?? "unknown";
+    const rl = rateLimit(`finance-post:${ip}`, 30, 60_000);
+    if (rl) return rl;
 
+    const authResult = await withAuth(req);
+    if (!authResult.ok) return authResult.response;
+    const { tenantId } = authResult;
+
+    let body: any;
+    try {
+        body = await req.json();
+    } catch {
+        return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
+
+    const { amount, type, description, date, paymentMethod, memberId } = body;
+    const parsedAmount = parseFloat(amount);
+
+    if (!amount || isNaN(parsedAmount) || parsedAmount <= 0) {
+        return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
+    }
+    if (!type || !date) {
+        return NextResponse.json({ error: "type and date are required" }, { status: 400 });
+    }
+
+    try {
         const transaction = await prisma.transaction.create({
             data: {
-                amount: parseFloat(amount),
-                type,
-                paymentMethod: paymentMethod || "CASH",
-                description,
+                amount: parsedAmount,
+                type: sanitizeString(type, 20),
+                paymentMethod: sanitizeString(paymentMethod ?? "CASH", 20),
+                description: sanitizeString(description ?? "", 500),
                 date: new Date(date),
-                memberId: memberId || null
+                memberId: memberId || null,
+                tenantId, // ← scoped to tenant
             }
         });
 
         return NextResponse.json(transaction);
-    } catch (error) {
-        console.error("Error creating transaction:", error);
-        return NextResponse.json({ error: 'Failed to create transaction' }, { status: 500 });
+    } catch {
+        return NextResponse.json({ error: "Failed to create transaction" }, { status: 500 });
     }
 }

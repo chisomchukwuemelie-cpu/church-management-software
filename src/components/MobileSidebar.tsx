@@ -45,7 +45,7 @@ export const MobileSidebar = () => {
             onClick={() => setIsOpen(true)}
             className="md:hidden p-3 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors fixed top-4 left-4 z-40"
         >
-            <Menu className="h-6 w-6 text-slate-900 dark:text-white" />
+            <Menu className="h-6 w-6 text-foreground " />
         </button>
     );
 }

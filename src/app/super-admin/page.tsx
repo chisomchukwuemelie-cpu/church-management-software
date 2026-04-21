@@ -95,7 +95,7 @@ export default async function SuperAdminPage() {
                                 <span className="text-emerald-500">+12%</span>
                             </div>
                             <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                                <div className="h-full bg-emerald-500 w-[65%]" />
+                                <div className="h-full bg-emerald-500 w-[65%] text-white" />
                             </div>
                         </div>
                         <div>
@@ -104,7 +104,7 @@ export default async function SuperAdminPage() {
                                 <span className="text-blue-500">8.4%</span>
                             </div>
                             <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden">
-                                <div className="h-full bg-blue-500 w-[42%]" />
+                                <div className="h-full bg-blue-500 w-[42%] text-white" />
                             </div>
                         </div>
                         <div className="pt-6 border-t border-white/10">

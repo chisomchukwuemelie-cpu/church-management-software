@@ -128,7 +128,7 @@ export default function RotaPage() {
         <div className="p-6 lg:p-8 space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight mb-1 text-slate-900">Volunteer Rota</h1>
+                    <h1 className="text-3xl font-bold tracking-tight mb-1 text-foreground">Volunteer Rota</h1>
                     <p className="text-slate-500 font-medium">Manage ministry schedules and team assignments.</p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -143,7 +143,7 @@ export default function RotaPage() {
                             <ChevronRight size={16} />
                         </Button>
                     </div>
-                    <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/20" onClick={() => setIsAssigning(true)}>
+                    <Button className="rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-indigo-500/20 text-primary-foreground" onClick={() => setIsAssigning(true)}>
                         <UserPlus className="mr-2 h-4 w-4" /> Assign Volunteer
                     </Button>
                 </div>
@@ -157,7 +157,7 @@ export default function RotaPage() {
                         <div key={day.toString()} className="space-y-4">
                             <div className="text-center p-3 rounded-2xl bg-slate-50 border border-slate-100">
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{format(day, "EEE")}</p>
-                                <p className={`text-lg font-black ${isSameDay(day, new Date()) ? "text-indigo-600" : "text-slate-900"}`}>
+                                <p className={`text-lg font-black ${isSameDay(day, new Date()) ? "text-primary" : "text-foreground"}`}>
                                     {format(day, "d")}
                                 </p>
                             </div>
@@ -175,15 +175,15 @@ export default function RotaPage() {
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <Avatar className="h-6 w-6 border border-slate-200">
                                                             <AvatarImage src={assignment.member.avatar} />
-                                                            <AvatarFallback className="text-[10px] bg-indigo-100 text-indigo-700">
+                                                            <AvatarFallback className="text-[10px] bg-indigo-100 text-primary">
                                                                 {assignment.member.firstName[0]}{assignment.member.lastName[0]}
                                                             </AvatarFallback>
                                                         </Avatar>
                                                         <div className="flex-1 min-w-0">
-                                                            <p className="text-[11px] font-black text-slate-900 truncate">
+                                                            <p className="text-[11px] font-black text-foreground truncate">
                                                                 {assignment.member.firstName} {assignment.member.lastName}
                                                             </p>
-                                                            <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-tighter">
+                                                            <p className="text-[10px] font-bold text-primary uppercase tracking-tighter">
                                                                 {assignment.role}
                                                             </p>
                                                         </div>
@@ -238,14 +238,14 @@ export default function RotaPage() {
             {isAssigning && (
                 <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={() => setIsAssigning(false)}>
                     <div className="bg-white rounded-[2.5rem] p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95" onClick={e => e.stopPropagation()}>
-                        <h2 className="text-2xl font-black text-slate-900 mb-2">Assign Volunteer</h2>
+                        <h2 className="text-2xl font-black text-foreground mb-2">Assign Volunteer</h2>
                         <p className="text-slate-500 text-sm font-medium mb-6">Schedule a member for a ministry role.</p>
 
                         <div className="space-y-5">
                             <div className="space-y-2">
                                 <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Select Event</label>
                                 <select
-                                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+                                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-primary font-bold"
                                     value={selectedEvent}
                                     onChange={(e) => setSelectedEvent(e.target.value)}
                                 >
@@ -259,7 +259,7 @@ export default function RotaPage() {
                             <div className="space-y-2">
                                 <label className="text-xs font-black text-slate-400 uppercase tracking-widest">Ministry Role</label>
                                 <select
-                                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+                                    className="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-primary font-bold"
                                     value={selectedRole}
                                     onChange={(e) => setSelectedRole(e.target.value)}
                                 >
@@ -272,7 +272,7 @@ export default function RotaPage() {
                                 <div className="relative">
                                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                                     <input
-                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-primary font-bold"
                                         placeholder="Type name..."
                                         value={memberSearch}
                                         onChange={(e) => setMemberSearch(e.target.value)}
@@ -302,7 +302,7 @@ export default function RotaPage() {
 
                             <div className="flex gap-4 pt-4">
                                 <Button variant="ghost" className="flex-1 py-6 rounded-2xl font-bold" onClick={() => setIsAssigning(false)}>Cancel</Button>
-                                <Button className="flex-1 py-6 rounded-2xl font-bold bg-indigo-600 hover:bg-indigo-700 shadow-indigo-500/20" onClick={handleAssign}>Assign Member</Button>
+                                <Button className="flex-1 py-6 rounded-2xl font-bold bg-primary hover:bg-primary/90 shadow-indigo-500/20 text-primary-foreground" onClick={handleAssign}>Assign Member</Button>
                             </div>
                         </div>
                     </div>

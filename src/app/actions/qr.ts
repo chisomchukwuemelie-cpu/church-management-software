@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
 import { processTrigger } from "./communications";
+import { sendFirstTimerWelcomeSms, sendMemberLoginSms } from "./onboarding";
 
 export type ScanResult = {
     success: boolean;
@@ -422,6 +423,7 @@ export async function registerFirstTimer(data: {
     previousChurch?: string;
     tenantId: string;
     howHeard?: string;
+    role?: string;
     departmentIds?: string[];
 }) {
     try {
@@ -460,6 +462,7 @@ export async function registerFirstTimer(data: {
                 nationality: data.nationality,
                 previousChurch: data.previousChurch,
                 status: "VISITOR",
+                role: data.role || "MEMBER",
                 memberCode,
                 tenantId: data.tenantId,
                 departmentMembers: data.departmentIds ? {
@@ -473,6 +476,12 @@ export async function registerFirstTimer(data: {
 
         // Trigger automated communications (MEMBER_CREATED)
         await processTrigger("MEMBER_CREATED", member.id, data.tenantId);
+
+        // Send Onboarding SMS (Profile completion link + App Download)
+        await sendFirstTimerWelcomeSms(member.id, data.tenantId);
+        
+        // Also send Member Portal Login Credentials to first-timers
+        await sendMemberLoginSms(member.id, data.tenantId);
 
         // Auto-check-in the new member to today's service
         try {
@@ -677,7 +686,7 @@ export async function publicCheckIn(memberIds: string[], tenantId: string) {
     }
 }
 
-export async function publicQuickRegister(data: { firstName: string; lastName: string; phone: string; gender?: string }, tenantId: string) {
+export async function publicQuickRegister(data: { firstName: string; lastName: string; phone: string; gender?: string; role?: string }, tenantId: string) {
     "use server";
     if (!data.firstName || !data.phone || !tenantId) return { success: false, error: "Missing required fields" };
 
@@ -705,6 +714,7 @@ export async function publicQuickRegister(data: { firstName: string; lastName: s
                 phone: data.phone.trim(),
                 gender: data.gender || undefined,
                 status: "VISITOR", // Admin sees this for follow-up, member never sees it
+                role: data.role || "MEMBER",
                 memberCode,
             }
         });
@@ -731,3 +741,40 @@ export async function publicQuickRegister(data: { firstName: string; lastName: s
     }
 }
 
+/**
+ * Usher Scanner Checkout
+ * Directly checks in a member to today's service using their scanned memberId.
+ */
+export async function usherScanMember(memberPayload: string) {
+    const session = await auth();
+    if (!session?.user?.tenantId) return { success: false, error: "Unauthorized" };
+    const tenantId = session.user.tenantId;
+
+    try {
+        const member = await prisma.member.findFirst({
+            where: {
+                OR: [{ id: memberPayload }, { memberCode: memberPayload }],
+                tenantId
+            }
+        });
+
+        if (!member) return { success: false, error: "Member not found in this tenant" };
+
+        const serviceEvent = await getOrCreateTodaysService(tenantId);
+        const res = await recordQRCheckIn(member.id, serviceEvent.id, JSON.stringify({ scanSource: "Usher Scanner" }));
+        
+        if (res.success && !res.alreadyCheckedIn) {
+            await autoUpdateServiceReport(tenantId, member.id);
+        }
+
+        return {
+            success: true,
+            alreadyCheckedIn: res.alreadyCheckedIn,
+            memberName: `${member.firstName} ${member.lastName}`,
+            eventName: serviceEvent.name
+        };
+    } catch (e) {
+        console.error("Usher scan error:", e);
+        return { success: false, error: "Scan processing failed" };
+    }
+}

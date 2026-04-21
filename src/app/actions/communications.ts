@@ -133,6 +133,20 @@ export async function sendBulkMessage(data: {
         }
     });
 
+    if (data.type === "SMS") {
+        const { checkFeatureLimit } = await import("@/lib/billing-limits");
+        // Each recipient counts as 1 SMS (ignoring segment lengths for MVP)
+        const totalAttempting = recipients.length + (data.manualDestinations?.length || 0);
+        const { allowed, limit, current } = await checkFeatureLimit(session.user.tenantId, "SMS_COUNT", totalAttempting);
+
+        if (!allowed) {
+            return { 
+                success: false, 
+                error: `Limit Exceeded: Your plan permits ${limit} SMS/month. You have ${Math.max(0, limit - current)} remaining, but are trying to send ${totalAttempting}.` 
+            };
+        }
+    }
+
     const results = [];
 
     // 1. Process Database Recipients
@@ -476,6 +490,30 @@ async function sendCommunication(data: {
 }) {
     if (!data.recipient) return;
 
+    let dispatchStatus: "SENT" | "FAILED" = "SENT";
+    let dispatchError: string | null = null;
+
+    // Dispatch real SMS via Termii
+    if (data.type === "SMS") {
+        try {
+            const { TermiiProvider } = await import("@/lib/sms/termii");
+            const settings = await prisma.settings.findUnique({ where: { tenantId: data.tenantId } });
+            const termii = new TermiiProvider(
+                (settings as any)?.termiiApiKey || process.env.TERMII_API_KEY,
+                (settings as any)?.termiiSenderId || process.env.TERMII_SENDER_ID
+            );
+            const result = await termii.send({ to: data.recipient, message: data.body });
+            if (!result.success) {
+                dispatchStatus = "FAILED";
+                dispatchError = result.error || "Termii dispatch failed";
+            }
+        } catch (err: any) {
+            dispatchStatus = "FAILED";
+            dispatchError = err.message || "SMS dispatch error";
+            console.error("SMS dispatch error:", err);
+        }
+    }
+
     return await prisma.communicationRecord.create({
         data: {
             type: data.type,
@@ -483,7 +521,8 @@ async function sendCommunication(data: {
             memberId: data.memberId,
             templateId: data.templateId,
             tenantId: data.tenantId,
-            status: "SENT"
+            status: dispatchStatus,
+            error: dispatchError
         }
     });
 }

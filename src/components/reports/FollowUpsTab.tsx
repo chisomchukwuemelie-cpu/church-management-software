@@ -105,7 +105,7 @@ export default function FollowUpsTab() {
             ) : followUps.length === 0 ? (
                 <div className="text-center p-12 bg-slate-50 rounded-xl border border-slate-100 border-dashed">
                     <CheckCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <h3 className="text-slate-900 font-medium">All caught up!</h3>
+                    <h3 className="text-foreground font-medium">All caught up!</h3>
                     <p className="text-slate-500 text-sm">No pending follow-ups required.</p>
                 </div>
             ) : (
@@ -117,7 +117,7 @@ export default function FollowUpsTab() {
                                     {task.type === 'CALL' ? <Phone className="w-5 h-5" /> : <User className="w-5 h-5" />}
                                 </div>
                                 <div>
-                                    <h4 className="font-semibold text-slate-900">{task.member?.firstName} {task.member?.lastName}</h4>
+                                    <h4 className="font-semibold text-foreground">{task.member?.firstName} {task.member?.lastName}</h4>
                                     <p className="text-sm text-slate-500 line-clamp-1">{task.notes}</p>
                                 </div>
                             </div>
@@ -148,7 +148,7 @@ export default function FollowUpsTab() {
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Select Member</label>
                                 {selectedMember ? (
                                     <div className="flex justify-between items-center p-2 bg-slate-50 border rounded-lg">
-                                        <span className="font-medium text-slate-900">{selectedMember.firstName} {selectedMember.lastName}</span>
+                                        <span className="font-medium text-foreground">{selectedMember.firstName} {selectedMember.lastName}</span>
                                         <button type="button" onClick={() => { setSelectedMember(null); setMemberSearch(""); }} className="text-slate-400 hover:text-rose-500">Change</button>
                                     </div>
                                 ) : (
@@ -222,7 +222,7 @@ export default function FollowUpsTab() {
                                 <button
                                     type="submit"
                                     disabled={isPending}
-                                    className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
+                                    className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50"
                                 >
                                     {isPending ? "Scheduling..." : "Create Task"}
                                 </button>

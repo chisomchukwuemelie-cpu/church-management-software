@@ -68,7 +68,7 @@ export default function NotificationsPage() {
                     <h1 className="text-2xl font-black tracking-tight">NOTIFICATIONS</h1>
                 </div>
                 {notifications.some(n => !n.read) && (
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full animate-ping" />
+                    <div className="w-2 h-2 bg-primary rounded-full animate-ping text-primary-foreground" />
                 )}
             </div>
 
@@ -85,14 +85,14 @@ export default function NotificationsPage() {
                             key={n.id}
                             className={`p-6 rounded-[2rem] border transition-all relative overflow-hidden group ${n.read
                                     ? "bg-slate-900/20 border-white/5 opacity-60"
-                                    : "bg-slate-900/60 border-indigo-500/30 shadow-lg shadow-indigo-500/5"
+                                    : "bg-slate-900/60 border-primary/30 shadow-lg shadow-indigo-500/5"
                                 }`}
                         >
                             {!n.read && (
                                 <div className="absolute top-0 right-0 p-4">
                                     <button
                                         onClick={() => handleMarkAsRead(n.id)}
-                                        className="p-2 bg-indigo-600/20 text-indigo-400 rounded-xl hover:bg-indigo-600 hover:text-white transition-all"
+                                        className="p-2 bg-primary/20 text-primary rounded-xl hover:bg-primary/90 hover:text-primary-foreground transition-all"
                                         title="Mark as read"
                                     >
                                         <Check className="w-4 h-4" />

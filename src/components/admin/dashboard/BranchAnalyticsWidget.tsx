@@ -56,7 +56,7 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                 <div className="flex items-center justify-between">
                     <div className="space-y-1">
                         <CardTitle className="text-xl font-bold flex items-center gap-2">
-                            <Target className="h-5 w-5 text-indigo-500" />
+                            <Target className="h-5 w-5 text-primary" />
                             Branch Growth & Demographics
                         </CardTitle>
                         <CardDescription>
@@ -69,13 +69,13 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                                 variant="ghost"
                                 size="icon"
                                 onClick={onDownload}
-                                className="h-8 w-8 text-slate-400 hover:text-indigo-600 transition-colors"
+                                className="h-8 w-8 text-slate-400 hover:text-primary/80 transition-colors"
                                 title="Download as CSV"
                             >
                                 <Download className="h-4 w-4" />
                             </Button>
                         )}
-                        <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800">
+                        <Badge variant="outline" className="bg-indigo-50 text-primary border-indigo-100/30">
                             Live Analytics
                         </Badge>
                     </div>
@@ -85,7 +85,7 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                 {/* Segmented Attendance Section */}
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Demographic Balance</h4>
+                        <h4 className="text-sm font-bold text-foreground  uppercase tracking-tight">Demographic Balance</h4>
                         <span className="text-[10px] text-slate-500 font-medium">Latest Service: {latestStats.date}</span>
                     </div>
 
@@ -94,11 +94,11 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs font-medium">
                                 <span className="text-slate-600 dark:text-slate-400">Adults (Men + Women)</span>
-                                <span className="text-slate-900 dark:text-white font-bold">{adults}</span>
+                                <span className="text-foreground  font-bold">{adults}</span>
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-indigo-500 transition-all duration-1000 ease-out"
+                                    className="h-full bg-primary transition-all duration-1000 ease-out text-primary-foreground"
                                     style={{ width: `${total > 0 ? (adults / total) * 100 : 0}%` }}
                                 />
                             </div>
@@ -108,11 +108,11 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs font-medium">
                                 <span className="text-slate-600 dark:text-slate-400">Teenagers</span>
-                                <span className="text-slate-900 dark:text-white font-bold">{teens}</span>
+                                <span className="text-foreground  font-bold">{teens}</span>
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-amber-500 transition-all duration-1000 ease-out"
+                                    className="h-full bg-amber-500 transition-all duration-1000 ease-out text-white"
                                     style={{ width: `${total > 0 ? (teens / total) * 100 : 0}%` }}
                                 />
                             </div>
@@ -122,11 +122,11 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-xs font-medium">
                                 <span className="text-slate-600 dark:text-slate-400">Children</span>
-                                <span className="text-slate-900 dark:text-white font-bold">{children}</span>
+                                <span className="text-foreground  font-bold">{children}</span>
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-emerald-500 transition-all duration-1000 ease-out"
+                                    className="h-full bg-emerald-500 transition-all duration-1000 ease-out text-white"
                                     style={{ width: `${total > 0 ? (children / total) * 100 : 0}%` }}
                                 />
                             </div>
@@ -161,25 +161,25 @@ export default function BranchAnalyticsWidget({ data, loading, onDownload }: Bra
                     <div className="flex-1 space-y-2.5">
                         <div className="flex items-center justify-between text-xs">
                             <span className="text-slate-500 font-medium flex items-center gap-2">
-                                <div className="h-2 w-2 rounded-full bg-indigo-500" />
+                                <div className="h-2 w-2 rounded-full bg-primary text-primary-foreground" />
                                 Married
                             </span>
-                            <span className="font-bold text-slate-900 dark:text-white">
+                            <span className="font-bold text-foreground ">
                                 {totalMarital > 0 ? Math.round((data.demographics.maritalSplit.married / totalMarital) * 100) : 0}%
                             </span>
                         </div>
                         <div className="flex items-center justify-between text-xs">
                             <span className="text-slate-500 font-medium flex items-center gap-2">
-                                <div className="h-2 w-2 rounded-full bg-amber-500" />
+                                <div className="h-2 w-2 rounded-full bg-amber-500 text-white" />
                                 Single
                             </span>
-                            <span className="font-bold text-slate-900 dark:text-white">
+                            <span className="font-bold text-foreground ">
                                 {totalMarital > 0 ? Math.round((data.demographics.maritalSplit.single / totalMarital) * 100) : 0}%
                             </span>
                         </div>
                         <div className="pt-2">
                             <Link href="/admin/reports">
-                                <Button variant="ghost" size="sm" className="w-full text-[10px] text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 font-black justify-between px-2 h-8">
+                                <Button variant="ghost" size="sm" className="w-full text-[10px] text-primary hover:text-primary/80 hover:bg-indigo-50 font-black justify-between px-2 h-8">
                                     Full Strategy Report
                                     <ArrowUpRight className="h-3 w-3" />
                                 </Button>

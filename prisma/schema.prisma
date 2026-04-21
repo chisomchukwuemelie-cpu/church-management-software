@@ -16,7 +16,23 @@ model Tenant {
   address   String?
   active    Boolean @default(true)
 
-  // Relations
+  // â”€â”€â”€ Hierarchy Fields â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  unitType String @default("LOCAL_CHURCH") // HQ, REGION, DISTRICT, ZONE, LOCAL_CHURCH
+  parentId String?
+  parent   Tenant?  @relation("UnitHierarchy", fields: [parentId], references: [id])
+  children Tenant[] @relation("UnitHierarchy")
+
+  // â”€â”€â”€ Verification (Blue Badge) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  verificationStatus String    @default("UNVERIFIED") // UNVERIFIED, PENDING, VERIFIED, SUSPENDED
+  verifiedById       String?
+  verifiedAt         DateTime?
+
+  // â”€â”€â”€ Unit Leader Contact â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  leaderName  String?
+  leaderPhone String?
+  leaderEmail String?
+
+  // â”€â”€â”€ Existing Relations (unchanged) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   users          User[]
   households     Household[]
   members        Member[]
@@ -38,6 +54,7 @@ model Tenant {
   appointments   Appointment[]
 
   subscription Subscription?
+  invoices     Invoice[]
 
   auditLogs         AuditLog[]
   roles             Role[]
@@ -48,6 +65,12 @@ model Tenant {
   communications    CommunicationTemplate[]
   triggers          AutoTrigger[]
   communicationLogs CommunicationRecord[]
+
+  // â”€â”€â”€ New Phase 3 Relations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  assets           Asset[]
+  complianceFlags  ComplianceFlag[]
+  trainingCourses  TrainingCourse[]
+  remittanceRules  RemittanceRule[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -109,18 +132,27 @@ model CommunicationRecord {
 }
 
 model Plan {
-  id       String  @id @default(uuid())
-  name     String  @unique // FREE, PRO, PREMIUM
-  price    Float   @default(0)
-  interval String  @default("MONTHLY") // MONTHLY, YEARLY
-  features String? // JSON string of inclusive features
+  id           String  @id @default(uuid())
+  name         String  // "Starter Trial", "Monthly", "Annual"
+  slug         String  @default("") // "TRIAL", "MONTHLY", "ANNUAL"
+  description  String?
+  price        Decimal @default(0)        // In Naira (NGN)
+  billingCycle String  @default("TRIAL")  // TRIAL | MONTHLY | ANNUAL
+  durationDays Int     @default(30)       // 30 | 30 | 365
+  memberLimit  Int     @default(200)      // Max members allowed
+  smsUnits     Int     @default(100)      // Bundled SMS units per period
+  features     String  @default("[]")     // JSON array of feature strings
+  isActive     Boolean @default(true)
+  isFeatured   Boolean @default(false)    // Highlighted on pricing page
 
   subscriptions Subscription[]
+  invoices      Invoice[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
+// One Subscription per Tenant (church)
 model Subscription {
   id       String @id @default(uuid())
   tenantId String @unique
@@ -129,10 +161,33 @@ model Subscription {
   planId String
   plan   Plan   @relation(fields: [planId], references: [id])
 
-  status      String    @default("ACTIVE") // ACTIVE, CANCELLED, PAST_DUE, TRIALING
-  startDate   DateTime  @default(now())
-  endDate     DateTime? // For renewals
-  trialEndsAt DateTime? // End of trial period
+  // TRIALING | ACTIVE | PAST_DUE | CANCELLED | EXPIRED
+  status String @default("TRIALING")
+
+  billingCycle String @default("MONTHLY") // MONTHLY | ANNUAL
+
+  // Trial Window
+  trialStartedAt DateTime  @default(now())
+  trialEndsAt    DateTime? // trialStartedAt + 30 days
+
+  // Current Billing Period
+  currentPeriodStart DateTime  @default(now())
+  currentPeriodEnd   DateTime?
+
+  // Renewal Control
+  autoRenew         Boolean   @default(true)
+  cancelAtPeriodEnd Boolean   @default(false)
+  cancelledAt       DateTime?
+
+  // SMS Usage tracking (per billing period)
+  smsAllocated Int @default(0)   // units credited for current period (resets on payment)
+  smsUsed      Int @default(0)   // units consumed (increments per SMS sent)
+
+  // Payment gateway refs (Paystack / Flutterwave)
+  gatewayCustomerId String?
+  gatewaySubId      String?
+
+  invoices Invoice[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -143,13 +198,19 @@ model User {
   name         String?
   email        String  @unique
   passwordHash String
-  role         String  @default("USER") // ADMIN, USER (Legacy)
+  role         String  @default("USER") // ADMIN, USER (Legacy â€” kept for middleware compatibility)
+
+  // â”€â”€â”€ Hierarchy Role â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // HQ_ADMIN | REGIONAL_ADMIN | DISTRICT_ADMIN | ZONAL_ADMIN | CHURCH_ADMIN | CELL_LEADER | MEMBER_PORTAL
+  unitRole String? @default("CHURCH_ADMIN")
 
   roleId   String?
   userRole Role?   @relation(fields: [roleId], references: [id])
 
   tenantId String?
   tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  passwordResetToken PasswordResetToken?
 
   createdAt DateTime @default(now())
 }
@@ -192,8 +253,10 @@ model Member {
   anniversary    DateTime?
   avatar         String?
   previousChurch String?
+  memberCardUrl  String? // URL to generated digital membership card
 
   status   String   @default("VISITOR") // VISITOR, MEMBER, REGULAR, ARCHIVED
+  role     String   @default("MEMBER") // MEMBER, WORKER, LEADER, PASTOR
   joinedAt DateTime @default(now())
 
   // Family & Household
@@ -201,6 +264,12 @@ model Member {
   household       Household? @relation(fields: [householdId], references: [id])
   isHouseholdHead Boolean    @default(false)
   isVIP           Boolean    @default(false) // For Pastors/Leaders to exclude from attrition/risk logic
+
+  // â”€â”€â”€ Discipleship Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  waterBaptismDate      DateTime?
+  holyGhostBaptismDate  DateTime?
+  foundationSchoolDate  DateTime? // Date completed Foundation School
+  foundationSchoolBatch String?   // e.g. "2024 Q1 Batch"
 
   // Relations
   departmentMembers DepartmentMember[]
@@ -220,11 +289,14 @@ model Member {
   notifications       Notification[]
   readingPlanProgress MemberReadingPlanProgress[]
   communicationLogs   CommunicationRecord[]
+  trainingEnrollments TrainingEnrollment[]
 
   // Recurring Giving
   isRecurring       Boolean @default(false)
   recurringInterval String? // "WEEKLY", "MONTHLY"
   recurringDay      Int? // Day of week (0-6) or Day of month (1-31)
+
+  onboardingTokens OnboardingToken[]
 
   tenantId String?
   tenant   Tenant? @relation(fields: [tenantId], references: [id])
@@ -440,6 +512,11 @@ model Transaction {
   date          DateTime @default(now())
   description   String?
 
+  // â”€â”€â”€ Remittance Tracking â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  remittedToParent Boolean   @default(false)
+  remittanceDate   DateTime?
+  remittanceRef    String?
+
   memberId String?
   member   Member? @relation(fields: [memberId], references: [id])
 
@@ -572,6 +649,15 @@ model Settings {
   smtpPass       String?
   fromEmail      String?
   fromName       String?
+
+  // Onboarding Links
+  appDownloadUrl    String? // Link to download the church app (PWA or Play Store)
+  whatsappGroupLink String? // Main church WhatsApp community link
+  
+  // Role-based group links
+  leadersGroupLink  String?
+  workersGroupLink  String?
+  pastorsGroupLink  String?
 
   tenantId String? @unique
   tenant   Tenant? @relation(fields: [tenantId], references: [id])
@@ -903,4 +989,162 @@ model Notification {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model OnboardingToken {
+  id        String   @id @default(uuid())
+  token     String   @unique @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  tenantId  String
+  used      Boolean  @default(false)
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+}
+
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// PHASE 3: GLOBAL ACCOUNTABILITY ARCHITECTURE â€” NEW MODELS
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+// Foundation School & Training Tracking
+model TrainingCourse {
+  id          String  @id @default(uuid())
+  name        String  // "Foundation School", "Workers Class", "Leadership Training"
+  description String?
+  isRequired  Boolean @default(false) // If true, all members should complete this
+  durationDays Int    @default(0)      // Expected duration in days
+
+  enrollments TrainingEnrollment[]
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TrainingEnrollment {
+  id          String  @id @default(uuid())
+  status      String  @default("ENROLLED") // ENROLLED, COMPLETED, DROPPED
+  grade       String? // Optional pass/fail or score
+  notes       String?
+
+  startedAt   DateTime  @default(now())
+  completedAt DateTime?
+
+  memberId String
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  courseId String
+  course   TrainingCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  tenantId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([memberId, courseId])
+}
+
+// Church Assets (Properties, Vehicles, Equipment)
+model Asset {
+  id          String   @id @default(uuid())
+  name        String   // e.g. "Main Auditorium", "Toyota Bus"
+  type        String   @default("PROPERTY") // PROPERTY, VEHICLE, EQUIPMENT, OTHER
+  description String?
+  serialNumber String?
+  value       Decimal  @default(0)
+  condition   String   @default("GOOD") // EXCELLENT, GOOD, FAIR, POOR, CONDEMNED
+  location    String?
+  purchasedAt DateTime?
+  imageUrl    String?
+
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Weekly Compliance Red Flags â€” auto-generated by cron
+model ComplianceFlag {
+  id      String @id @default(uuid())
+  weekOf  DateTime // The Sunday of the flagged week
+  type    String   // MISSING_ATTENDANCE, MISSING_FINANCE, MISSING_REPORT
+  status  String   @default("OPEN") // OPEN, RESOLVED, ESCALATED
+  notes   String?
+
+  resolvedAt  DateTime?
+  escalatedAt DateTime?
+
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, weekOf, type]) // One flag per church per week per type
+}
+
+// HQ-Governed Remittance Rules
+// e.g. "30% of TITHE goes to parent", "10% of OFFERING goes to parent"
+model RemittanceRule {
+  id              String  @id @default(uuid())
+  transactionType String  // TITHE, OFFERING, SEED_FAITH, etc.
+  percentage      Float   // e.g. 30.0 for 30%
+  isActive        Boolean @default(true)
+  description     String?
+
+  // The unit that OWNS this rule (typically HQ or Region)
+  tenantId String?
+  tenant   Tenant? @relation(fields: [tenantId], references: [id])
+
+  // The level this rule applies to (cascades down)
+  appliesTo String @default("LOCAL_CHURCH") // HQ, REGION, DISTRICT, ZONE, LOCAL_CHURCH
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, transactionType])
+}
+
+// One Invoice per billing cycle payment
+model Invoice {
+  id          String  @id @default(uuid())
+  tenantId    String
+  tenant      Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  planId      String
+  plan        Plan    @relation(fields: [planId], references: [id])
+
+  subscriptionId String
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  amount      Decimal @default(0)
+  currency    String  @default("NGN")
+  description String?
+
+  // PENDING | PAID | FAILED | VOIDED
+  status      String  @default("PENDING")
+
+  dueDate     DateTime
+  paidAt      DateTime?
+
+  // Payment gateway reference (Paystack trxref, Flutterwave txRef, etc.)
+  reference   String?  @unique
+  receiptUrl  String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Password Reset Token (for /forgot-password flow)
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }

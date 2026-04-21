@@ -49,7 +49,7 @@ export default function RosterPage() {
 
     return (
         <div className="max-w-md mx-auto min-h-screen bg-[#020617] text-slate-200 p-6 pb-24">
-            <Link href="/app" className="flex items-center gap-2 text-indigo-400 mb-8">
+            <Link href="/app" className="flex items-center gap-2 text-primary mb-8">
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back to Today</span>
             </Link>
@@ -63,7 +63,7 @@ export default function RosterPage() {
                 <div className="space-y-4">
                     {loading ? (
                         <div className="text-center py-12">
-                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-indigo-500" />
+                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                         </div>
                     ) : assignments.length === 0 ? (
                         <div className="text-center py-12 opacity-50">
@@ -89,7 +89,7 @@ export default function RosterPage() {
 
                                 <div className="flex items-center gap-4">
                                     <div className="h-14 w-14 bg-slate-950 border border-slate-800 rounded-2xl flex flex-col items-center justify-center">
-                                        <span className="text-[10px] font-bold text-indigo-400 uppercase">
+                                        <span className="text-[10px] font-bold text-primary uppercase">
                                             {r.event?.date ? format(new Date(r.event.date), "MMM") : "—"}
                                         </span>
                                         <span className="text-xl font-bold text-white leading-none">
@@ -115,7 +115,7 @@ export default function RosterPage() {
                                         <>
                                             <button
                                                 onClick={() => handleAction(r.id, "CONFIRMED")}
-                                                className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl active:scale-95 transition-all"
+                                                className="flex-1 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold rounded-xl active:scale-95 transition-all"
                                             >
                                                 Confirm
                                             </button>

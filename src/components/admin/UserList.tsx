@@ -70,11 +70,11 @@ export function UserList({ users }: UserListProps) {
                             <TableRow key={user.id} className="hover:bg-slate-50/50">
                                 <TableCell>
                                     <div className="flex items-center gap-3">
-                                        <div className="h-9 w-9 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+                                        <div className="h-9 w-9 rounded-full bg-indigo-50 border border-indigo-100 flex items-center justify-center text-primary">
                                             <UserIcon className="w-4 h-4" />
                                         </div>
                                         <div className="flex flex-col">
-                                            <span className="font-medium text-slate-900">{user.name || "Unnamed"}</span>
+                                            <span className="font-medium text-foreground">{user.name || "Unnamed"}</span>
                                             <span className="text-xs text-slate-500">{user.email}</span>
                                         </div>
                                     </div>
@@ -82,7 +82,7 @@ export function UserList({ users }: UserListProps) {
                                 <TableCell>
                                     <div className="flex items-center gap-2">
                                         {user.userRole ? (
-                                            <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 border-indigo-100">
+                                            <Badge variant="secondary" className="bg-indigo-50 text-primary border-indigo-100">
                                                 <Shield className="w-3 h-3 mr-1" />
                                                 {user.userRole.name}
                                             </Badge>
@@ -130,7 +130,7 @@ export function UserList({ users }: UserListProps) {
                                                 <AlertDialogCancel>Cancel</AlertDialogCancel>
                                                 <AlertDialogAction
                                                     onClick={() => handleDelete(user.id)}
-                                                    className="bg-red-600 hover:bg-red-700"
+                                                    className="bg-red-600 hover:bg-red-700 text-white"
                                                 >
                                                     Remove User
                                                 </AlertDialogAction>

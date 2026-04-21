@@ -51,7 +51,7 @@ export default function AdminFundsPage() {
                 </div>
                 <button
                     onClick={() => setIsCreateOpen(true)}
-                    className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-900/20 active:scale-95"
+                    className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-xl font-bold transition-all shadow-lg shadow-indigo-900/20 active:scale-95"
                 >
                     <Plus className="w-5 h-5" />
                     Create New Fund
@@ -64,7 +64,7 @@ export default function AdminFundsPage() {
                     title="Active Funds"
                     value={funds.length.toString()}
                     trend="+2 this month"
-                    icon={<PieChart className="w-5 h-5 text-indigo-400" />}
+                    icon={<PieChart className="w-5 h-5 text-primary" />}
                 />
                 <StatCard
                     title="Total Earmarked"
@@ -123,7 +123,7 @@ export default function AdminFundsPage() {
                                     <div className="space-y-3">
                                         <div className="flex justify-between text-xs font-bold">
                                             <span className="text-slate-500">Goal Completion</span>
-                                            <span className="text-indigo-400">{Math.round((fund.currentAmount / fund.targetAmount) * 100)}%</span>
+                                            <span className="text-primary">{Math.round((fund.currentAmount / fund.targetAmount) * 100)}%</span>
                                         </div>
                                         <div className="h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
                                             <div
@@ -148,7 +148,7 @@ export default function AdminFundsPage() {
                             <div className="space-y-2">
                                 <label className="text-xs font-black uppercase tracking-widest text-slate-500">Fund Name</label>
                                 <input
-                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-indigo-600 outline-none"
+                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-primary outline-none"
                                     placeholder="e.g. Building Expansion Project"
                                     value={formData.name}
                                     onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -158,7 +158,7 @@ export default function AdminFundsPage() {
                             <div className="space-y-2">
                                 <label className="text-xs font-black uppercase tracking-widest text-slate-500">Description</label>
                                 <textarea
-                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-indigo-600 outline-none h-32 resize-none"
+                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-primary outline-none h-32 resize-none"
                                     placeholder="Briefly describe what this fund is for..."
                                     value={formData.description}
                                     onChange={e => setFormData({ ...formData, description: e.target.value })}
@@ -168,7 +168,7 @@ export default function AdminFundsPage() {
                                 <label className="text-xs font-black uppercase tracking-widest text-slate-500">Target Amount ($)</label>
                                 <input
                                     type="number"
-                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-indigo-600 outline-none"
+                                    className="w-full bg-slate-800 border-none rounded-2xl p-4 text-white focus:ring-2 focus:ring-primary outline-none"
                                     placeholder="Leave as 0 for no target"
                                     value={formData.targetAmount}
                                     onChange={e => setFormData({ ...formData, targetAmount: parseFloat(e.target.value) })}
@@ -184,7 +184,7 @@ export default function AdminFundsPage() {
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 py-4 rounded-2xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-xl shadow-indigo-900/20 transition-all"
+                                    className="flex-1 py-4 rounded-2xl font-bold text-primary-foreground bg-primary hover:bg-primary/90 shadow-xl shadow-indigo-900/20 transition-all"
                                 >
                                     Create Fund
                                 </button>

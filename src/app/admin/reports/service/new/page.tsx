@@ -342,7 +342,7 @@ export default function NewServiceReportPage() {
                         <Button type="button" variant="ghost" onClick={() => router.back()}>
                             Cancel
                         </Button>
-                        <Button type="submit" disabled={loading} className="min-w-[140px] bg-indigo-600 hover:bg-indigo-700">
+                        <Button type="submit" disabled={loading} className="min-w-[140px] bg-primary hover:bg-primary/90 text-primary-foreground">
                             {loading ? <Loader2 className="animate-spin mr-2 h-4 w-4" /> : <Save className="mr-2 h-4 w-4" />}
                             Save Report
                         </Button>

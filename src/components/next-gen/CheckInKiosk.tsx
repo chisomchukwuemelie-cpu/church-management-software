@@ -123,7 +123,7 @@ export default function CheckInKiosk({ eventId, onCheckIn }: CheckInKioskProps) 
                 <p className="text-emerald-700 text-lg">{checkedInChild.firstName} is now checked in.</p>
                 <div className="mt-6 p-4 bg-white rounded-xl border border-emerald-100 inline-block shadow-sm">
                     <p className="text-xs uppercase tracking-wider text-slate-500 font-bold">Security Code</p>
-                    <p className="text-3xl font-mono font-bold text-slate-900 mt-1">
+                    <p className="text-3xl font-mono font-bold text-foreground mt-1">
                         {checkedInChild?.firstName?.[0] || "A"}{checkedInChild?.lastName?.[0] || "B"}-{Math.floor(100 + Math.random() * 900)}
                     </p>
                 </div>
@@ -158,7 +158,7 @@ export default function CheckInKiosk({ eventId, onCheckIn }: CheckInKioskProps) 
             {mode === "SCAN" ? (
                 <div className="p-6 text-center">
                     <div className="mb-4">
-                        <h3 className="font-bold text-slate-900">Scan Member QR</h3>
+                        <h3 className="font-bold text-foreground">Scan Member QR</h3>
                         <p className="text-sm text-slate-500">Present the QR code from the Member App</p>
                     </div>
                     <div id="reader" className="w-full max-w-sm mx-auto overflow-hidden rounded-xl border-2 border-slate-200 bg-black"></div>
@@ -171,7 +171,7 @@ export default function CheckInKiosk({ eventId, onCheckIn }: CheckInKioskProps) 
                             value={query}
                             onChange={e => handleSearch(e.target.value)}
                             placeholder="Start typing name..."
-                            className="w-full text-lg px-4 py-4 pl-12 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors"
+                            className="w-full text-lg px-4 py-4 pl-12 bg-slate-50 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-primary transition-colors"
                         />
                         <div className="absolute left-4 top-1/2 -translate-y-1/2">
                             {isSearching ? <Loader2 className="w-6 h-6 animate-spin text-slate-400" /> : <Search className="w-6 h-6 text-slate-400" />}
@@ -193,11 +193,11 @@ export default function CheckInKiosk({ eventId, onCheckIn }: CheckInKioskProps) 
                                 className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-100 hover:border-indigo-500 hover:bg-indigo-50 transition-all group text-left"
                             >
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                                    <div className="w-10 h-10 rounded-full bg-indigo-100 text-primary flex items-center justify-center font-bold text-sm">
                                         {child.firstName[0]}{child.lastName[0]}
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-slate-900 group-hover:text-indigo-700">{child.firstName} {child.lastName}</h4>
+                                        <h4 className="font-bold text-foreground group-hover:text-indigo-700">{child.firstName} {child.lastName}</h4>
                                         <p className="text-xs text-slate-500">
                                             {child.household ? `Household: ${child.household.name}` : "No Household"}
                                         </p>

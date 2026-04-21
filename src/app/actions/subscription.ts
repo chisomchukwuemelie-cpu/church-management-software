@@ -46,7 +46,7 @@ export async function createCheckoutSession(planId: string, gateway: PaymentGate
             planName: plan.name,
         };
 
-        return await initiatePayment(gateway, email, plan.price, metadata);
+        return await initiatePayment(gateway, email, Number(plan.price), metadata);
     });
 }
 

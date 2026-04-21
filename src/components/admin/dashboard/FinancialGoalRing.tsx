@@ -35,7 +35,7 @@ export default function FinancialGoalRing({ currentIncome, targetIncome }: { cur
                         strokeWidth="12"
                         fill="transparent"
                         strokeDasharray={circumference}
-                        className="text-indigo-500 drop-shadow-[0_0_12px_rgba(99,102,241,0.5)]"
+                        className="text-primary drop-shadow-[0_0_12px_rgba(99,102,241,0.5)]"
                         strokeLinecap="round"
                     />
                 </svg>
@@ -48,12 +48,12 @@ export default function FinancialGoalRing({ currentIncome, targetIncome }: { cur
             </div>
 
             <div className="mt-8 text-center space-y-1">
-                <div className="flex items-center justify-center gap-2 text-indigo-400 mb-2">
+                <div className="flex items-center justify-center gap-2 text-primary mb-2">
                     <TrendingUp className="w-4 h-4" />
                     <span className="text-[10px] font-black uppercase tracking-[0.2em]">Stewardship Growth</span>
                 </div>
                 <p className="text-2xl font-black text-white italic uppercase tracking-tighter">
-                    ${currentIncome.toLocaleString()} / <span className="text-slate-500 text-lg">${targetIncome.toLocaleString()}</span>
+                    ₦{currentIncome.toLocaleString()} / <span className="text-slate-500 text-lg">₦{targetIncome.toLocaleString()}</span>
                 </p>
                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Monthly Target Fulfillment</p>
             </div>

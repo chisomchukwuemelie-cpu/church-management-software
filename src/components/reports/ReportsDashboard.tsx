@@ -206,7 +206,7 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                 <div className="bg-white border rounded-xl p-6 shadow-sm">
                                     <div className="flex justify-between items-start mb-4">
                                         <h3 className="font-semibold text-slate-700 flex items-center gap-2"><Users className="w-4 h-4" /> Attendance</h3>
-                                        <span className="text-2xl font-bold text-slate-900">{kpis.attendance.avgWeekly}</span>
+                                        <span className="text-2xl font-bold text-foreground">{kpis.attendance.avgWeekly}</span>
                                     </div>
                                     <div className="space-y-2">
                                         <div className="flex justify-between text-xs text-slate-500">
@@ -215,7 +215,7 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                             <span>C: {kpis.attendance.breakdown.children}</span>
                                         </div>
                                         <div className="flex h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                            <div className="bg-blue-500" style={{ width: `${(kpis.attendance.breakdown.men / kpis.attendance.avgWeekly) * 100}%` }} />
+                                            <div className="bg-blue-500 text-white" style={{ width: `${(kpis.attendance.breakdown.men / kpis.attendance.avgWeekly) * 100}%` }} />
                                             <div className="bg-pink-500" style={{ width: `${(kpis.attendance.breakdown.women / kpis.attendance.avgWeekly) * 100}%` }} />
                                             <div className="bg-amber-400" style={{ width: `${(kpis.attendance.breakdown.children / kpis.attendance.avgWeekly) * 100}%` }} />
                                         </div>
@@ -246,11 +246,11 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                 <div className="bg-white border rounded-xl p-6 shadow-sm">
                                     <div className="flex justify-between items-start mb-4">
                                         <h3 className="font-semibold text-slate-700 flex items-center gap-2"><Leaf className="w-4 h-4" /> Growth</h3>
-                                        <span className="text-xl font-bold text-slate-900">{kpis.spiritualGrowth.workersRatio}%</span>
+                                        <span className="text-xl font-bold text-foreground">{kpis.spiritualGrowth.workersRatio}%</span>
                                     </div>
                                     <p className="text-xs text-slate-500 mb-2">Workforce Ratio</p>
                                     <div className="w-full bg-slate-100 rounded-full h-1.5">
-                                        <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${kpis.spiritualGrowth.workersRatio}%` }} />
+                                        <div className="bg-emerald-500 h-1.5 rounded-full text-white" style={{ width: `${kpis.spiritualGrowth.workersRatio}%` }} />
                                     </div>
                                 </div>
 
@@ -261,12 +261,12 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                     </div>
                                     <div className="flex justify-between items-center text-center">
                                         <div>
-                                            <div className="text-2xl font-bold text-slate-900">{kpis.evangelism.firstTimers}</div>
+                                            <div className="text-2xl font-bold text-foreground">{kpis.evangelism.firstTimers}</div>
                                             <div className="text-xs text-slate-500">Visitors</div>
                                         </div>
                                         <div className="h-8 w-px bg-slate-200" />
                                         <div>
-                                            <div className="text-2xl font-bold text-slate-900">{kpis.evangelism.converts}</div>
+                                            <div className="text-2xl font-bold text-foreground">{kpis.evangelism.converts}</div>
                                             <div className="text-xs text-slate-500">Saved</div>
                                         </div>
                                     </div>
@@ -276,10 +276,10 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                 <div className="bg-white border rounded-xl p-6 shadow-sm">
                                     <div className="flex justify-between items-start mb-4">
                                         <h3 className="font-semibold text-slate-700 flex items-center gap-2"><Award className="w-4 h-4" /> Leadership</h3>
-                                        <span className="text-xl font-bold text-slate-900">{kpis.leadership.leaderToMemberRatio}</span>
+                                        <span className="text-xl font-bold text-foreground">{kpis.leadership.leaderToMemberRatio}</span>
                                     </div>
                                     <div className="text-sm text-slate-500">
-                                        <span className="font-semibold text-slate-900">{kpis.leadership.totalLeaders}</span> Active Leaders
+                                        <span className="font-semibold text-foreground">{kpis.leadership.totalLeaders}</span> Active Leaders
                                     </div>
                                     <p className="text-xs text-slate-400 mt-1">Target Ratio: 1:10</p>
                                 </div>
@@ -302,7 +302,7 @@ export default function ReportsDashboard({ growthData, visitorData, kpiData: ini
                                     <div className="flex justify-between items-start mb-4">
                                         <h3 className="font-semibold text-slate-700 flex items-center gap-2"><Activity className="w-4 h-4" /> Ministry</h3>
                                         <div className="flex items-center gap-1">
-                                            <span className="text-xl font-bold text-slate-900">{kpis.ministry.feedbackScore}</span>
+                                            <span className="text-xl font-bold text-foreground">{kpis.ministry.feedbackScore}</span>
                                             <span className="text-xs text-slate-400">/5.0</span>
                                         </div>
                                     </div>

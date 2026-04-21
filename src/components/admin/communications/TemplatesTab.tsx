@@ -62,7 +62,7 @@ export default function TemplatesTab() {
                 </div>
                 <Button
                     onClick={() => { setSelectedTemplate(null); setIsManagerOpen(true); }}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold gap-2"
                 >
                     <Plus className="w-4 h-4" /> New Template
                 </Button>
@@ -89,7 +89,7 @@ export default function TemplatesTab() {
                                             {getIcon(t.category)}
                                         </div>
                                         <div>
-                                            <CardTitle className="text-sm font-bold text-slate-800">{t.name}</CardTitle>
+                                            <CardTitle className="text-sm font-bold text-foreground">{t.name}</CardTitle>
                                             <Badge variant="secondary" className="text-[10px] mt-1 h-5">{t.category}</Badge>
                                         </div>
                                     </div>
@@ -102,10 +102,10 @@ export default function TemplatesTab() {
                                 </div>
                             </CardContent>
                             <CardFooter className="pt-0 flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-indigo-600" onClick={() => handleCopy(t.body)}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-primary/80" onClick={() => handleCopy(t.body)}>
                                     <Copy className="w-4 h-4" />
                                 </Button>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-indigo-600" onClick={() => { setSelectedTemplate(t); setIsManagerOpen(true); }}>
+                                <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-primary/80" onClick={() => { setSelectedTemplate(t); setIsManagerOpen(true); }}>
                                     <Edit2 className="w-4 h-4" />
                                 </Button>
                             </CardFooter>

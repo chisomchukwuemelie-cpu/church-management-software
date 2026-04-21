@@ -81,23 +81,23 @@ export function CommandPalette() {
               <CommandEmpty className="py-6 text-center text-sm text-slate-500">No results found.</CommandEmpty>
 
               <CommandGroup heading="Navigation" className="text-xs font-medium text-slate-500 px-2 py-1.5">
-                <CommandItem onSelect={() => runCommand(() => router.push("/"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem onSelect={() => runCommand(() => router.push("/"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
                 </CommandItem>
-                <CommandItem onSelect={() => runCommand(() => router.push("/people"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem onSelect={() => runCommand(() => router.push("/people"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <Users className="mr-2 h-4 w-4" />
                   <span>People & Members</span>
                 </CommandItem>
-                <CommandItem onSelect={() => runCommand(() => router.push("/finance"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem onSelect={() => runCommand(() => router.push("/finance"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <CreditCard className="mr-2 h-4 w-4" />
                   <span>Finance & Giving</span>
                 </CommandItem>
-                <CommandItem onSelect={() => runCommand(() => router.push("/events"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem onSelect={() => runCommand(() => router.push("/events"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <Calendar className="mr-2 h-4 w-4" />
                   <span>Calendar</span>
                 </CommandItem>
-                <CommandItem onSelect={() => runCommand(() => router.push("/media"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem onSelect={() => runCommand(() => router.push("/media"))} className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <Video className="mr-2 h-4 w-4" />
                   <span>Media Center</span>
                 </CommandItem>
@@ -106,12 +106,12 @@ export function CommandPalette() {
               <CommandSeparator className="my-1.5 h-px bg-slate-800" />
 
               <CommandGroup heading="Quick Actions" className="text-xs font-medium text-slate-500 px-2 py-1.5">
-                <CommandItem className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <User className="mr-2 h-4 w-4" />
                   <span>Register New Member</span>
                   <CommandShortcut className="ml-auto text-xs tracking-widest text-slate-500">⌘N</CommandShortcut>
                 </CommandItem>
-                <CommandItem className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-indigo-600/20 hover:text-white cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-white">
+                <CommandItem className="flex items-center gap-2 px-2 py-2 text-sm text-slate-300 rounded-lg hover:bg-primary/90/20 hover:text-primary-foreground cursor-pointer aria-selected:bg-indigo-600/20 aria-selected:text-primary-foreground">
                   <FileText className="mr-2 h-4 w-4" />
                   <span>Create Service Report</span>
                 </CommandItem>

@@ -39,7 +39,7 @@ export default async function UsersPage() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-900">User Management</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground">User Management</h1>
                     <p className="text-slate-500 mt-1">
                         Manage staff access and their assigned roles.
                     </p>
@@ -48,7 +48,7 @@ export default async function UsersPage() {
                 <Protect permission="settings.manage">
                     <Dialog>
                         <DialogTrigger asChild>
-                            <Button className="gap-2 bg-indigo-600 hover:bg-indigo-700 shadow-sm shadow-indigo-500/20">
+                            <Button className="gap-2 bg-primary hover:bg-primary/90 shadow-sm shadow-indigo-500/20 text-primary-foreground">
                                 <Plus className="w-4 h-4" />
                                 Add New User
                             </Button>

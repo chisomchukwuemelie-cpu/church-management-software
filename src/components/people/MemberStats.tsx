@@ -76,7 +76,7 @@ function StatCard({ icon: Icon, label, value, color = "text-slate-600", bg = "bg
             </div>
             <div>
                 <p className="text-sm font-medium text-slate-500">{label}</p>
-                <p className="text-2xl font-bold text-slate-900 tracking-tight">{value}</p>
+                <p className="text-2xl font-bold text-foreground tracking-tight">{value}</p>
                 {subtext && <p className="text-xs text-slate-400 mt-0.5">{subtext}</p>}
             </div>
         </div>

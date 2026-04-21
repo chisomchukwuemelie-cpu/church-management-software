@@ -41,7 +41,7 @@ export default function ChurchHealthDashboard({ data, currency = "USD" }: Church
                     <div className="flex items-center gap-4 bg-white/10 backdrop-blur-sm p-3 rounded-2xl w-fit">
                         <div className="flex -space-x-2">
                             {[1, 2, 3].map(i => (
-                                <div key={i} className="w-8 h-8 rounded-full bg-slate-300 border-2 border-indigo-600 block" />
+                                <div key={i} className="w-8 h-8 rounded-full bg-slate-300 border-2 border-primary block" />
                             ))}
                         </div>
                         <div className="text-xs font-medium text-indigo-100">
@@ -60,7 +60,7 @@ export default function ChurchHealthDashboard({ data, currency = "USD" }: Church
                 <div className="relative z-10">
                     <p className="text-slate-500 text-sm font-bold uppercase tracking-wider mb-2">Overall Health Score</p>
                     <div className="flex items-end gap-2">
-                        <span className="text-6xl font-extrabold text-slate-900 tracking-tighter">{data.score}</span>
+                        <span className="text-6xl font-extrabold text-foreground tracking-tighter">{data.score}</span>
                         <span className="text-xl font-bold text-slate-400 mb-2">/100</span>
                     </div>
                 </div>
@@ -79,7 +79,7 @@ export default function ChurchHealthDashboard({ data, currency = "USD" }: Church
                 <Link href="/admin/reports" className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-indigo-200 hover:shadow-md transition-all cursor-pointer">
                     <div>
                         <p className="text-slate-400 text-xs font-bold uppercase">Weekly Attendance</p>
-                        <p className="text-2xl font-bold text-slate-900">{data.metrics.attendance.last}</p>
+                        <p className="text-2xl font-bold text-foreground">{data.metrics.attendance.last}</p>
                     </div>
                     <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Users className="w-5 h-5" />
@@ -89,7 +89,7 @@ export default function ChurchHealthDashboard({ data, currency = "USD" }: Church
                 <Link href="/admin/finance" className="flex-1 bg-white border border-slate-200 p-5 rounded-2xl shadow-sm flex items-center justify-between group hover:border-emerald-200 hover:shadow-md transition-all cursor-pointer">
                     <div>
                         <p className="text-slate-400 text-xs font-bold uppercase">Monthly Giving</p>
-                        <p className="text-2xl font-bold text-slate-900">{currency === "NGN" ? "₦" : "$"}{data.metrics.finance.monthly.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-foreground">{currency === "NGN" ? "₦" : "$"}{data.metrics.finance.monthly.toLocaleString()}</p>
                     </div>
                     <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Wallet className="w-5 h-5" />

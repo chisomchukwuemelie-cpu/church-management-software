@@ -60,14 +60,14 @@ export function OnboardingTour() {
 
     return (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
-            <div className="bg-[#1e293b] border border-indigo-500/30 w-[90%] max-w-sm rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+            <div className="bg-[#1e293b] border border-primary/30 w-[90%] max-w-sm rounded-3xl p-6 shadow-2xl relative overflow-hidden">
                 {/* Background Glow */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-3xl -mr-10 -mt-10" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -mr-10 -mt-10 text-primary-foreground" />
 
                 {/* Progress Indicators */}
                 <div className="flex gap-1 mb-6">
                     {STEPS.map((_, i) => (
-                        <div key={i} className={cn("h-1 rounded-full flex-1 transition-all", i <= currentStep ? "bg-indigo-500" : "bg-slate-700")} />
+                        <div key={i} className={cn("h-1 rounded-full flex-1 transition-all", i <= currentStep ? "bg-primary" : "bg-slate-700")} />
                     ))}
                 </div>
 
@@ -84,7 +84,7 @@ export function OnboardingTour() {
                     </button>
                     <button
                         onClick={handleNext}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/20 active:scale-95 transition-all"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-3 rounded-xl font-bold text-sm flex items-center gap-2 shadow-lg shadow-indigo-500/20 active:scale-95 transition-all"
                     >
                         {isLast ? "Get Started" : "Next"}
                         {isLast ? <Check className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}

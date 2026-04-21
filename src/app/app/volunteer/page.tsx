@@ -51,7 +51,7 @@ export default function VolunteerPortal() {
                     </Link>
                     <h1 className="text-2xl font-black tracking-tight">VOLUNTEER HUB</h1>
                 </div>
-                <div className="bg-emerald-500/10 text-emerald-500 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-500/20">
+                <div className="bg-emerald-500/10 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-500/20 text-white">
                     Active Server
                 </div>
             </div>
@@ -77,7 +77,7 @@ export default function VolunteerPortal() {
 
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 gap-4">
-                            <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                            <Loader2 className="w-8 h-8 animate-spin text-primary" />
                             <p className="text-slate-500 text-xs font-black uppercase tracking-widest">Optimizing Schedule</p>
                         </div>
                     ) : assignments.length > 0 ? (
@@ -95,10 +95,10 @@ export default function VolunteerPortal() {
                                                 </span>
                                             </div>
                                             <h4 className="text-lg font-black text-white">{assignment.event.name}</h4>
-                                            <p className="text-indigo-400 text-xs font-bold uppercase tracking-wider">{assignment.role}</p>
+                                            <p className="text-primary text-xs font-bold uppercase tracking-wider">{assignment.role}</p>
                                         </div>
                                         <div className="p-3 bg-white/5 rounded-2xl">
-                                            <Zap className="w-5 h-5 text-indigo-400" />
+                                            <Zap className="w-5 h-5 text-primary" />
                                         </div>
                                     </div>
 
@@ -130,7 +130,7 @@ export default function VolunteerPortal() {
                                             </button>
                                             <button
                                                 onClick={() => handleStatusUpdate(assignment.id, 'DECLINED')}
-                                                className="px-6 py-4 bg-white/5 text-slate-400 rounded-2xl font-black text-xs flex items-center justify-center gap-2 hover:bg-rose-600/20 hover:text-rose-400 transition-all border border-white/5"
+                                                className="px-6 py-4 bg-white/5 rounded-2xl font-black text-xs flex items-center justify-center gap-2 hover:bg-rose-600/20 hover:text-rose-400 transition-all border border-white/5 text-white"
                                             >
                                                 <XCircle className="w-4 h-4" />
                                                 DECLINE
@@ -139,7 +139,7 @@ export default function VolunteerPortal() {
                                     )}
 
                                     {assignment.status === 'CONFIRMED' && (
-                                        <div className="flex items-center justify-center py-2 bg-emerald-500/10 rounded-xl border border-emerald-500/20">
+                                        <div className="flex items-center justify-center py-2 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-white">
                                             <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest flex items-center gap-2">
                                                 <CheckCircle2 className="w-3 h-3" />
                                                 You're scheduled to serve!
@@ -151,12 +151,12 @@ export default function VolunteerPortal() {
                         </div>
                     ) : (
                         <div className="p-12 bg-slate-900/40 rounded-[2.5rem] border border-dashed border-white/10 text-center space-y-4">
-                            <AlertCircle className="w-12 h-12 text-slate-800 mx-auto" />
+                            <AlertCircle className="w-12 h-12 text-foreground mx-auto" />
                             <div>
                                 <h4 className="text-lg font-bold text-slate-300">No Assignments</h4>
                                 <p className="text-slate-500 text-sm mt-2">You don't have any upcoming serving assignments yet.</p>
                             </div>
-                            <button className="px-6 py-3 bg-white text-slate-900 rounded-full text-xs font-black uppercase tracking-wider">Browse Roles</button>
+                            <button className="px-6 py-3 bg-white text-foreground rounded-full text-xs font-black uppercase tracking-wider">Browse Roles</button>
                         </div>
                     )}
                 </div>
@@ -167,8 +167,8 @@ export default function VolunteerPortal() {
                         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Hours Served</p>
                         <p className="text-2xl font-black text-white">48.5h</p>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center">
-                        <Zap className="w-6 h-6 text-indigo-400" />
+                    <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary-foreground">
+                        <Zap className="w-6 h-6 text-primary" />
                     </div>
                 </div>
             </div>

@@ -8,13 +8,22 @@ import { toast } from "sonner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
+import dynamic from 'next/dynamic';
+
+const ClientPaystackButton = dynamic(() => import('@/components/app/ClientPaystackButton'), {
+    ssr: false,
+    loading: () => <button disabled className="w-full bg-slate-800 p-6 rounded-[2rem] text-slate-500 flex items-center justify-center gap-4 text-xl">Loading Secure Gateway...</button>
+});
 
 import { getMemberTransactions, getMemberFinancialSummary } from "@/app/actions/finance";
 import { getAvailableFunds, submitOneTimeGift, setupRecurringGiving, getGivingStatementData } from "@/app/actions/giving";
 import { Transaction, FinancialSummary } from "@/types/hub";
+import { useSession } from "next-auth/react";
 
 export default function GivePage() {
     const router = useRouter();
+    const { data: session } = useSession();
+    const memberEmail = session?.user?.email || "member@rhema.church";
     const [amount, setAmount] = useState("");
     const [selectedFundId, setSelectedFundId] = useState("");
     const [isRecurring, setIsRecurring] = useState(false);
@@ -52,31 +61,30 @@ export default function GivePage() {
         }
     };
 
-    const presets = [10, 20, 50, 100, 500];
+    // Nigerian Naira preset amounts (local scale)
+    const presets = [500, 1000, 2000, 5000, 10000];
 
-    const handleGive = async () => {
-        if (!amount || parseFloat(amount) <= 0) return;
+    const handleGiveSuccess = async (reference: any) => {
         setLoading(true);
-
         try {
             if (isRecurring) {
                 await setupRecurringGiving({
                     amount: parseFloat(amount),
                     interval: recurringInterval,
-                    day: recurringInterval === "WEEKLY" ? 0 : 1, // Default to Sun or 1st
+                    day: recurringInterval === "WEEKLY" ? 0 : 1,
                     fundId: selectedFundId
                 });
             } else {
                 await submitOneTimeGift({
                     amount: parseFloat(amount),
                     fundId: selectedFundId,
-                    paymentMethod: "CARD"
+                    paymentMethod: "PAYSTACK"
                 });
             }
             setStep(3); // Success
             loadData(); // Refresh history
         } catch (error: any) {
-            toast.error(error.message || "Giving failed. Please try again.");
+            toast.error(error.message || "Giving registration failed on our end. Contact admin.");
         } finally {
             setLoading(false);
         }
@@ -128,7 +136,7 @@ export default function GivePage() {
                 }
                 doc.text(format(new Date(tx.date), "MM/dd/yyyy"), margin + 5, y);
                 doc.text(tx.fund?.name || tx.type || "General", margin + 40, y);
-                doc.text(`$${tx.amount.toLocaleString()}`, margin + 140, y);
+                doc.text(`₦${tx.amount.toLocaleString()}`, margin + 140, y);
                 y += 7;
             });
 
@@ -137,7 +145,7 @@ export default function GivePage() {
             y += 10;
             doc.setFontSize(14);
             doc.setFont("helvetica", "bold");
-            doc.text(`Total Contributions: $${data.total.toLocaleString()}`, margin + 100, y);
+            doc.text(`Total Contributions: ₦${data.total.toLocaleString()}`, margin + 100, y);
 
             doc.save(`Giving_Statement_${data.year}.pdf`);
             toast.success("Statement downloaded successfully");
@@ -177,7 +185,7 @@ export default function GivePage() {
                             <button
                                 key={v}
                                 onClick={() => setView(v)}
-                                className={`px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${view === v ? "bg-indigo-600 text-white shadow-xl shadow-indigo-500/20" : "text-slate-500 hover:text-slate-300"}`}
+                                className={`px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all ${view === v ? "bg-primary text-primary-foreground shadow-xl shadow-indigo-500/20" : "text-slate-500 hover:text-slate-300"}`}
                             >
                                 {v}
                             </button>
@@ -199,16 +207,16 @@ export default function GivePage() {
                                 {step === 1 && (
                                     <div className="space-y-10">
                                         <div className="space-y-4">
-                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-indigo-400">Select Amount</label>
+                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-primary">Select Amount</label>
                                             <div className="relative group">
                                                 <div className="absolute inset-y-0 left-6 flex items-center pointer-events-none">
-                                                    <span className="text-4xl font-black text-slate-700 group-focus-within:text-indigo-500 transition-colors">$</span>
+                                                    <span className="text-4xl font-black text-slate-700 group-focus-within:text-indigo-500 transition-colors">₦</span>
                                                 </div>
                                                 <input
                                                     type="number"
                                                     value={amount}
                                                     onChange={(e) => setAmount(e.target.value)}
-                                                    className="w-full bg-slate-900/30 border-2 border-slate-800 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-[2.5rem] text-6xl font-black p-8 pl-16 outline-none transition-all placeholder:text-slate-900 text-white"
+                                                    className="w-full bg-slate-900/30 border-2 border-slate-800 focus:border-primary focus:ring-4 focus:ring-primary/10 rounded-[2.5rem] text-6xl font-black p-8 pl-16 outline-none transition-all placeholder:text-foreground text-white"
                                                     placeholder="0"
                                                 />
                                             </div>
@@ -218,16 +226,16 @@ export default function GivePage() {
                                                     <button
                                                         key={amt}
                                                         onClick={() => setAmount(amt.toString())}
-                                                        className={`px-6 py-3 rounded-2xl font-black text-sm transition-all border-2 ${amount === amt.toString() ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-500/30 scale-105" : "bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white"}`}
+                                                        className={`px-6 py-3 rounded-2xl font-black text-sm transition-all border-2 ${amount === amt.toString() ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-indigo-500/30 scale-105" : "bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700 hover:text-white"}`}
                                                     >
-                                                        ${amt}
+                                                        ₦{amt}
                                                     </button>
                                                 ))}
                                             </div>
                                         </div>
 
                                         <div className="space-y-4">
-                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-indigo-400">Frequency</label>
+                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-primary">Frequency</label>
                                             <div className="grid grid-cols-2 gap-4 p-2 bg-slate-900/50 rounded-3xl border border-slate-800">
                                                 <button
                                                     onClick={() => setIsRecurring(false)}
@@ -238,7 +246,7 @@ export default function GivePage() {
                                                 </button>
                                                 <button
                                                     onClick={() => setIsRecurring(true)}
-                                                    className={`flex items-center justify-center gap-3 py-4 rounded-2xl transition-all ${isRecurring ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/20" : "text-slate-500 hover:text-slate-300"}`}
+                                                    className={`flex items-center justify-center gap-3 py-4 rounded-2xl transition-all ${isRecurring ? "bg-primary text-primary-foreground shadow-lg shadow-indigo-500/20" : "text-slate-500 hover:text-slate-300"}`}
                                                 >
                                                     <Calendar className="w-4 h-4" />
                                                     <span className="font-bold text-sm">Recurring</span>
@@ -255,7 +263,7 @@ export default function GivePage() {
                                                         <button
                                                             key={i}
                                                             onClick={() => setRecurringInterval(i as any)}
-                                                            className={`px-4 py-2 rounded-xl text-[10px] font-black tracking-widest transition-all ${recurringInterval === i ? "bg-indigo-500/20 text-indigo-400 border border-indigo-500/30" : "bg-slate-900 text-slate-500 border border-transparent"}`}
+                                                            className={`px-4 py-2 rounded-xl text-[10px] font-black tracking-widest transition-all ${recurringInterval === i ? "bg-primary/20 text-primary border border-primary/30" : "bg-slate-900 text-slate-500 border border-transparent"}`}
                                                         >
                                                             {i}
                                                         </button>
@@ -278,17 +286,17 @@ export default function GivePage() {
                                 {step === 2 && (
                                     <div className="space-y-10 animate-in slide-in-from-right-8 duration-500">
                                         <div className="space-y-4">
-                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-indigo-400">Select Target Fund</label>
+                                            <label className="text-xs font-black uppercase tracking-[0.2em] text-primary">Select Target Fund</label>
                                             <div className="grid grid-cols-1 gap-4">
                                                 {funds.map((f) => (
                                                     <button
                                                         key={f.id}
                                                         onClick={() => setSelectedFundId(f.id)}
-                                                        className={`p-6 rounded-3xl border-2 text-left transition-all relative overflow-hidden group ${selectedFundId === f.id ? "bg-indigo-900/20 border-indigo-500 shadow-xl" : "bg-slate-900/50 border-slate-800 hover:border-slate-700"}`}
+                                                        className={`p-6 rounded-3xl border-2 text-left transition-all relative overflow-hidden group ${selectedFundId === f.id ? "bg-primary/20 border-primary shadow-xl" : "bg-slate-900/50 border-slate-800 hover:border-slate-700"}`}
                                                     >
                                                         {selectedFundId === f.id && (
                                                             <div className="absolute top-0 right-0 p-4">
-                                                                <CheckCircle className="w-6 h-6 text-indigo-500" />
+                                                                <CheckCircle className="w-6 h-6 text-primary" />
                                                             </div>
                                                         )}
                                                         <h4 className="font-black text-white text-lg mb-1">{f.name}</h4>
@@ -301,7 +309,7 @@ export default function GivePage() {
                                                                 </div>
                                                                 <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
                                                                     <div
-                                                                        className="h-full bg-indigo-500 rounded-full"
+                                                                        className="h-full bg-primary rounded-full text-primary-foreground"
                                                                         style={{ width: `${Math.min(100, (f.currentAmount / f.targetAmount) * 100)}%` }}
                                                                     />
                                                                 </div>
@@ -313,18 +321,16 @@ export default function GivePage() {
                                         </div>
 
                                         <div className="space-y-4">
-                                            <button
-                                                onClick={handleGive}
-                                                disabled={loading}
-                                                className="w-full bg-emerald-600 hover:bg-emerald-500 p-6 rounded-[2rem] font-black text-white shadow-2xl shadow-emerald-900/40 transition-all flex items-center justify-center gap-4 text-xl"
-                                            >
-                                                {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : (
-                                                    <>
-                                                        Confirm ${amount} {isRecurring ? recurringInterval.toLowerCase() : ""} gift
-                                                        <ShieldCheck className="w-6 h-6" />
-                                                    </>
-                                                )}
-                                            </button>
+                                            {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" /> : (
+                                                <ClientPaystackButton 
+                                                    amount={parseFloat(amount) || 0}
+                                                    email={memberEmail}
+                                                    isRecurring={isRecurring}
+                                                    recurringInterval={recurringInterval}
+                                                    onSuccess={handleGiveSuccess}
+                                                    onClose={() => toast.error("Transaction cancelled.")}
+                                                />
+                                            )}
                                             <button onClick={() => setStep(1)} className="w-full text-slate-500 text-sm font-bold hover:text-slate-300 transition-colors uppercase tracking-widest">Modified selection</button>
                                         </div>
                                     </div>
@@ -332,12 +338,12 @@ export default function GivePage() {
 
                                 {step === 3 && (
                                     <div className="text-center py-20 animate-in zoom-in-95 duration-500 bg-slate-900/30 rounded-[3rem] border border-slate-800 border-dashed">
-                                        <div className="w-32 h-32 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border-4 border-emerald-500/20 shadow-2xl shadow-emerald-500/20">
+                                        <div className="w-32 h-32 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8 border-4 border-emerald-500/20 shadow-2xl shadow-emerald-500/20 text-white">
                                             <CheckCircle className="w-16 h-16 text-emerald-500" />
                                         </div>
                                         <h2 className="text-4xl font-black text-white mb-4">Heavenly Impact!</h2>
                                         <p className="text-slate-400 mb-10 text-lg leading-relaxed max-w-[300px] mx-auto">
-                                            Thank you for your seed of <span className="text-white font-black">${amount}</span> {isRecurring ? "recurring" : ""}.
+                                            Thank you for your seed of <span className="text-white font-black">₦{amount}</span> {isRecurring ? "recurring" : ""}.
                                             You are building the future!
                                         </p>
                                         <button
@@ -356,7 +362,7 @@ export default function GivePage() {
                                     <div className="absolute -right-4 -top-4 w-40 h-40 bg-white/10 rounded-full blur-3xl group-hover:scale-110 transition-transform duration-700" />
                                     <h3 className="text-white/70 text-xs font-black uppercase tracking-[0.2em] mb-2">Annual Kingdom Impact</h3>
                                     <div className="flex items-baseline gap-2 mb-6">
-                                        <span className="text-5xl font-black text-white">${summary.totalGiven.toLocaleString()}</span>
+                                        <span className="text-5xl font-black text-white">₦{summary.totalGiven.toLocaleString()}</span>
                                     </div>
                                     <div className="pt-6 border-t border-white/10 flex items-center gap-3">
                                         <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -374,10 +380,10 @@ export default function GivePage() {
                                     <div className="space-y-4">
                                         {[
                                             { icon: <Lock className="w-5 h-5" />, title: "256-bit Encryption", desc: "Your data is secured with industry-standard bank security." },
-                                            { icon: <ShieldCheck className="w-5 h-5" />, title: "Trusted Partners", desc: "Payments processed via Stripe, ensuring global compliance." }
+                                            { icon: <ShieldCheck className="w-5 h-5" />, title: "Trusted Partners", desc: "Payments processed natively via Paystack for African reliability." }
                                         ].map((item, idx) => (
                                             <div key={idx} className="flex gap-4 p-4 rounded-2xl bg-slate-900/50 border border-slate-800 hover:bg-slate-900 transition-colors">
-                                                <div className="p-3 bg-slate-800 rounded-xl text-indigo-400">
+                                                <div className="p-3 bg-slate-800 rounded-xl text-primary">
                                                     {item.icon}
                                                 </div>
                                                 <div>
@@ -403,7 +409,7 @@ export default function GivePage() {
                                 <button
                                     onClick={downloadStatement}
                                     disabled={loading}
-                                    className="text-indigo-400 text-xs font-bold hover:underline disabled:opacity-50"
+                                    className="text-primary text-xs font-bold hover:underline disabled:opacity-50"
                                 >
                                     {loading ? "Generating..." : "Download Annual Statement (PDF)"}
                                 </button>
@@ -423,7 +429,7 @@ export default function GivePage() {
                                     {history.map(tx => (
                                         <div key={tx.id} className="group bg-slate-900/50 border border-slate-800 p-6 rounded-3xl flex items-center justify-between hover:bg-slate-900 hover:border-slate-700 transition-all">
                                             <div className="flex items-center gap-6">
-                                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 ${tx.type === "TITHE" ? "bg-indigo-500/10 text-indigo-400" : "bg-emerald-500/10 text-emerald-400"}`}>
+                                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 ${tx.type === "TITHE" ? "bg-primary/10 text-primary" : "bg-emerald-500/10 text-emerald-400"}`}>
                                                     <Wallet className="w-7 h-7" />
                                                 </div>
                                                 <div>
@@ -434,7 +440,7 @@ export default function GivePage() {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <p className="text-2xl font-black text-white">${tx.amount.toLocaleString()}</p>
+                                                <p className="text-2xl font-black text-white">₦{tx.amount.toLocaleString()}</p>
                                                 <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Confirmed</p>
                                             </div>
                                         </div>

@@ -122,11 +122,11 @@ export default function EditPersonPage() {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <Link href={`/admin/people/${id}`} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 mb-2 transition-colors">
+                        <Link href={`/admin/people/${id}`} className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary/80 mb-2 transition-colors">
                             <ArrowLeft className="w-4 h-4" />
                             Cancel & Back
                         </Link>
-                        <h1 className="text-2xl font-bold text-slate-900">Edit Person</h1>
+                        <h1 className="text-2xl font-bold text-foreground">Edit Person</h1>
                     </div>
                 </div>
 
@@ -136,8 +136,8 @@ export default function EditPersonPage() {
 
                         {/* Identity Section */}
                         <div className="space-y-4">
-                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <User className="w-4 h-4 text-indigo-500" />
+                            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                                <User className="w-4 h-4 text-primary" />
                                 Basic Identity
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -147,7 +147,7 @@ export default function EditPersonPage() {
                                         name="title"
                                         value={formData.title}
                                         onChange={handleChange}
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
                                     >
                                         <option value="">Select...</option>
                                         <option value="Mr">Mr.</option>
@@ -167,7 +167,7 @@ export default function EditPersonPage() {
                                         value={formData.firstName}
                                         onChange={handleChange}
                                         type="text"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:bg-white transition-colors"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -178,7 +178,7 @@ export default function EditPersonPage() {
                                         value={formData.lastName}
                                         onChange={handleChange}
                                         type="text"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:bg-white transition-colors"
                                     />
                                 </div>
                             </div>
@@ -188,8 +188,8 @@ export default function EditPersonPage() {
 
                         {/* Contact Section */}
                         <div className="space-y-4">
-                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <Mail className="w-4 h-4 text-indigo-500" />
+                            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                                <Mail className="w-4 h-4 text-primary" />
                                 Contact Details
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -200,7 +200,7 @@ export default function EditPersonPage() {
                                         value={formData.email}
                                         onChange={handleChange}
                                         type="email"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:bg-white transition-colors"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -210,7 +210,7 @@ export default function EditPersonPage() {
                                         value={formData.phone}
                                         onChange={handleChange}
                                         type="tel"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 focus:bg-white transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary focus:bg-white transition-colors"
                                     />
                                 </div>
                             </div>
@@ -220,8 +220,8 @@ export default function EditPersonPage() {
 
                         {/* Status Section */}
                         <div className="space-y-4">
-                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <Sparkles className="w-4 h-4 text-indigo-500" />
+                            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                                <Sparkles className="w-4 h-4 text-primary" />
                                 Membership Status
                             </h2>
                             <div className="grid grid-cols-2 gap-4">
@@ -232,7 +232,7 @@ export default function EditPersonPage() {
                                         className={cn(
                                             "cursor-pointer p-4 rounded-xl border transition-all text-center",
                                             formData.status === status
-                                                ? "border-indigo-500 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-500/20"
+                                                ? "border-primary bg-indigo-50 text-primary ring-2 ring-primary/20"
                                                 : "border-slate-200 hover:border-indigo-200 hover:bg-slate-50"
                                         )}
                                     >
@@ -248,10 +248,10 @@ export default function EditPersonPage() {
                                         name="isVIP"
                                         checked={(formData as any).isVIP || false}
                                         onChange={(e) => setFormData(prev => ({ ...prev, isVIP: e.target.checked }))}
-                                        className="w-5 h-5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                                        className="w-5 h-5 text-primary rounded border-slate-300 focus:ring-primary"
                                     />
                                     <div>
-                                        <p className="font-bold text-slate-900 text-sm group-hover:text-indigo-700">VIP / Leadership Status</p>
+                                        <p className="font-bold text-foreground text-sm group-hover:text-indigo-700">VIP / Leadership Status</p>
                                         <p className="text-xs text-slate-500">Exclude from attrition risk & retention alerts.</p>
                                     </div>
                                 </label>
@@ -262,8 +262,8 @@ export default function EditPersonPage() {
 
                         {/* Personal Details (Occupation, Marital) */}
                         <div className="space-y-4">
-                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <User className="w-4 h-4 text-indigo-500" />
+                            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                                <User className="w-4 h-4 text-primary" />
                                 Personal Details
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -274,7 +274,7 @@ export default function EditPersonPage() {
                                         value={formData.occupation}
                                         onChange={handleChange}
                                         type="text"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-colors"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -283,7 +283,7 @@ export default function EditPersonPage() {
                                         name="maritalStatus"
                                         value={formData.maritalStatus}
                                         onChange={handleChange}
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
                                     >
                                         <option value="">Select...</option>
                                         <option value="SINGLE">Single</option>
@@ -299,7 +299,7 @@ export default function EditPersonPage() {
                                         value={formData.dob}
                                         onChange={handleChange}
                                         type="date"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-colors"
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -309,7 +309,7 @@ export default function EditPersonPage() {
                                         value={formData.anniversary}
                                         onChange={handleChange}
                                         type="date"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-colors"
                                     />
                                 </div>
                             </div>
@@ -319,8 +319,8 @@ export default function EditPersonPage() {
 
                         {/* Address Section */}
                         <div className="space-y-4">
-                            <h2 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                                <Calendar className="w-4 h-4 text-indigo-500" />
+                            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                                <Calendar className="w-4 h-4 text-primary" />
                                 Residential Address
                             </h2>
                             <div className="space-y-4">
@@ -331,7 +331,7 @@ export default function EditPersonPage() {
                                         value={formData.address}
                                         onChange={handleChange}
                                         type="text"
-                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                        className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-colors"
                                     />
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
@@ -342,7 +342,7 @@ export default function EditPersonPage() {
                                             value={formData.city}
                                             onChange={handleChange}
                                             type="text"
-                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
                                         />
                                     </div>
                                     <div className="space-y-2">
@@ -352,7 +352,7 @@ export default function EditPersonPage() {
                                             value={formData.state}
                                             onChange={handleChange}
                                             type="text"
-                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500"
+                                            className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary"
                                         />
                                     </div>
                                 </div>
@@ -370,7 +370,7 @@ export default function EditPersonPage() {
                                     value={formData.previousChurch}
                                     onChange={handleChange}
                                     type="text"
-                                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-500 transition-colors"
+                                    className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-primary transition-colors"
                                 />
                             </div>
                         </div>
@@ -380,7 +380,7 @@ export default function EditPersonPage() {
                             <button
                                 type="submit"
                                 disabled={isSaving}
-                                className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-lg shadow-indigo-500/20 active:scale-[0.99] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
+                                className="w-full py-4 bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl shadow-lg shadow-indigo-500/20 active:scale-[0.99] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
                             >
                                 {isSaving ? "Saving..." : (
                                     <>

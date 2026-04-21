@@ -18,7 +18,7 @@ export function DonorSegmentationList({ segments }: DonorSegmentationProps) {
 
     const tabs = [
         { id: "pillars", label: "Core Pillars", icon: Crown, color: "text-amber-500", bg: "bg-amber-500/10" },
-        { id: "new", label: "New Believers", icon: Zap, color: "text-indigo-500", bg: "bg-indigo-500/10" },
+        { id: "new", label: "New Believers", icon: Zap, color: "text-primary", bg: "bg-primary/10" },
         { id: "atRisk", label: "Needs Retention", icon: AlertTriangle, color: "text-rose-500", bg: "bg-rose-500/10" },
     ];
 
@@ -27,7 +27,7 @@ export function DonorSegmentationList({ segments }: DonorSegmentationProps) {
     return (
         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
             <div className="p-8 border-b border-slate-100 bg-slate-50/50">
-                <h3 className="text-xl font-bold text-slate-900">Donor Intelligence</h3>
+                <h3 className="text-xl font-bold text-foreground">Donor Intelligence</h3>
                 <p className="text-sm text-slate-500 mt-1">AI-segmented donor base for targeted engagement.</p>
 
                 <div className="flex bg-white p-1 rounded-2xl border border-slate-200 mt-6 shadow-inner">
@@ -39,7 +39,7 @@ export function DonorSegmentationList({ segments }: DonorSegmentationProps) {
                                 "flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs font-black uppercase tracking-widest transition-all",
                                 activeTab === tab.id
                                     ? "bg-slate-900 text-white shadow-lg shadow-black/20 scale-[1.02]"
-                                    : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+                                    : "text-slate-500 hover:text-foreground hover:bg-slate-50"
                             )}
                         >
                             <tab.icon className={cn("w-4 h-4", activeTab === tab.id ? "text-white" : tab.color)} />
@@ -64,8 +64,8 @@ export function DonorSegmentationList({ segments }: DonorSegmentationProps) {
                                         <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-purple-600/20" />
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">{member.name}</h4>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Total Contributed: <span className="text-slate-900">${member.total.toLocaleString()}</span></p>
+                                        <h4 className="font-bold text-foreground group-hover:text-indigo-600 transition-colors">{member.name}</h4>
+                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Total Contributed: <span className="text-foreground">${member.total.toLocaleString()}</span></p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-3">

@@ -48,12 +48,12 @@ export function BottomNav() {
                                 ) : (
                                     <div className={cn(
                                         "w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-300",
-                                        isActive && "bg-indigo-500/10"
+                                        isActive && "bg-primary/10"
                                     )}>
                                         <tab.icon className={cn(
                                             "w-5 h-5 transition-all duration-300",
                                             isActive
-                                                ? "text-indigo-400 drop-shadow-[0_0_8px_rgba(99,102,241,0.8)]"
+                                                ? "text-primary drop-shadow-[0_0_8px_rgba(99,102,241,0.8)]"
                                                 : "text-slate-600 group-hover:text-slate-400"
                                         )} />
                                     </div>
@@ -68,7 +68,7 @@ export function BottomNav() {
                                 </span>
                                 {/* Active dot indicator */}
                                 {isActive && tab.href !== "/app/give" && (
-                                    <div className="absolute -bottom-0.5 w-1 h-1 bg-indigo-500 rounded-full shadow-[0_0_6px_rgba(99,102,241,0.8)]" />
+                                    <div className="absolute -bottom-0.5 w-1 h-1 bg-primary rounded-full shadow-[0_0_6px_rgba(99,102,241,0.8)] text-primary-foreground" />
                                 )}
                             </Link>
                         );

@@ -4,7 +4,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { revalidatePath } from "next/cache";
-import { PERMISSIONS } from "@/lib/permissions";
+// PERMISSIONS constant removed — use canRole() / hasPermission() from @/lib/permissions instead
 
 // --- Types ---
 

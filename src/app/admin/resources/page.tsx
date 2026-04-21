@@ -54,7 +54,7 @@ export default function ResourcesPage() {
         switch (type) {
             case "AUDIOBOOK": return <Headphones className="w-5 h-5 text-purple-500" />;
             case "PDF": return <FileText className="w-5 h-5 text-rose-500" />;
-            default: return <BookOpen className="w-5 h-5 text-indigo-500" />;
+            default: return <BookOpen className="w-5 h-5 text-primary" />;
         }
     };
 
@@ -62,12 +62,12 @@ export default function ResourcesPage() {
         <div className="p-6 max-w-[1600px] mx-auto animate-in fade-in duration-500">
             <div className="flex justify-between items-center mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Bookstore & Resources</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Bookstore & Resources</h1>
                     <p className="text-slate-500">Manage digital and physical materials available to members.</p>
                 </div>
                 <button
                     onClick={() => setIsCreating(true)}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium flex items-center gap-2 transition-all shadow-sm"
+                    className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg font-medium flex items-center gap-2 transition-all shadow-sm"
                 >
                     <Plus className="w-4 h-4" /> Add Resource
                 </button>
@@ -77,20 +77,20 @@ export default function ResourcesPage() {
             {isCreating && (
                 <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 animate-in zoom-in-95 duration-200">
-                        <h2 className="text-xl font-bold text-slate-900 mb-4">Add New Resource</h2>
+                        <h2 className="text-xl font-bold text-foreground mb-4">Add New Resource</h2>
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Title</label>
-                                <input required type="text" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="e.g. Kingdom Principles" />
+                                <input required type="text" value={formData.title} onChange={e => setFormData({ ...formData, title: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="e.g. Kingdom Principles" />
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Author</label>
-                                    <input required type="text" value={formData.author} onChange={e => setFormData({ ...formData, author: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Author Name" />
+                                    <input required type="text" value={formData.author} onChange={e => setFormData({ ...formData, author: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Author Name" />
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-slate-700 mb-1">Type</label>
-                                    <select value={formData.type} onChange={e => setFormData({ ...formData, type: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                                    <select value={formData.type} onChange={e => setFormData({ ...formData, type: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none">
                                         <option value="BOOK">Hardcover/Paperback</option>
                                         <option value="EBOOK">E-Book</option>
                                         <option value="AUDIOBOOK">Audiobook</option>
@@ -101,22 +101,22 @@ export default function ResourcesPage() {
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Description</label>
-                                <textarea rows={2} value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Brief summary..." />
+                                <textarea rows={2} value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="Brief summary..." />
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-slate-700 mb-1">Purchase / Download Link</label>
-                                <input type="url" value={formData.purchaseUrl} onChange={e => setFormData({ ...formData, purchaseUrl: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="https://..." />
+                                <input type="url" value={formData.purchaseUrl} onChange={e => setFormData({ ...formData, purchaseUrl: e.target.value })} className="w-full p-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-primary outline-none" placeholder="https://..." />
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <input type="checkbox" id="isFree" checked={formData.isFree} onChange={e => setFormData({ ...formData, isFree: e.target.checked })} className="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" />
+                                <input type="checkbox" id="isFree" checked={formData.isFree} onChange={e => setFormData({ ...formData, isFree: e.target.checked })} className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary" />
                                 <label htmlFor="isFree" className="text-sm text-slate-700 font-medium">This item is free</label>
                             </div>
 
                             <div className="flex gap-3 mt-6 pt-2">
                                 <button type="button" onClick={() => setIsCreating(false)} className="flex-1 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium">Cancel</button>
-                                <button type="submit" disabled={loading} className="flex-1 py-2 text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg font-medium flex justify-center items-center gap-2">
+                                <button type="submit" disabled={loading} className="flex-1 py-2 text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg font-medium flex justify-center items-center gap-2">
                                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Resource"}
                                 </button>
                             </div>
@@ -149,7 +149,7 @@ export default function ResourcesPage() {
 
                             <div>
                                 <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-100 px-2 py-1 rounded-md">{item.type}</span>
-                                <h3 className="font-bold text-slate-800 text-lg mt-2 line-clamp-1">{item.title}</h3>
+                                <h3 className="font-bold text-foreground text-lg mt-2 line-clamp-1">{item.title}</h3>
                                 <p className="text-sm text-slate-500 font-medium">{item.author}</p>
                             </div>
 
@@ -162,7 +162,7 @@ export default function ResourcesPage() {
                                     {item.isFree ? "FREE DOWNLOAD" : "PURCHASE"}
                                 </span>
                                 {item.purchaseUrl && (
-                                    <a href={item.purchaseUrl} target="_blank" className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors">
+                                    <a href={item.purchaseUrl} target="_blank" className="p-2 text-primary hover:bg-indigo-50 rounded-lg transition-colors">
                                         <ExternalLink className="w-4 h-4" />
                                     </a>
                                 )}

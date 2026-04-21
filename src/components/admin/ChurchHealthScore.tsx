@@ -28,7 +28,7 @@ export function ChurchHealthScore({ score, trend = "stable", insight }: Props) {
 
     const getColor = (s: number) => {
         if (s >= 80) return { stroke: "#10b981", text: "text-emerald-400", label: "Excellent", bg: "bg-emerald-500/10" };
-        if (s >= 60) return { stroke: "#6366f1", text: "text-indigo-400", label: "Good", bg: "bg-indigo-500/10" };
+        if (s >= 60) return { stroke: "#6366f1", text: "text-primary", label: "Good", bg: "bg-primary/10" };
         if (s >= 40) return { stroke: "#f59e0b", text: "text-amber-400", label: "Fair", bg: "bg-amber-500/10" };
         return { stroke: "#ef4444", text: "text-rose-400", label: "Needs Attention", bg: "bg-rose-500/10" };
     };
@@ -44,7 +44,7 @@ export function ChurchHealthScore({ score, trend = "stable", insight }: Props) {
             <div className="flex items-center justify-between">
                 <div>
                     <h3 className="font-bold text-foreground flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-indigo-500" />
+                        <Activity className="w-4 h-4 text-primary" />
                         Church Health
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">Overall ministry score</p>

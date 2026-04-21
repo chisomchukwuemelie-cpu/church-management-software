@@ -59,7 +59,7 @@ export default function EventsPage() {
                     </Link>
                     <h1 className="text-2xl font-black tracking-tight">EXPERIENCES</h1>
                 </div>
-                <div className="bg-indigo-500/10 text-indigo-500 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20">
+                <div className="bg-primary/10 text-primary px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border border-primary/20">
                     Coming Up
                 </div>
             </div>
@@ -75,7 +75,7 @@ export default function EventsPage() {
                         <Calendar className="w-20 h-20 text-white/5 group-hover:scale-110 transition-transform duration-700" />
                     </div>
                     <div className="relative z-10 space-y-4">
-                        <span className="px-3 py-1 bg-indigo-500/20 rounded-full text-[10px] font-black text-indigo-300 uppercase tracking-widest">Growth & Community</span>
+                        <span className="px-3 py-1 bg-primary/20 rounded-full text-[10px] font-black text-indigo-300 uppercase tracking-widest">Growth & Community</span>
                         <h2 className="text-3xl font-black text-white italic leading-tight">Gather. Grow.<br />Celebrate.</h2>
                         <p className="text-slate-400 text-sm font-medium">Find your next step in the community through our upcoming gatherings.</p>
                     </div>
@@ -85,7 +85,7 @@ export default function EventsPage() {
                 <div className="space-y-6">
                     {loading ? (
                         <div className="flex flex-col items-center justify-center py-20 gap-4">
-                            <Loader2 className="w-10 h-10 animate-spin text-indigo-500" />
+                            <Loader2 className="w-10 h-10 animate-spin text-primary" />
                             <p className="text-slate-500 text-xs font-black uppercase tracking-widest animate-pulse">Syncing Calendars</p>
                         </div>
                     ) : events.length > 0 ? (
@@ -103,7 +103,7 @@ export default function EventsPage() {
                                 >
                                     {event.isRegistered && (
                                         <div className="absolute top-6 right-6">
-                                            <div className="p-2 bg-emerald-500/10 rounded-full">
+                                            <div className="p-2 bg-emerald-500/10 rounded-full text-white">
                                                 <CheckCircle2 className="w-5 h-5 text-emerald-500" />
                                             </div>
                                         </div>
@@ -111,7 +111,7 @@ export default function EventsPage() {
 
                                     <div className="space-y-6 relative z-10">
                                         <div className="space-y-2">
-                                            <div className="flex items-center gap-2 text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+                                            <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
                                                 <Zap className="w-3 h-3" />
                                                 {event.type}
                                             </div>
@@ -138,7 +138,7 @@ export default function EventsPage() {
                                         </p>
 
                                         {event.isRegistered ? (
-                                            <div className="flex items-center justify-between p-4 bg-emerald-500/5 rounded-2xl border border-emerald-500/10">
+                                            <div className="flex items-center justify-between p-4 bg-emerald-500/5 rounded-2xl border border-emerald-500/10 text-white">
                                                 <div className="flex items-center gap-3">
                                                     <Ticket className="w-5 h-5 text-emerald-500" />
                                                     <p className="text-xs font-black text-emerald-400 uppercase tracking-widest">You're RSVP'd!</p>
@@ -149,7 +149,7 @@ export default function EventsPage() {
                                             <button
                                                 disabled={registering === event.id}
                                                 onClick={(e) => handleRegister(event.id, e)}
-                                                className="w-full py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black text-sm flex items-center justify-center gap-3 transition-all active:scale-95 shadow-xl shadow-indigo-600/20"
+                                                className="w-full py-4 bg-primary hover:bg-primary/90 text-primary-foreground rounded-2xl font-black text-sm flex items-center justify-center gap-3 transition-all active:scale-95 shadow-xl shadow-indigo-600/20"
                                             >
                                                 {registering === event.id ? (
                                                     <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -164,7 +164,7 @@ export default function EventsPage() {
                                     </div>
 
                                     {/* Background decorative element */}
-                                    <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-indigo-500/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-1000" />
+                                    <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-primary/5 rounded-full blur-3xl group-hover:scale-150 transition-transform duration-1000 text-primary-foreground" />
                                 </motion.div>
                             ))}
                         </div>

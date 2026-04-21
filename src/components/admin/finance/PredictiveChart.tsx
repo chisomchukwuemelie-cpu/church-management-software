@@ -22,17 +22,17 @@ export function PredictiveChart({ data, prediction }: PredictiveChartProps) {
 
     return (
         <div className="bg-[#0f172a] p-8 rounded-[2.5rem] border border-white/5 shadow-2xl relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-[100px] pointer-events-none" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[100px] pointer-events-none text-primary-foreground" />
 
             <div className="flex items-center justify-between mb-8 relative z-10">
                 <div>
                     <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                        <TrendingUp className="w-5 h-5 text-indigo-400" />
+                        <TrendingUp className="w-5 h-5 text-primary" />
                         Revenue Intelligence
                     </h3>
                     <p className="text-slate-400 text-sm mt-1">Predictive analysis based on 6-month growth patterns.</p>
                 </div>
-                <div className="bg-indigo-500/10 border border-indigo-500/20 px-4 py-2 rounded-2xl flex items-center gap-3">
+                <div className="bg-primary/10 border border-primary/20 px-4 py-2 rounded-2xl flex items-center gap-3 text-primary-foreground">
                     <div className="text-right">
                         <p className="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Next Month Projection</p>
                         <p className="text-xl font-black text-white">${prediction.nextMonth.toLocaleString()}</p>

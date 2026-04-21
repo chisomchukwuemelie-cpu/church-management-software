@@ -51,7 +51,7 @@ export default function GiveCallbackPage() {
                 {status === "loading" && (
                     <div className="space-y-4">
                         <div className="flex justify-center">
-                            <Loader2 className="w-16 h-16 text-indigo-500 animate-spin" />
+                            <Loader2 className="w-16 h-16 text-primary animate-spin" />
                         </div>
                         <h1 className="text-2xl font-bold text-white">Security Check</h1>
                         <p className="text-slate-400">{message}</p>
@@ -60,7 +60,7 @@ export default function GiveCallbackPage() {
 
                 {status === "success" && (
                     <div className="space-y-6">
-                        <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto">
+                        <div className="w-20 h-20 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto text-white">
                             <CheckCircle className="w-12 h-12 text-emerald-500" />
                         </div>
                         <div className="space-y-2">
@@ -71,7 +71,7 @@ export default function GiveCallbackPage() {
                         </div>
                         <div className="pt-4 space-y-3">
                             <Link href="/app/give">
-                                <Button className="w-full bg-indigo-600 hover:bg-indigo-500 h-12 font-bold rounded-xl">
+                                <Button className="w-full bg-primary hover:bg-primary/90 h-12 font-bold rounded-xl text-primary-foreground">
                                     View Giving History
                                     <ArrowRight className="w-4 h-4 ml-2" />
                                 </Button>
@@ -87,7 +87,7 @@ export default function GiveCallbackPage() {
 
                 {status === "error" && (
                     <div className="space-y-6">
-                        <div className="w-20 h-20 bg-rose-500/20 rounded-full flex items-center justify-center mx-auto">
+                        <div className="w-20 h-20 bg-rose-500/20 rounded-full flex items-center justify-center mx-auto text-white">
                             <XCircle className="w-12 h-12 text-rose-500" />
                         </div>
                         <div className="space-y-2">

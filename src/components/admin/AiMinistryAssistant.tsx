@@ -37,11 +37,11 @@ export default function AiMinistryAssistant({ insights, demographics }: AiMinist
     return (
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col h-[400px]">
             <div className="p-4 border-b border-slate-100 flex items-center gap-2 bg-slate-50 rounded-t-2xl">
-                <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white">
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-primary-foreground">
                     <Bot className="w-5 h-5" />
                 </div>
                 <div>
-                    <h3 className="font-bold text-slate-800 text-sm">Ministry AI</h3>
+                    <h3 className="font-bold text-foreground text-sm">Ministry AI</h3>
                     <p className="text-xs text-slate-500">Online • Data-driven</p>
                 </div>
             </div>
@@ -49,10 +49,10 @@ export default function AiMinistryAssistant({ insights, demographics }: AiMinist
             <div className="flex-1 p-4 overflow-y-auto space-y-4">
                 {messages.map((msg, idx) => (
                     <div key={idx} className={`flex gap-3 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'ai' ? 'bg-indigo-100 text-indigo-600' : 'bg-slate-200 text-slate-600'}`}>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${msg.role === 'ai' ? 'bg-indigo-100 text-primary' : 'bg-slate-200 text-slate-600'}`}>
                             {msg.role === 'ai' ? <Sparkles className="w-4 h-4" /> : <User className="w-4 h-4" />}
                         </div>
-                        <div className={`p-3 rounded-2xl text-sm max-w-[80%] ${msg.role === 'ai' ? 'bg-indigo-50 text-slate-800 rounded-tl-none' : 'bg-slate-800 text-white rounded-tr-none'}`}>
+                        <div className={`p-3 rounded-2xl text-sm max-w-[80%] ${msg.role === 'ai' ? 'bg-indigo-50 text-foreground rounded-tl-none' : 'bg-slate-800 text-white rounded-tr-none'}`}>
                             {msg.text}
                         </div>
                     </div>
@@ -62,7 +62,7 @@ export default function AiMinistryAssistant({ insights, demographics }: AiMinist
             <div className="p-3 border-t border-slate-100">
                 <div className="flex gap-2">
                     <input
-                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                         placeholder="Ask for growth tips..."
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
@@ -70,7 +70,7 @@ export default function AiMinistryAssistant({ insights, demographics }: AiMinist
                     />
                     <button
                         onClick={handleSend}
-                        className="p-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors"
+                        className="p-2 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors"
                     >
                         <Send className="w-4 h-4" />
                     </button>

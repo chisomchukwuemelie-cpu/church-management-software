@@ -76,7 +76,7 @@ export default function CommunicationsPage() {
                         <span className="text-4xl font-bold text-white">GC</span>
                     </div>
                     <h2 className="text-2xl font-bold text-white mb-2">{activeChannel?.name}</h2>
-                    <p className="text-indigo-400 font-medium animate-pulse">Connecting {callType === "VIDEO" ? "Video" : "Audio"}...</p>
+                    <p className="text-primary font-medium animate-pulse">Connecting {callType === "VIDEO" ? "Video" : "Audio"}...</p>
                 </div>
 
                 <div className="w-full flex justify-center gap-8 pb-10">
@@ -109,15 +109,15 @@ export default function CommunicationsPage() {
                     <div>
                         <h1 className="font-bold text-white text-sm">{activeChannel?.name || "Loading..."}</h1>
                         <p className="text-[10px] text-emerald-400 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Online
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse text-white" /> Online
                         </p>
                     </div>
                 </div>
                 <div className="flex items-center gap-2">
-                    <button onClick={() => handleCall("AUDIO")} className="p-2.5 bg-indigo-500/10 text-indigo-400 rounded-full hover:bg-indigo-500 hover:text-white transition-colors">
+                    <button onClick={() => handleCall("AUDIO")} className="p-2.5 bg-primary/10 text-primary rounded-full hover:bg-primary/90 hover:text-primary-foreground transition-colors">
                         <Phone className="w-4 h-4" />
                     </button>
-                    <button onClick={() => handleCall("VIDEO")} className="p-2.5 bg-indigo-500/10 text-indigo-400 rounded-full hover:bg-indigo-500 hover:text-white transition-colors">
+                    <button onClick={() => handleCall("VIDEO")} className="p-2.5 bg-primary/10 text-primary rounded-full hover:bg-primary/90 hover:text-primary-foreground transition-colors">
                         <Video className="w-4 h-4" />
                     </button>
                 </div>
@@ -134,7 +134,7 @@ export default function CommunicationsPage() {
                     const isMe = msg.sender.firstName === "Me"; // Simple check
                     return (
                         <div key={msg.id || i} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                            <div className={`max-w-[80%] rounded-2xl p-3 px-4 ${isMe ? "bg-indigo-600 text-white rounded-tr-none" : "bg-slate-800 text-slate-200 rounded-tl-none"}`}>
+                            <div className={`max-w-[80%] rounded-2xl p-3 px-4 ${isMe ? "bg-primary text-primary-foreground rounded-tr-none" : "bg-slate-800 text-slate-200 rounded-tl-none"}`}>
                                 {!isMe && <p className="text-[10px] text-slate-400 font-bold mb-1">{msg.sender.firstName}</p>}
                                 <p className="text-sm">{msg.content}</p>
                             </div>
@@ -159,7 +159,7 @@ export default function CommunicationsPage() {
                     />
                     <button
                         onClick={handleSend}
-                        className={`p-2.5 rounded-full text-white transition-all ${inputText.trim() ? "bg-indigo-600 shadow-lg shadow-indigo-600/20" : "bg-slate-800 text-slate-500"}`}
+                        className={`p-2.5 rounded-full text-white transition-all ${inputText.trim() ? "bg-primary shadow-lg shadow-indigo-600/20" : "bg-slate-800 text-slate-500"}`}
                     >
                         <Send className="w-4 h-4" />
                     </button>

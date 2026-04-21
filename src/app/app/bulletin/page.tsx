@@ -24,12 +24,12 @@ export default function BulletinPage() {
 
     return (
         <div className="max-w-md mx-auto min-h-screen bg-[#020617] text-slate-200 p-6">
-            <Link href="/app" className="flex items-center gap-2 text-indigo-400 mb-8">
+            <Link href="/app" className="flex items-center gap-2 text-primary mb-8">
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back to Today</span>
             </Link>
             <div className="space-y-6 text-center">
-                <div className="p-4 bg-sky-500/10 text-sky-400 rounded-full w-fit mx-auto">
+                <div className="p-4 bg-sky-500/10 rounded-full w-fit mx-auto text-white">
                     <BookOpen className="h-12 w-12" />
                 </div>
                 <h1 className="text-3xl font-bold text-white">Digital Bulletin</h1>
@@ -38,7 +38,7 @@ export default function BulletinPage() {
                 <div className="pt-4 space-y-4 text-left">
                     {loading ? (
                         <div className="text-center py-12">
-                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-indigo-500" />
+                            <Loader2 className="w-6 h-6 animate-spin mx-auto text-primary" />
                         </div>
                     ) : announcements.length === 0 ? (
                         <div className="text-center py-12 opacity-50">
@@ -51,7 +51,7 @@ export default function BulletinPage() {
                                 <div className="flex items-start justify-between">
                                     <h2 className="text-lg font-bold text-white">{ann.title}</h2>
                                     {ann.scope !== "GLOBAL" && (
-                                        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-400 rounded-md">
+                                        <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-primary/20 text-primary rounded-md">
                                             {ann.scope}
                                         </span>
                                     )}

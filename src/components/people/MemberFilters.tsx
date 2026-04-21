@@ -46,7 +46,7 @@ export function MemberFilters({ filters, onFilterChange }: MemberFiltersProps) {
                     <Filter className="w-4 h-4" />
                     Filters
                     {activeFilterCount > 0 && (
-                        <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px] bg-indigo-100 text-indigo-700 hover:bg-indigo-100">
+                        <Badge variant="secondary" className="ml-1 h-5 px-1.5 text-[10px] bg-indigo-100 text-primary hover:bg-indigo-100">
                             {activeFilterCount}
                         </Badge>
                     )}
@@ -59,7 +59,7 @@ export function MemberFilters({ filters, onFilterChange }: MemberFiltersProps) {
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="h-auto p-0 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-transparent"
+                            className="h-auto p-0 text-xs text-primary hover:text-primary/80 hover:bg-transparent"
                             onClick={() => {
                                 onFilterChange("status", []);
                                 onFilterChange("gender", []);

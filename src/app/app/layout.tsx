@@ -1,10 +1,10 @@
-import SubscriptionGate from "@/components/admin/SubscriptionGate";
+import { SubscriptionGuard } from "@/components/billing/SubscriptionGuard";
 import AppLayoutClient from "./AppLayoutClient";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     return (
-        <SubscriptionGate>
+        <SubscriptionGuard>
             <AppLayoutClient>{children}</AppLayoutClient>
-        </SubscriptionGate>
+        </SubscriptionGuard>
     );
 }

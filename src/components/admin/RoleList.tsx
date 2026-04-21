@@ -53,8 +53,8 @@ export function RoleList({ roles }: RoleListProps) {
                             <TableRow key={role.id} className="hover:bg-slate-50/50">
                                 <TableCell>
                                     <div className="flex flex-col">
-                                        <div className="flex items-center gap-2 font-medium text-slate-900">
-                                            <Shield className="w-4 h-4 text-indigo-500" />
+                                        <div className="flex items-center gap-2 font-medium text-foreground">
+                                            <Shield className="w-4 h-4 text-primary" />
                                             {role.name}
                                             {role.isSystem && <Badge variant="secondary" className="text-[10px]">SYSTEM</Badge>}
                                         </div>
@@ -77,7 +77,7 @@ export function RoleList({ roles }: RoleListProps) {
                                 <TableCell className="text-right">
                                     <div className="flex items-center justify-end gap-2">
                                         <Link href={`/admin/settings/roles/${role.id}`}>
-                                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-500 hover:text-indigo-600">
+                                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0 text-slate-500 hover:text-primary/80">
                                                 <Edit className="w-4 h-4" />
                                             </Button>
                                         </Link>
@@ -101,7 +101,7 @@ export function RoleList({ roles }: RoleListProps) {
                                                             <AlertDialogCancel>Cancel</AlertDialogCancel>
                                                             <AlertDialogAction
                                                                 onClick={() => handleDelete(role.id)}
-                                                                className="bg-red-600 hover:bg-red-700"
+                                                                className="bg-red-600 hover:bg-red-700 text-white"
                                                             >
                                                                 Delete Role
                                                             </AlertDialogAction>

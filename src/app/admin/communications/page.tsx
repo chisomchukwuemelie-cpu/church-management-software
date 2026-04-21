@@ -45,6 +45,19 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 
+const segmentIconColorMap: Record<string, string> = {
+    indigo: "text-indigo-500 opacity-60",
+    amber: "text-amber-500 opacity-60",
+    emerald: "text-emerald-500 opacity-60",
+    blue: "text-blue-500 opacity-60",
+    fuchsia: "text-fuchsia-500 opacity-60"
+};
+
+const pulseColorMap: Record<string, { dot: string; text: string }> = {
+    emerald: { dot: "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]", text: "text-emerald-500" },
+    slate: { dot: "bg-slate-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]", text: "text-slate-500" }
+};
+
 export default function CommunicationHub() {
     const [templates, setTemplates] = useState<any[]>([]);
     const [triggers, setTriggers] = useState<any[]>([]);
@@ -85,24 +98,24 @@ export default function CommunicationHub() {
     return (
         <div className="p-8 space-y-10 animate-in fade-in duration-700 bg-[#020617] min-h-screen text-white overflow-hidden relative">
             {/* Background Glows */}
-            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[120px] -mr-64 -mt-64" />
-            <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-600/5 rounded-full blur-[120px] -ml-64 -mb-64" />
+            <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[120px] -mr-64 -mt-64 text-primary-foreground" />
+            <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-600/5 rounded-full blur-[120px] -ml-64 -mb-64 text-white" />
 
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6 relative z-10">
                 <div>
                     <div className="flex items-center gap-2 mb-2">
-                        <Zap className="w-4 h-4 text-indigo-400" />
-                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-indigo-400">Communication Infrastructure Active</span>
+                        <Zap className="w-4 h-4 text-primary" />
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-primary">Communication Infrastructure Active</span>
                     </div>
                     <h1 className="text-5xl font-black tracking-tighter italic uppercase text-white">
-                        Comm <span className="text-indigo-500 not-italic">Engine.</span>
+                        Comm <span className="text-primary not-italic">Engine.</span>
                     </h1>
                     <p className="text-slate-500 font-medium mt-1">Unified messaging & automated retention ecosystem.</p>
                 </div>
                 {(activeTab === "templates" || activeTab === "automations") && (
                     <button
                         onClick={() => setIsCreateModalOpen(true)}
-                        className="bg-white text-slate-950 px-8 py-4 rounded-[2rem] font-black uppercase tracking-widest text-xs flex items-center gap-2 transition-all shadow-xl hover:bg-indigo-500 hover:text-white active:scale-95"
+                        className="bg-white text-slate-950 px-8 py-4 rounded-[2rem] font-black uppercase tracking-widest text-xs flex items-center gap-2 transition-all shadow-xl hover:bg-primary/90 hover:text-primary-foreground active:scale-95"
                     >
                         <Plus className="w-5 h-5" />
                         New {activeTab === "templates" ? "Template" : "Automation"}
@@ -122,7 +135,7 @@ export default function CommunicationHub() {
                     <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id as any)}
-                        className={`px-8 py-3.5 rounded-[2rem] font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2.5 ${activeTab === tab.id ? "bg-indigo-600 text-white shadow-2xl shadow-indigo-600/30" : "text-slate-500 hover:text-slate-300"}`}
+                        className={`px-8 py-3.5 rounded-[2rem] font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2.5 ${activeTab === tab.id ? "bg-primary text-primary-foreground shadow-2xl shadow-indigo-600/30" : "text-slate-500 hover:text-slate-300"}`}
                     >
                         <tab.icon className="w-4 h-4" />
                         {tab.label}
@@ -132,7 +145,7 @@ export default function CommunicationHub() {
 
             {loading ? (
                 <div className="h-96 flex flex-col items-center justify-center space-y-4">
-                    <Loader2 className="w-12 h-12 text-indigo-500 animate-spin" />
+                    <Loader2 className="w-12 h-12 text-primary animate-spin" />
                     <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Syncing Communications Layer...</p>
                 </div>
             ) : (
@@ -201,7 +214,7 @@ export default function CommunicationHub() {
                                     <tbody className="divide-y divide-white/5">
                                         {logs.length === 0 ? (
                                             <tr>
-                                                <td colSpan={5} className="px-10 py-20 text-center text-slate-500 font-black italic uppercase tracking-widest text-xs">Zero Signal History.</td>
+                                                 <td colSpan={5} className="px-10 py-20 text-center text-slate-500 text-sm font-medium">No messages sent yet.</td>
                                             </tr>
                                         ) : (
                                             logs.map(log => (
@@ -212,17 +225,17 @@ export default function CommunicationHub() {
                                                                 {log.member?.firstName?.[0] || "?"}
                                                             </div>
                                                             <div>
-                                                                <p className="font-black text-white text-sm uppercase italic">{log.member?.firstName} {log.member?.lastName}</p>
+                                                                <p className="font-semibold text-white text-sm">{log.member?.firstName} {log.member?.lastName}</p>
                                                                 <p className="text-[10px] text-slate-500 font-bold tracking-tight">{log.recipient}</p>
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td className="px-10 py-8">
-                                                        <span className={`text-[10px] font-black px-3 py-1.5 rounded-xl ${log.type === "EMAIL" ? "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"}`}>
+                                                        <span className={`text-[10px] font-black px-3 py-1.5 rounded-xl ${log.type === "EMAIL" ? "bg-primary/10 text-primary border border-primary/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"}`}>
                                                             {log.type}
                                                         </span>
                                                     </td>
-                                                    <td className="px-10 py-8 text-sm text-slate-400 font-black uppercase italic">{log.template?.name || "Broadcast Signal"}</td>
+                                                    <td className="px-10 py-8 text-sm text-slate-400 font-medium">{log.template?.name || "Broadcast"}</td>
                                                     <td className="px-10 py-8">
                                                         <span className="flex items-center gap-2 text-[10px] font-black text-emerald-500 uppercase italic">
                                                             <CheckCircle2 className="w-4 h-4" /> {log.status}
@@ -328,18 +341,18 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                         <div className="flex gap-4 p-1.5 bg-slate-800/50 rounded-2xl w-fit">
                             <button
                                 onClick={() => setSelectedType("SMS")}
-                                className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2 ${selectedType === "SMS" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-500 hover:text-white"}`}
+                                className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2 ${selectedType === "SMS" ? "bg-primary text-primary-foreground shadow-lg" : "text-slate-500 hover:text-white"}`}
                             >
                                 <Smartphone className="w-4 h-4" /> SMS Signal
                             </button>
                             <button
                                 onClick={() => setSelectedType("EMAIL")}
-                                className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2 ${selectedType === "EMAIL" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-500 hover:text-white"}`}
+                                className={`px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2 ${selectedType === "EMAIL" ? "bg-primary text-primary-foreground shadow-lg" : "text-slate-500 hover:text-white"}`}
                             >
                                 <Mail className="w-4 h-4" /> Email Blast
                             </button>
                         </div>
-                        <div className="flex items-center gap-2 text-indigo-400">
+                        <div className="flex items-center gap-2 text-primary">
                             <TrendingUp className="w-4 h-4" />
                             <span className="text-[10px] font-black uppercase tracking-widest">Premium Delivery Logic</span>
                         </div>
@@ -353,7 +366,7 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                                     value={subject}
                                     onChange={(e) => setSubject(e.target.value)}
                                     placeholder="Enter your email subject line..."
-                                    className="w-full bg-white/5 border border-white/5 rounded-[2rem] px-8 py-5 text-sm font-bold focus:outline-none focus:border-indigo-500/50 transition-all italic placeholder:text-slate-700"
+                                    className="w-full bg-white/5 border border-white/5 rounded-[2rem] px-8 py-5 text-sm font-bold focus:outline-none focus:border-primary/50 transition-all italic placeholder:text-slate-700"
                                 />
                             </div>
                         )}
@@ -366,14 +379,14 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                                 value={manualRecipients}
                                 onChange={(e) => setManualRecipients(e.target.value)}
                                 placeholder="Paste phone numbers or email addresses here..."
-                                className="w-full bg-white/5 border border-white/5 rounded-[2rem] px-8 py-4 text-xs font-bold focus:outline-none focus:border-indigo-500/50 transition-all italic placeholder:text-slate-700 min-h-[100px] resize-none mb-4"
+                                className="w-full bg-white/5 border border-white/5 rounded-[2rem] px-8 py-4 text-xs font-bold focus:outline-none focus:border-primary/50 transition-all italic placeholder:text-slate-700 min-h-[100px] resize-none mb-4"
                             />
                         </div>
 
                         <div>
                             <div className="flex justify-between items-end mb-3 ml-4">
                                 <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest block">Payload Content</label>
-                                <button className="text-[9px] font-black text-indigo-500 uppercase underline flex items-center gap-1">
+                                <button className="text-[9px] font-black text-primary uppercase underline flex items-center gap-1">
                                     <Sparkles className="w-3 h-3" /> AI Refinement
                                 </button>
                             </div>
@@ -381,7 +394,7 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                                 value={messageBody}
                                 onChange={(e) => setMessageBody(e.target.value)}
                                 placeholder={`Type your ${selectedType} payload here... Use {{firstName}} for personalization.`}
-                                className="w-full bg-white/5 border border-white/5 rounded-[2.5rem] px-8 py-8 text-sm font-bold min-h-[300px] focus:outline-none focus:border-indigo-500/50 transition-all italic placeholder:text-slate-700 leading-relaxed resize-none"
+                                className="w-full bg-white/5 border border-white/5 rounded-[2.5rem] px-8 py-8 text-sm font-bold min-h-[300px] focus:outline-none focus:border-primary/50 transition-all italic placeholder:text-slate-700 leading-relaxed resize-none"
                             />
                         </div>
                     </div>
@@ -419,7 +432,7 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                                     </div>
                                 ))}
                                 {filteredRecipients.length > 15 && (
-                                    <div className="bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 px-4 py-2 rounded-xl text-[9px] font-black italic">
+                                    <div className="bg-primary/20 text-primary border border-primary/20 px-4 py-2 rounded-xl text-[9px] font-black italic">
                                         + {filteredRecipients.length - 15} more
                                     </div>
                                 )}
@@ -433,7 +446,7 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                 {/* Segment Selector */}
                 <div className="bg-slate-900/30 backdrop-blur-3xl border border-white/5 rounded-[3rem] p-8">
                     <h3 className="text-sm font-black text-white italic uppercase tracking-tighter mb-6 flex items-center gap-2">
-                        <Users className="w-4 h-4 text-indigo-400" /> Intelligence Targets
+                        <Users className="w-4 h-4 text-primary" /> Intelligence Targets
                     </h3>
                     <div className="space-y-3">
                         {[
@@ -455,7 +468,7 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                                 className={`w-full p-5 rounded-3xl border transition-all flex items-center justify-between group ${targetSegment === segment.id ? `bg-white text-slate-950 border-white` : `bg-white/5 border-white/5 hover:bg-white/[0.08]`}`}
                             >
                                 <div className="flex items-center gap-4">
-                                    <segment.icon className={`w-5 h-5 ${targetSegment === segment.id ? 'text-slate-950' : `text-${segment.color}-500 opacity-60`}`} />
+                                    <segment.icon className={`w-5 h-5 ${targetSegment === segment.id ? 'text-slate-950' : segmentIconColorMap[segment.color] || 'text-slate-500 opacity-60'}`} />
                                     <span className="text-[10px] font-black tracking-widest uppercase">{segment.label}</span>
                                 </div>
                                 <span className={`text-xs font-black italic ${targetSegment === segment.id ? 'text-slate-500' : 'text-slate-600'}`}>{segment.count}</span>
@@ -467,8 +480,8 @@ function BroadcastView({ recipients, templates, onRefresh }: any) {
                 {/* Automation Quick Links */}
                 <div className="bg-gradient-to-br from-indigo-900/20 to-violet-900/20 backdrop-blur-3xl border border-white/5 rounded-[3rem] p-8">
                     <div className="flex items-center gap-3 mb-6">
-                        <div className="w-8 h-8 rounded-xl bg-indigo-500/20 flex items-center justify-center">
-                            <Zap className="w-4 h-4 text-indigo-400" />
+                        <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary-foreground">
+                            <Zap className="w-4 h-4 text-primary" />
                         </div>
                         <h3 className="text-xs font-black text-white italic uppercase tracking-widest">Active Core Logic</h3>
                     </div>
@@ -512,7 +525,7 @@ function SettingsView({ settings, onSave }: any) {
         }
     };
 
-    const inputClasses = "w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 text-xs font-black italic uppercase tracking-widest text-white focus:outline-none focus:border-indigo-500/50 transition-all placeholder:text-slate-800 appearance-none";
+    const inputClasses = "w-full bg-white/5 border border-white/5 rounded-2xl px-6 py-4 text-sm font-normal text-white focus:outline-none focus:border-primary/50 transition-all placeholder:text-slate-600 appearance-none";
     const labelClasses = "text-[9px] font-black text-slate-600 uppercase tracking-widest ml-3 mb-2 block";
 
     return (
@@ -524,7 +537,7 @@ function SettingsView({ settings, onSave }: any) {
             <form onSubmit={handleSubmit} className="space-y-8">
                 {/* Termii SMS Settings [NEW African Hub] */}
                 <div className="bg-slate-900/30 backdrop-blur-3xl border border-white/5 rounded-[3rem] p-10 space-y-8 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-600/10 rounded-full blur-2xl -mr-16 -mt-16 transition-all" />
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-600/10 rounded-full blur-2xl -mr-16 -mt-16 transition-all text-white" />
                     <h3 className="text-sm font-black text-white italic uppercase tracking-tighter flex items-center gap-3 relative z-10">
                         <Smartphone className="w-5 h-5 text-emerald-400" /> African Cellular Hub (Termii)
                     </h3>
@@ -543,7 +556,7 @@ function SettingsView({ settings, onSave }: any) {
                 {/* Twilio SMS Settings [Global Hub] */}
                 <div className="bg-slate-900/30 backdrop-blur-3xl border border-white/5 rounded-[3rem] p-10 space-y-8">
                     <h3 className="text-sm font-black text-white italic uppercase tracking-tighter flex items-center gap-3">
-                        <Globe className="w-5 h-5 text-indigo-400" /> Global Cellular Hub (Twilio)
+                        <Globe className="w-5 h-5 text-primary" /> Global Cellular Hub (Twilio)
                     </h3>
                     <div className="space-y-6">
                         <div>
@@ -566,7 +579,7 @@ function SettingsView({ settings, onSave }: any) {
                 {/* Email Provider Settings */}
                 <div className="bg-slate-900/30 backdrop-blur-3xl border border-white/5 rounded-[3rem] p-10 space-y-8">
                     <h3 className="text-sm font-black text-white italic uppercase tracking-tighter flex items-center gap-3">
-                        <Mail className="w-5 h-5 text-indigo-400" /> SMTP Transmission
+                        <Mail className="w-5 h-5 text-primary" /> SMTP Transmission
                     </h3>
                     <div className="space-y-6">
                         <div className="grid grid-cols-2 gap-4">
@@ -605,14 +618,14 @@ function SettingsView({ settings, onSave }: any) {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-6 bg-white text-slate-950 font-black rounded-[2rem] uppercase tracking-widest text-xs hover:bg-indigo-500 hover:text-white transition-all flex items-center justify-center gap-3 shadow-2xl"
+                    className="w-full py-6 bg-white text-slate-950 font-black rounded-[2rem] uppercase tracking-widest text-xs hover:bg-primary/90 hover:text-primary-foreground transition-all flex items-center justify-center gap-3 shadow-2xl"
                 >
                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <><CheckCircle2 className="w-5 h-5" /> Lock In Coordinates</>}
                 </button>
             </form>
 
             <div className="space-y-8">
-                <div className="bg-indigo-600 border border-white/10 rounded-[3rem] p-10 text-white relative overflow-hidden group">
+                <div className="bg-primary border border-white/10 rounded-[3rem] p-10 text-primary-foreground relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full blur-3xl -mr-20 -mt-20 group-hover:bg-white/20 transition-all" />
                     <Info className="w-8 h-8 mb-6" />
                     <h4 className="text-2xl font-black uppercase italic tracking-tighter mb-4 leading-tight">Secure Intelligence Connectivity.</h4>
@@ -637,8 +650,8 @@ function SettingsView({ settings, onSave }: any) {
                             <div key={pulse.name} className="flex items-center justify-between p-4 bg-white/5 rounded-2xl border border-white/5">
                                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">{pulse.name}</span>
                                 <div className="flex items-center gap-2">
-                                    <div className={`w-1.5 h-1.5 rounded-full bg-${pulse.color}-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]`} />
-                                    <span className={`text-[9px] font-black uppercase italic text-${pulse.color}-500`}>{pulse.status}</span>
+                                    <div className={`w-1.5 h-1.5 rounded-full ${pulseColorMap[pulse.color]?.dot || 'bg-slate-500'}`} />
+                                    <span className={`text-[9px] font-black uppercase italic ${pulseColorMap[pulse.color]?.text || 'text-slate-500'}`}>{pulse.status}</span>
                                 </div>
                             </div>
                         ))}
@@ -655,7 +668,7 @@ function TemplateCard({ template }: { template: any }) {
             <div className={`absolute top-0 right-0 w-24 h-24 bg-gradient-to-br ${template.type === "EMAIL" ? 'from-indigo-600/10' : 'from-emerald-600/10'} rounded-full blur-2xl -mr-12 -mt-12 group-hover:opacity-100 opacity-50 transition-all`} />
 
             <div className="flex justify-between items-start relative z-10">
-                <div className={`p-4 rounded-2xl ${template.type === "EMAIL" ? "bg-indigo-500/10 text-indigo-400 border border-indigo-500/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"}`}>
+                <div className={`p-4 rounded-2xl ${template.type === "EMAIL" ? "bg-primary/10 text-primary border border-primary/20" : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"}`}>
                     {template.type === "EMAIL" ? <Mail className="w-6 h-6" /> : <MessageSquare className="w-6 h-6" />}
                 </div>
                 <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest bg-white/5 border border-white/10 px-4 py-2 rounded-full italic">
@@ -668,7 +681,7 @@ function TemplateCard({ template }: { template: any }) {
             </div>
             <div className="flex justify-between items-center pt-6 border-t border-white/5 relative z-10">
                 <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest">Active Template</span>
-                <button className="text-indigo-500 font-black text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:translate-x-1 transition-transform italic underline decoration-2 underline-offset-4">
+                <button className="text-primary font-black text-[10px] uppercase tracking-widest flex items-center gap-1 group-hover:translate-x-1 transition-transform italic underline decoration-2 underline-offset-4">
                     Modify Shell <ChevronRight className="w-4 h-4" />
                 </button>
             </div>
@@ -679,16 +692,16 @@ function TemplateCard({ template }: { template: any }) {
 function AutomationRow({ trigger, onDelete }: { trigger: any, onDelete: () => void }) {
     return (
         <div className="bg-slate-900/30 backdrop-blur-3xl border border-white/5 rounded-[2.5rem] p-8 flex items-center gap-10 group hover:border-indigo-500/20 transition-all relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-600/5 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-600/10 transition-all" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-indigo-600/10 transition-all text-primary-foreground" />
 
-            <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center text-indigo-500 shrink-0 shadow-inner group-hover:bg-indigo-600 group-hover:text-white transition-all">
+            <div className="w-16 h-16 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center text-primary shrink-0 shadow-inner group-hover:bg-indigo-600 group-hover:text-white transition-all">
                 <Zap className="w-7 h-7" />
             </div>
             <div className="flex-1 min-w-0 relative z-10">
                 <div className="flex items-center gap-4">
                     <h3 className="text-xl font-black text-white italic uppercase tracking-tighter truncate leading-none">{trigger.name}</h3>
                     {trigger.isActive ? (
-                        <span className="bg-emerald-500 text-slate-950 text-[9px] font-black px-3 py-1 rounded-full uppercase italic tracking-widest shadow-lg shadow-emerald-500/20">Operational</span>
+                        <span className="bg-emerald-500 text-slate-950 text-[9px] font-black px-3 py-1 rounded-full uppercase italic tracking-widest shadow-lg shadow-emerald-500/20 text-white">Operational</span>
                     ) : (
                         <span className="bg-slate-800 text-slate-500 text-[9px] font-black px-3 py-1 rounded-full uppercase italic tracking-widest">Standby</span>
                     )}
@@ -696,7 +709,7 @@ function AutomationRow({ trigger, onDelete }: { trigger: any, onDelete: () => vo
                 <div className="flex items-center gap-8 mt-4 text-[10px] text-slate-500 font-black uppercase italic tracking-widest">
                     <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-slate-700" /> When: {trigger.event}</span>
                     <span className="flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-slate-700" /> Latency: {trigger.delayHours === 0 ? "Zero" : `${trigger.delayHours}h`}</span>
-                    <span className="flex items-center gap-2 text-indigo-400"><ArrowRight className="w-4 h-4" /> Action: {trigger.template.name}</span>
+                    <span className="flex items-center gap-2 text-primary"><ArrowRight className="w-4 h-4" /> Action: {trigger.template.name}</span>
                 </div>
             </div>
             <div className="flex items-center gap-4 opacity-0 group-hover:opacity-100 transition-all transform translate-x-4 group-hover:translate-x-0 relative z-10">
@@ -721,7 +734,7 @@ function AutomationRow({ trigger, onDelete }: { trigger: any, onDelete: () => vo
 function EmptyState({ icon, title, subtitle }: { icon: any, title: string, subtitle: string }) {
     return (
         <div className="col-span-full h-80 flex flex-col items-center justify-center text-center space-y-4 border-2 border-dashed border-white/5 rounded-[4rem] bg-white/[0.01]">
-            <div className="text-slate-800 opacity-20 transform scale-150 mb-4">{icon}</div>
+            <div className="text-foreground opacity-20 transform scale-150 mb-4">{icon}</div>
             <div className="space-y-1">
                 <h3 className="text-xl font-black text-white italic uppercase tracking-tighter">{title}</h3>
                 <p className="text-slate-500 font-bold italic text-xs uppercase tracking-widest">{subtitle}</p>
@@ -757,7 +770,7 @@ function CreateModal({ type, onClose, onSuccess, templates }: { type: string, on
         }
     };
 
-    const inputClasses = "w-full bg-slate-900 border border-white/10 rounded-[2rem] px-8 py-5 text-sm font-black italic uppercase italic text-white focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-700 appearance-none";
+    const inputClasses = "w-full bg-slate-900 border border-white/10 rounded-[2rem] px-8 py-5 text-sm font-normal text-white focus:outline-none focus:border-primary transition-all placeholder:text-slate-700 appearance-none";
     const labelClasses = "text-[9px] font-black text-slate-500 uppercase tracking-[0.3em] ml-6 mb-3 block";
 
     return (
@@ -771,8 +784,8 @@ function CreateModal({ type, onClose, onSuccess, templates }: { type: string, on
                     <div className="flex justify-between items-start">
                         <div>
                             <div className="flex items-center gap-2 mb-2">
-                                <Plus className="w-4 h-4 text-indigo-400" />
-                                <span className="text-[9px] font-black uppercase tracking-[0.4em] text-indigo-400 italic">Initialization Phase</span>
+                                <Plus className="w-4 h-4 text-primary" />
+                                <span className="text-[9px] font-black uppercase tracking-[0.4em] text-primary italic">Initialization Phase</span>
                             </div>
                             <h2 className="text-4xl font-black text-white italic uppercase tracking-tighter">New {type === "templates" ? "Template" : "Automation"}</h2>
                             <p className="text-slate-500 font-bold italic text-xs uppercase tracking-widest mt-2 px-1">Configure logic for your communication shell.</p>
@@ -850,7 +863,7 @@ function CreateModal({ type, onClose, onSuccess, templates }: { type: string, on
                         <button
                             type="submit"
                             disabled={loading}
-                            className="w-full py-7 bg-white text-slate-950 font-black rounded-[2.5rem] uppercase tracking-[0.3em] text-xs hover:bg-indigo-500 hover:text-white transition-all flex items-center justify-center gap-3 shadow-2xl mt-12"
+                            className="w-full py-7 bg-white text-slate-950 font-black rounded-[2.5rem] uppercase tracking-[0.3em] text-xs hover:bg-primary/90 hover:text-primary-foreground transition-all flex items-center justify-center gap-3 shadow-2xl mt-12"
                         >
                             {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : "Deploy Logic Strategy"}
                         </button>

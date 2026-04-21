@@ -5,7 +5,7 @@ import Link from "next/link";
 export default function ProfileSettingsPage() {
     return (
         <div className="max-w-md mx-auto min-h-screen bg-[#020617] text-slate-200 p-6">
-            <Link href="/app/profile" className="flex items-center gap-2 text-indigo-400 mb-8">
+            <Link href="/app/profile" className="flex items-center gap-2 text-primary mb-8">
                 <ArrowLeft className="h-4 w-4" />
                 <span>Back to Profile</span>
             </Link>
@@ -21,12 +21,12 @@ export default function ProfileSettingsPage() {
 
                     <div className="p-4 bg-slate-900/50 border border-slate-800 rounded-2xl flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg">
+                            <div className="p-2 bg-primary/10 text-primary rounded-lg">
                                 <Bell className="h-5 w-5" />
                             </div>
                             <span className="font-medium text-white">Notifications</span>
                         </div>
-                        <div className="w-10 h-6 bg-indigo-600 rounded-full relative cursor-pointer">
+                        <div className="w-10 h-6 bg-primary rounded-full relative cursor-pointer text-primary-foreground">
                             <div className="absolute right-1 top-1 h-4 w-4 bg-white rounded-full shadow-sm" />
                         </div>
                     </div>
@@ -38,7 +38,7 @@ export default function ProfileSettingsPage() {
                             </div>
                             <span className="font-medium text-white">Dark Mode</span>
                         </div>
-                        <div className="w-10 h-6 bg-indigo-600 rounded-full relative cursor-pointer">
+                        <div className="w-10 h-6 bg-primary rounded-full relative cursor-pointer text-primary-foreground">
                             <div className="absolute right-1 top-1 h-4 w-4 bg-white rounded-full shadow-sm" />
                         </div>
                     </div>
@@ -49,7 +49,7 @@ export default function ProfileSettingsPage() {
 
                     <button className="w-full p-4 bg-slate-900/50 border border-slate-800 rounded-2xl flex items-center justify-between group active:bg-slate-800 transition-colors">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg">
+                            <div className="p-2 bg-emerald-500/10 rounded-lg text-white">
                                 <Shield className="h-5 w-5" />
                             </div>
                             <span className="font-medium text-white">Privacy Policy</span>
@@ -59,7 +59,7 @@ export default function ProfileSettingsPage() {
 
                     <button className="w-full p-4 bg-slate-900/50 border border-slate-800 rounded-2xl flex items-center justify-between group active:bg-slate-800 transition-colors">
                         <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-500/10 text-blue-400 rounded-lg">
+                            <div className="p-2 bg-blue-500/10 rounded-lg text-white">
                                 <Smartphone className="h-5 w-5" />
                             </div>
                             <span className="font-medium text-white">App Version</span>
@@ -68,7 +68,7 @@ export default function ProfileSettingsPage() {
                     </button>
                 </div>
 
-                <button className="w-full flex items-center justify-center gap-2 py-4 border border-rose-500/20 text-rose-500 font-bold rounded-2xl hover:bg-rose-500/10 transition-colors mt-8">
+                <button className="w-full flex items-center justify-center gap-2 py-4 border border-rose-500/20 font-bold rounded-2xl hover:bg-rose-500/10 transition-colors mt-8 text-white">
                     <LogOut className="h-5 w-5" />
                     <span>Log Out</span>
                 </button>

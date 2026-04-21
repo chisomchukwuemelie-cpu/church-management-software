@@ -74,8 +74,8 @@ export default function SmartInsightsDashboard() {
                     </Link>
                     <div>
                         <div className="flex items-center gap-2">
-                            <h1 className="text-3xl font-black text-slate-900 tracking-tight">Smart Financial Intelligence</h1>
-                            <div className="px-2 py-0.5 bg-indigo-500 text-white text-[10px] font-black rounded-md uppercase tracking-widest shadow-lg shadow-indigo-500/20">V2 Powered</div>
+                            <h1 className="text-3xl font-black text-foreground tracking-tight">Smart Financial Intelligence</h1>
+                            <div className="px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-black rounded-md uppercase tracking-widest shadow-lg shadow-indigo-500/20">V2 Powered</div>
                         </div>
                         <p className="text-slate-500 font-medium mt-1">Forecasting, segmentation, and goal tracking for strategic stewardship.</p>
                     </div>
@@ -86,7 +86,7 @@ export default function SmartInsightsDashboard() {
                         <Download className="w-4 h-4" />
                         Export Insights
                     </button>
-                    <button className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-500/20">
+                    <button className="flex items-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-primary/90 transition-all shadow-xl shadow-indigo-500/20">
                         <Share2 className="w-4 h-4" />
                         Report Builder
                     </button>
@@ -116,19 +116,19 @@ export default function SmartInsightsDashboard() {
                         <p className="text-indigo-100/80 text-sm font-medium mt-4 leading-relaxed">
                             Based on current momentum, we recommend launching the Building Fund drive 15 days earlier to capture peak "Project" giving trends.
                         </p>
-                        <button className="mt-8 px-6 py-3 bg-white text-indigo-600 rounded-xl font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-black/20 hover:scale-105 transition-all">
+                        <button className="mt-8 px-6 py-3 bg-white text-primary rounded-xl font-black text-[10px] uppercase tracking-[0.2em] shadow-lg shadow-black/20 hover:scale-105 transition-all">
                             View Opportunity
                         </button>
                     </div>
 
                     <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex items-center justify-between group cursor-pointer hover:border-indigo-500/20 transition-all">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
+                            <div className="w-12 h-12 bg-emerald-500/10 rounded-2xl flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform text-white">
                                 <Activity className="w-6 h-6 text-emerald-500" />
                             </div>
                             <div>
                                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Growth Velocity</p>
-                                <h4 className="text-xl font-black text-slate-900">+12% MoM</h4>
+                                <h4 className="text-xl font-black text-foreground">+12% MoM</h4>
                             </div>
                         </div>
                         <LineChart className="w-6 h-6 text-slate-300" />
@@ -148,9 +148,9 @@ export default function SmartInsightsDashboard() {
 
             {/* Footer Insights */}
             <div className="bg-slate-50 p-6 rounded-3xl border border-slate-200 flex items-center gap-4 text-slate-500">
-                <Brain className="w-6 h-6 text-indigo-400" />
+                <Brain className="w-6 h-6 text-primary" />
                 <p className="text-sm font-medium">
-                    <span className="font-black text-slate-900">Pro-Tip:</span> Your "Core Pillars" segments have increased by 8% this month. Consider a personalized thank-you campaign to further solidify growth.
+                    <span className="font-black text-foreground">Pro-Tip:</span> Your "Core Pillars" segments have increased by 8% this month. Consider a personalized thank-you campaign to further solidify growth.
                 </p>
             </div>
         </div>

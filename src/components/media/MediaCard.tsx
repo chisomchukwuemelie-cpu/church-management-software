@@ -74,7 +74,7 @@ export default function MediaCard({ item }: MediaCardProps) {
             {/* Content Area */}
             <div className="p-4">
                 <div className="flex justify-between items-start mb-2">
-                    <h3 className="font-bold text-slate-900 line-clamp-1 group-hover:text-indigo-600 transition-colors">{item.title}</h3>
+                    <h3 className="font-bold text-foreground line-clamp-1 group-hover:text-indigo-600 transition-colors">{item.title}</h3>
                     <button
                         onClick={handleDelete}
                         disabled={isPending}
@@ -85,7 +85,7 @@ export default function MediaCard({ item }: MediaCardProps) {
                 </div>
 
                 {item.series && (
-                    <p className="text-xs font-semibold text-indigo-500 uppercase tracking-wide mb-2">{item.series}</p>
+                    <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-2">{item.series}</p>
                 )}
 
                 <div className="space-y-1 text-xs text-slate-500">

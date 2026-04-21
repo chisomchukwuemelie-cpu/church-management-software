@@ -65,7 +65,7 @@ export default function PrayerPage() {
                         onClick={() => setView("PRAYER")}
                         className={cn(
                             "px-4 py-1.5 text-xs font-black rounded-lg transition-all",
-                            view === "PRAYER" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-500 hover:text-slate-300"
+                            view === "PRAYER" ? "bg-primary text-primary-foreground shadow-lg" : "text-slate-500 hover:text-slate-300"
                         )}
                     >
                         Prayer Wall
@@ -82,7 +82,7 @@ export default function PrayerPage() {
                 </div>
                 <button
                     onClick={() => setShowForm(!showForm)}
-                    className="w-10 h-10 bg-white text-slate-900 rounded-full flex items-center justify-center shadow-xl active:scale-90 transition-transform"
+                    className="w-10 h-10 bg-white text-foreground rounded-full flex items-center justify-center shadow-xl active:scale-90 transition-transform"
                 >
                     <Plus className="w-6 h-6" />
                 </button>
@@ -95,7 +95,7 @@ export default function PrayerPage() {
                             value={newRequest}
                             onChange={(e) => setNewRequest(e.target.value)}
                             placeholder={view === "PRAYER" ? "What are we praying for today?" : "Share your testimony..."}
-                            className="w-full bg-slate-950/50 border border-slate-800 rounded-2xl p-4 text-sm text-white focus:border-indigo-500 outline-none h-32 resize-none transition-colors"
+                            className="w-full bg-slate-950/50 border border-slate-800 rounded-2xl p-4 text-sm text-white focus:border-primary outline-none h-32 resize-none transition-colors"
                         />
                         <div className="flex items-center justify-between">
                             <label className="flex items-center gap-2 text-xs text-slate-500 font-medium cursor-pointer">
@@ -103,13 +103,13 @@ export default function PrayerPage() {
                                     type="checkbox"
                                     checked={isAnonymous}
                                     onChange={(e) => setIsAnonymous(e.target.checked)}
-                                    className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-600 focus:ring-offset-slate-900"
+                                    className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-primary focus:ring-offset-slate-900"
                                 />
                                 Post Anonymously
                             </label>
                             <button
                                 disabled={submitting || !newRequest.trim()}
-                                className="px-6 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-indigo-900/20"
+                                className="px-6 py-2 bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-black rounded-xl transition-all shadow-lg shadow-indigo-900/20"
                             >
                                 {submitting ? "Sharing..." : "Post to Wall"}
                             </button>
@@ -120,7 +120,7 @@ export default function PrayerPage() {
 
             <div className="space-y-4 pb-20">
                 {loading ? (
-                    <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-500/50" /></div>
+                    <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-primary/50" /></div>
                 ) : (view === "PRAYER" ? requests : praiseReports).length === 0 ? (
                     <div className="text-center py-20 space-y-4 opacity-40">
                         <div className="w-16 h-16 bg-slate-800 rounded-full flex items-center justify-center mx-auto">
@@ -131,13 +131,13 @@ export default function PrayerPage() {
                 ) : (view === "PRAYER" ? requests : praiseReports).map(req => (
                     <div key={req.id} className="relative bg-slate-900/40 backdrop-blur-lg border border-white/5 p-6 rounded-[2rem] overflow-hidden group hover:bg-slate-800/60 transition-all">
                         {view === "PRAISE" && (
-                            <div className="absolute -top-4 -right-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl" />
+                            <div className="absolute -top-4 -right-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl text-white" />
                         )}
 
                         <div className="flex items-center gap-3 mb-4">
                             <div className={cn(
                                 "w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xs shadow-inner",
-                                req.isAnonymous ? "bg-slate-800 text-slate-500" : (view === "PRAISE" ? "bg-emerald-500/20 text-emerald-400" : "bg-indigo-500/20 text-indigo-400")
+                                req.isAnonymous ? "bg-slate-800 text-slate-500" : (view === "PRAISE" ? "bg-emerald-500/20 text-emerald-400" : "bg-primary/20 text-primary")
                             )}>
                                 {req.isAnonymous ? <User className="w-5 h-5" /> : (req.sender?.firstName?.[0] || <User className="w-5 h-5" />)}
                             </div>
@@ -161,7 +161,7 @@ export default function PrayerPage() {
                                 "flex items-center gap-2 py-2 px-4 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 border",
                                 view === "PRAISE"
                                     ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20 shadow-lg shadow-emerald-900/10"
-                                    : "bg-indigo-500/10 text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20 shadow-lg shadow-indigo-900/10"
+                                    : "bg-primary/10 text-primary border-primary/20 hover:bg-primary/90/20 shadow-lg shadow-indigo-900/10"
                             )}
                         >
                             {view === "PRAISE" ? (

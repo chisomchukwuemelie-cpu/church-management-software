@@ -154,7 +154,7 @@ export function AuditLogViewer() {
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-medium text-slate-900">{log.actorName}</span>
+                                            <span className="text-sm font-medium text-foreground">{log.actorName}</span>
                                             {log.ipAddress && (
                                                 <span className="text-[10px] text-slate-400">{log.ipAddress}</span>
                                             )}

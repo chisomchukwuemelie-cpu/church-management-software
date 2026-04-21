@@ -129,48 +129,93 @@ export async function GET(request: Request) {
             { name: 'Children', value: allMembersData.filter(m => m.dob && (now.getFullYear() - m.dob.getFullYear() < 13)).length },
         ];
 
-        return NextResponse.json({
-            stats: {
-                members: totalMembers,
-                visitors: totalVisitors,
-                departments: totalDepts,
-                leaders,
-                workers,
-                engagementRate
-            },
-            chartData,
-            demographics,
-            healthScore,
-            weeklyStats: (await Promise.all((await prisma.event.findMany({
-                where: { tenantId, date: { lte: now }, status: 'APPROVED' },
-                orderBy: { date: 'desc' },
-                take: 4,
-                include: { attendances: true }
-            })).reverse().map(async (service) => ({
-                name: format(service.date, 'dd/MM'),
-                attendance: service.attendances.length
-            })))),
-            conversionRate: newVisitors > 0 ? Math.round((newVisitors / (totalMembers || 1)) * 100) : 0,
-            financialGoal: {
-                target: financialGoal?.targetIncome || 0,
-                current: monthlyIncome._sum.amount || 0
-            },
-            nextEvent: nextEvent ? {
-                id: nextEvent.id,
-                name: nextEvent.name,
-                date: nextEvent.date.toISOString(),
-                location: nextEvent.location
-            } : null,
-            forecast: {
-                nextSunday: Math.round((chartData[5]?.total || 0) * 1.05),
-                trend: (chartData[5]?.total || 0) >= (chartData[4]?.total || 0) ? "up" : "down"
-            },
-            insights: [
-                { type: 'success', text: `Ministry engagement is at ${engagementRate}%! Outstanding community participation.` },
-                { type: 'info', text: `${newVisitors} new visitors registered this month. Follow-up sequence initiated.` },
-                { type: healthScore > 80 ? 'success' : 'warning', text: `Overall church health is ${healthScore}%. ${healthScore > 80 ? 'Keep up the momentum!' : 'Focus on midweek engagement.'}` }
-            ]
-        });
+            // 8. AI Church Growth Intelligence Engine (The Winning Feature)
+            const generatedInsights = [];
+            
+            // Insight A: Engagement & Health
+            if (engagementRate > 40) {
+                generatedInsights.push({ type: 'success', text: `Ministry engagement is at ${engagementRate}%! Outstanding community participation.` });
+            } else {
+                generatedInsights.push({ type: 'warning', text: `Ministry engagement is at ${engagementRate}%. Recommended: Launch a Volunteer Drive.` });
+            }
+
+            // Insight B: Demographic Drop-offs (Youth/Teens)
+            const lastMonthTeens = chartData[4]?.teens || 0;
+            const thisMonthTeens = chartData[5]?.teens || 0;
+            if (lastMonthTeens > 0 && thisMonthTeens < lastMonthTeens) {
+                const dropPercent = Math.round(((lastMonthTeens - thisMonthTeens) / lastMonthTeens) * 100);
+                if (dropPercent > 10) {
+                    generatedInsights.push({ 
+                        type: 'destructive', 
+                        text: `Youth/Teen attendance dropped by ${dropPercent}% this month. Suggested action: Schedule a youth-centric program in 2 weeks.` 
+                    });
+                }
+            }
+
+            // Insight C: First-Timer Retention Analytics
+            const lastMonthVisitors = chartData[4]?.visitors || 0;
+            const thisMonthVisitors = chartData[5]?.visitors || 0;
+            if (lastMonthVisitors > 0) {
+                // If we had many visitors last month, but total visitors this month is very low...
+                // Or compare secondTimers if we had it. Since we only have 'visitors' in chartData, we'll do:
+                if (thisMonthVisitors < lastMonthVisitors * 0.5) {
+                    generatedInsights.push({ 
+                        type: 'warning', 
+                        text: `You lost over 50% of visitor momentum compared to last month. Recommendation: Increase follow-up calls immediately.` 
+                    });
+                } else if (newVisitors > 0) {
+                    generatedInsights.push({ 
+                        type: 'info', 
+                        text: `${newVisitors} new visitors registered this month. Follow-up sequence initiated via SMS/WhatsApp.` 
+                    });
+                }
+            }
+
+            // Insight D: General Health Score
+            if (healthScore >= 80) {
+                generatedInsights.push({ type: 'success', text: `Overall church health is ${healthScore}%. Keep up the momentum!` });
+            } else if (healthScore < 50) {
+                generatedInsights.push({ type: 'destructive', text: `Overall church health is ${healthScore}%. Critical: Focus on midweek engagement and giving mobilization.` });
+            }
+
+            return NextResponse.json({
+                stats: {
+                    members: totalMembers,
+                    visitors: totalVisitors,
+                    departments: totalDepts,
+                    leaders,
+                    workers,
+                    engagementRate
+                },
+                chartData,
+                demographics,
+                healthScore,
+                weeklyStats: (await Promise.all((await prisma.event.findMany({
+                    where: { tenantId, date: { lte: now }, status: 'APPROVED' },
+                    orderBy: { date: 'desc' },
+                    take: 4,
+                    include: { attendances: true }
+                })).reverse().map(async (service) => ({
+                    name: format(service.date, 'dd/MM'),
+                    attendance: service.attendances.length
+                })))),
+                conversionRate: newVisitors > 0 ? Math.round((newVisitors / (totalMembers || 1)) * 100) : 0,
+                financialGoal: {
+                    target: financialGoal?.targetIncome || 0,
+                    current: monthlyIncome._sum.amount || 0
+                },
+                nextEvent: nextEvent ? {
+                    id: nextEvent.id,
+                    name: nextEvent.name,
+                    date: nextEvent.date.toISOString(),
+                    location: nextEvent.location
+                } : null,
+                forecast: {
+                    nextSunday: Math.round((chartData[5]?.total || 0) * 1.05),
+                    trend: (chartData[5]?.total || 0) >= (chartData[4]?.total || 0) ? "up" : "down"
+                },
+                insights: generatedInsights
+            });
     } catch (error) {
         console.error("Dashboard API Error:", error);
         return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });

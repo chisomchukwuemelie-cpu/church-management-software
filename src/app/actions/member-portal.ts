@@ -8,12 +8,20 @@ import { DashboardData, MemberProfile } from "@/types/hub";
 export async function getMemberProfile() {
     return wrapAction(async () => {
         const session = await auth();
-        if (!session?.user?.email || !session?.user?.tenantId) throw new Error("Unauthorized");
+        if (!session?.user?.tenantId) throw new Error("Unauthorized");
+
+        const email = session.user.email || undefined;
+        const phone = (session.user as any).phone || undefined;
+
+        if (!email && !phone) throw new Error("No identifier in session");
 
         const member = await prisma.member.findFirst({
             where: {
-                email: session.user.email,
-                tenantId: session.user.tenantId
+                tenantId: session.user.tenantId,
+                OR: [
+                    ...(email ? [{ email }] : []),
+                    ...(phone ? [{ phone }] : []),
+                ],
             },
             include: {
                 household: {
@@ -30,17 +38,40 @@ export async function getMemberProfile() {
 export async function getMemberDashboardData() {
     return wrapAction(async () => {
         const session = await auth();
-        if (!session?.user?.email || !session?.user?.tenantId) throw new Error("Unauthorized");
+        if (!session?.user?.tenantId) throw new Error("Unauthorized");
 
-        const email = session.user.email;
+        const email = session.user.email || undefined;
+        const phone = (session.user as any).phone || undefined;
         const tenantId = session.user.tenantId;
 
+        if (!email && !phone) throw new Error("No identifier in session");
+
         const member = await prisma.member.findFirst({
-            where: { email, tenantId },
+            where: {
+                tenantId,
+                OR: [
+                    ...(email ? [{ email }] : []),
+                    ...(phone ? [{ phone }] : []),
+                ],
+            },
             include: { household: true }
         });
 
-        if (!member) throw new Error("Member not found");
+        if (!member) {
+            // Return empty/null stats so the frontend can gracefully show the "Member Profile Required" UI without crashing.
+            return {
+                member: null,
+                isLive: false,
+                liveEvent: null,
+                devotional: null,
+                nextEvent: null,
+                globalStats: { soulsReached: 0 },
+                personalStats: [],
+                milestones: [],
+                givingLevel: "Bronze",
+                givingStatus: "None"
+            } as unknown as DashboardData;
+        }
 
         const [
             liveStatus,
@@ -82,7 +113,6 @@ export async function getMemberDashboardData() {
             prisma.volunteerAssignment.count({ where: { memberId: member.id } }),
             prisma.prayerRequest.count({ where: { authorId: member.id } })
         ]);
-
         // Dynamic soul count
         const soulsReached = (memberCount || 0) + (serviceStats._sum.totalAttendance || 0);
 

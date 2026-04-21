@@ -53,7 +53,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
             <div className="bg-[#0f172a] border border-slate-800 rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-4 border-b border-slate-800">
                     <h3 className="font-bold text-lg text-white flex items-center gap-2">
-                        <CalIcon className="w-5 h-5 text-indigo-500" />
+                        <CalIcon className="w-5 h-5 text-primary" />
                         Request New Event
                     </h3>
                     <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-800 text-slate-400 transition-colors">
@@ -68,7 +68,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                             required
                             type="text"
                             placeholder="e.g., Youth Worship Night"
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         />
@@ -80,7 +80,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                             <input
                                 required
                                 type="date"
-                                className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
                                 value={formData.date}
                                 onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                             />
@@ -90,7 +90,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                             <input
                                 required
                                 type="time"
-                                className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
                                 value={formData.time}
                                 onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                             />
@@ -104,7 +104,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                             <input
                                 type="text"
                                 placeholder="e.g., Main Sanctuary"
-                                className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className="w-full bg-slate-900 border border-slate-800 rounded-lg pl-9 pr-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary"
                                 value={formData.location}
                                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                             />
@@ -116,7 +116,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                         <textarea
                             rows={3}
                             placeholder="Briefly describe the event..."
-                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                            className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary resize-none"
                             value={formData.description}
                             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                         />
@@ -133,7 +133,7 @@ export default function RequestEventDialog({ isOpen, onClose }: RequestEventDial
                         <button
                             type="submit"
                             disabled={loading}
-                            className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
+                            className="flex-1 py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold transition-all shadow-lg shadow-indigo-900/20 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Submit Request"}
                         </button>

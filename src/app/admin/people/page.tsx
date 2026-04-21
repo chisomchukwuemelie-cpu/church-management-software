@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { deletePerson } from "@/app/actions/people";
 import { toast } from "sonner";
+import { PremiumEmptyState } from "@/components/ui/PremiumEmptyState";
 // import { formatDate } from "@/lib/utils"; 
 
 
@@ -135,7 +136,7 @@ export default function PeopleDirectoryPage() {
     };
 
     return (
-        <div className="p-6 max-w-7xl mx-auto space-y-6">
+        <div className="px-4 md:px-6 max-w-7xl mx-auto space-y-6 py-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -145,7 +146,7 @@ export default function PeopleDirectoryPage() {
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleExport}
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium hover:bg-slate-50 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg text-sm font-medium text-foreground hover:bg-muted transition-colors"
                     >
                         <FileDown className="w-4 h-4" />
                         Export
@@ -153,7 +154,7 @@ export default function PeopleDirectoryPage() {
                     <BulkImportModal />
                     <Link
                         href="/admin/people/new"
-                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                        className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-indigo-500/20"
                     >
                         <UserPlus className="w-4 h-4" />
                         Add Person
@@ -165,13 +166,13 @@ export default function PeopleDirectoryPage() {
             <MemberStats metrics={metrics} loading={loading && !metrics} />
 
             {/* Filters & Search */}
-            <div className="flex flex-col md:flex-row gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div className="flex flex-col md:flex-row gap-4 bg-card p-4 rounded-xl border border-border shadow-sm">
                 <div className="relative flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                     <input
                         type="text"
                         placeholder="Search by name, email, or phone..."
-                        className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                        className="w-full pl-10 pr-4 py-2 border border-border rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -181,9 +182,9 @@ export default function PeopleDirectoryPage() {
             </div>
 
             {/* Premium Data Table */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-                <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50/50 border-b border-slate-200 text-slate-500">
+            <div className="bg-card border border-border rounded-xl shadow-sm overflow-x-auto">
+                <table className="w-full text-left text-sm min-w-[700px]">
+                    <thead className="bg-muted/50 border-b border-border text-muted-foreground">
                         <tr>
                             <th className="px-6 py-4 font-medium">#</th>
                             <th className="px-6 py-4 font-medium">Name & Identity</th>
@@ -193,25 +194,28 @@ export default function PeopleDirectoryPage() {
                             <th className="px-6 py-4 font-medium text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-border">
                         {loading ? (
                             // Skeleton loading state
                             [...Array(5)].map((_, i) => (
                                 <tr key={i} className="animate-pulse">
-                                    <td className="px-6 py-4"><div className="h-10 w-40 bg-slate-100 rounded-lg"></div></td>
-                                    <td className="px-6 py-4"><div className="h-4 w-32 bg-slate-100 rounded"></div></td>
-                                    <td className="px-6 py-4"><div className="h-6 w-20 bg-slate-100 rounded-full"></div></td>
-                                    <td className="px-6 py-4"><div className="h-4 w-24 bg-slate-100 rounded"></div></td>
+                                    <td className="px-6 py-4"><div className="h-10 w-40 bg-slate-100 dark:bg-white/5 rounded-lg"></div></td>
+                                    <td className="px-6 py-4"><div className="h-4 w-32 bg-slate-100 dark:bg-white/5 rounded"></div></td>
+                                    <td className="px-6 py-4"><div className="h-6 w-20 bg-slate-100 dark:bg-white/5 rounded-full"></div></td>
+                                    <td className="px-6 py-4"><div className="h-4 w-24 bg-slate-100 dark:bg-white/5 rounded"></div></td>
                                     <td className="px-6 py-4"></td>
                                 </tr>
                             ))
                         ) : people.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
-                                    <div className="flex flex-col items-center gap-2">
-                                        <Users className="w-8 h-8 opacity-20" />
-                                        <p>No people found matching your criteria.</p>
-                                    </div>
+                                <td colSpan={6} className="px-6 py-12">
+                                    <PremiumEmptyState 
+                                        title="Directory is Empty"
+                                        description="You haven't added any people matching this criteria. Get started by adding a new person or importing a list."
+                                        icon={<Users className="w-10 h-10" />}
+                                        actionLabel="Add New Person"
+                                        onAction={() => window.location.href = "/admin/people/new"}
+                                    />
                                 </td>
                             </tr>
                         ) : (
@@ -224,12 +228,12 @@ export default function PeopleDirectoryPage() {
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10 border border-slate-100">
                                                 <AvatarImage src={person.avatar} />
-                                                <AvatarFallback className="bg-indigo-50 text-indigo-600 font-bold">
+                                                <AvatarFallback className="bg-indigo-50 text-primary font-bold">
                                                     {person.firstName[0]}{person.lastName[0]}
                                                 </AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <Link href={`/admin/people/${person.id}`} className="font-semibold text-slate-900 hover:text-indigo-600 transition-colors">
+                                                <Link href={`/admin/people/${person.id}`} className="font-semibold text-foreground hover:text-primary/80 transition-colors">
                                                     {person.title} {person.firstName} {person.lastName}
                                                 </Link>
                                                 <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -300,18 +304,18 @@ export default function PeopleDirectoryPage() {
 
             {/* Pagination (Simple) */}
             <div className="flex items-center justify-between text-sm text-slate-500">
-                <p>Showing {people.length} results</p>
+                <p className="dark:text-slate-400">Showing {people.length} results</p>
                 <div className="flex gap-2">
                     <button
                         disabled={page === 1}
                         onClick={() => setPage(p => p - 1)}
-                        className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50 disabled:opacity-50"
+                        className="px-3 py-1 border border-slate-200 dark:border-white/10 rounded hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors"
                     >
                         Previous
                     </button>
                     <button
                         onClick={() => setPage(p => p + 1)}
-                        className="px-3 py-1 border border-slate-200 rounded hover:bg-slate-50"
+                        className="px-3 py-1 border border-slate-200 dark:border-white/10 rounded hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
                     >
                         Next
                     </button>

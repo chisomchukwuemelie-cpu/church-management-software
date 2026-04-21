@@ -128,19 +128,19 @@ export default function CheckInKioskPage() {
 
                 {/* Header */}
                 <div className="text-center space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-[10px] font-black uppercase tracking-widest mb-2">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-[10px] font-black uppercase tracking-widest mb-2 text-white">
                         <Zap className="w-3 h-3 fill-current" /> Universal Pipeline Active
                     </div>
-                    <h1 className="text-2xl font-bold text-indigo-400 tracking-widest uppercase">Check-In Kiosk</h1>
+                    <h1 className="text-2xl font-bold text-primary tracking-widest uppercase">Check-In Kiosk</h1>
                     <h2 className="text-4xl font-black text-white">{event.name}</h2>
                     <p className="text-slate-500 font-mono text-sm">{new Date().toDateString()}</p>
                 </div>
 
                 {/* Live Count */}
                 {checkedInCount > 0 && (
-                    <div className="flex items-center gap-3 px-6 py-3 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl">
-                        <Users className="w-5 h-5 text-indigo-400" />
-                        <span className="text-2xl font-black text-indigo-400 tabular-nums">{checkedInCount}</span>
+                    <div className="flex items-center gap-3 px-6 py-3 bg-primary/10 border border-primary/20 rounded-2xl text-primary-foreground">
+                        <Users className="w-5 h-5 text-primary" />
+                        <span className="text-2xl font-black text-primary tabular-nums">{checkedInCount}</span>
                         <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Checked In</span>
                     </div>
                 )}
@@ -155,7 +155,7 @@ export default function CheckInKioskPage() {
                             }`}>
                             {scanResult.status === 'success' ? (
                                 <>
-                                    <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/50 animate-bounce">
+                                    <div className="w-20 h-20 bg-emerald-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-emerald-500/50 animate-bounce text-white">
                                         <CheckCircle2 className="w-10 h-10 text-white" />
                                     </div>
                                     <h3 className="text-3xl font-bold text-white mb-1">Welcome!</h3>
@@ -163,7 +163,7 @@ export default function CheckInKioskPage() {
                                 </>
                             ) : (
                                 <>
-                                    <div className="w-20 h-20 bg-rose-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-rose-500/50 animate-shake">
+                                    <div className="w-20 h-20 bg-rose-500 rounded-full flex items-center justify-center mb-4 shadow-lg shadow-rose-500/50 animate-shake text-white">
                                         <XCircle className="w-10 h-10 text-white" />
                                     </div>
                                     <h3 className="text-3xl font-bold text-white mb-1">Error</h3>

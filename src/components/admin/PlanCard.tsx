@@ -29,11 +29,11 @@ export function PlanCard({
     return (
         <Card className={cn(
             "relative flex flex-col transition-all duration-300 hover:shadow-xl border-2",
-            isPopular ? "border-indigo-500 scale-105 shadow-lg z-10" : "border-transparent",
+            isPopular ? "border-primary scale-105 shadow-lg z-10" : "border-transparent",
             isCurrent && "bg-slate-50/50"
         )}>
             {isPopular && (
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-indigo-500 text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
                     Most Popular
                 </div>
             )}
@@ -65,8 +65,8 @@ export function PlanCard({
                         isCurrent
                             ? "bg-slate-200 text-slate-600 hover:bg-slate-200 cursor-default"
                             : isPopular
-                                ? "bg-indigo-600 hover:bg-indigo-700 shadow-md hover:shadow-indigo-200"
-                                : "bg-white border-2 border-slate-200 text-slate-900 hover:bg-slate-50"
+                                ? "bg-primary hover:bg-primary/90 shadow-md hover:shadow-indigo-200"
+                                : "bg-white border-2 border-slate-200 text-foreground hover:bg-slate-50"
                     )}
                 >
                     {isCurrent ? "Current Plan" : `Upgrade to ${name}`}

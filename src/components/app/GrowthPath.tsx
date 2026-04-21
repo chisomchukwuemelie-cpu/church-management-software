@@ -23,7 +23,7 @@ export function GrowthPath({ milestones }: GrowthPathProps) {
         <div className="px-6 py-4">
             <div className="flex items-center justify-between mb-4">
                 <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.2em]">The Growth Path</h3>
-                <span className="text-[10px] font-bold text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full">Level {level}</span>
+                <span className="text-[10px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Level {level}</span>
             </div>
 
             <div className="relative flex justify-between items-start pt-2 pb-6">
@@ -40,7 +40,7 @@ export function GrowthPath({ milestones }: GrowthPathProps) {
                             }}
                             className={cn(
                                 "w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors",
-                                milestone.status === "completed" ? "border-indigo-500" : milestone.status === "current" ? "border-white shadow-[0_0_15px_rgba(79,70,229,0.5)]" : "border-slate-800"
+                                milestone.status === "completed" ? "border-primary" : milestone.status === "current" ? "border-white shadow-[0_0_15px_rgba(79,70,229,0.5)]" : "border-slate-800"
                             )}
                         >
                             {milestone.status === "completed" ? (
@@ -66,18 +66,18 @@ export function GrowthPath({ milestones }: GrowthPathProps) {
             {milestones.find(m => m.status === "current") && (() => {
                 const current = milestones.find(m => m.status === "current")!;
                 return (
-                    <div className="bg-indigo-600/10 border border-indigo-500/20 rounded-2xl p-4 flex items-center justify-between group cursor-pointer hover:bg-indigo-600/15 transition-colors">
+                    <div className="bg-primary/10 border border-primary/20 rounded-2xl p-4 flex items-center justify-between group cursor-pointer hover:bg-primary/90/15 transition-colors text-primary-foreground">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-900/40">
+                            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-indigo-900/40 text-primary-foreground">
                                 <Zap className="w-5 h-5 text-white" />
                             </div>
                             <div>
-                                <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">Recommended Next</p>
+                                <p className="text-[10px] font-bold text-primary uppercase tracking-wider">Recommended Next</p>
                                 <h4 className="text-white font-bold text-sm">{current.label}</h4>
                                 <p className="text-[10px] text-slate-400 font-medium">{current.description}</p>
                             </div>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-indigo-400 group-hover:translate-x-1 transition-transform" />
+                        <ChevronRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
                     </div>
                 );
             })()}

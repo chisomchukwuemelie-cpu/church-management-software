@@ -81,7 +81,7 @@ export default function SermonsPage() {
                                     </span>
                                 </div>
                                 <h2 className="text-2xl font-black text-white leading-tight mb-2 uppercase italic tracking-tighter">{featured.title}</h2>
-                                <p className="text-sm text-indigo-400 font-black uppercase tracking-wider">{featured.preacher || "Senior Pastor"}</p>
+                                <p className="text-sm text-primary font-black uppercase tracking-wider">{featured.preacher || "Senior Pastor"}</p>
                             </div>
                         </div>
                     </div>
@@ -90,14 +90,14 @@ export default function SermonsPage() {
                         <div className="px-6">
                             <div className="aspect-video bg-slate-900/50 rounded-[2.5rem] border border-white/5 animate-pulse" />
                         </div>
-                    ) : <div className="px-6 py-12 text-center text-slate-500 font-black uppercase tracking-widest italic text-xs">No media legacy found <span className="text-indigo-500">.</span></div>
+                    ) : <div className="px-6 py-12 text-center text-slate-500 font-black uppercase tracking-widest italic text-xs">No media legacy found <span className="text-primary">.</span></div>
                 )}
 
                 {/* Recent List */}
                 <div className="px-6 space-y-6">
                     <div className="flex items-center justify-between border-b border-white/5 pb-4">
                         <h3 className="font-black text-white text-xs uppercase tracking-[0.2em]">Visual Documents</h3>
-                        <Link href="/app/sermons" className="text-[10px] text-indigo-400 font-black uppercase tracking-widest hover:text-white transition-colors italic">Archive .</Link>
+                        <Link href="/app/sermons" className="text-[10px] text-primary font-black uppercase tracking-widest hover:text-white transition-colors italic">Archive .</Link>
                     </div>
 
                     <div className="grid gap-4">
@@ -132,8 +132,8 @@ export default function SermonsPage() {
                                     <div className="flex-1 py-1 min-w-0 flex flex-col justify-center">
                                         <h4 className="font-black text-white text-sm line-clamp-2 leading-tight mb-2 group-hover:text-indigo-400 transition-colors uppercase italic tracking-tighter">{item.title}</h4>
                                         <div className="flex items-center gap-3 text-[10px] text-slate-500 font-bold uppercase tracking-widest">
-                                            <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3 text-indigo-500" /> {format(new Date(item.date), "MMM d")}</span>
-                                            {item.series && <span className="text-indigo-500/80 italic">{item.series}</span>}
+                                            <span className="flex items-center gap-1.5"><Calendar className="w-3 h-3 text-primary" /> {format(new Date(item.date), "MMM d")}</span>
+                                            {item.series && <span className="text-primary/80 italic">{item.series}</span>}
                                         </div>
                                     </div>
                                 </div>
@@ -148,11 +148,11 @@ export default function SermonsPage() {
                         <div className="w-full max-w-lg mx-auto min-h-screen flex flex-col p-6 pb-32">
                             <div className="flex justify-between items-center mb-8">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-900/40">
+                                    <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-indigo-900/40 text-primary-foreground">
                                         <PlayCircle className="w-6 h-6 text-white" />
                                     </div>
                                     <div>
-                                        <span className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.2em]">Broadcasting &apos; Live</span>
+                                        <span className="text-[10px] font-black text-primary uppercase tracking-[0.2em]">Broadcasting &apos; Live</span>
                                         <p className="text-[10px] font-black text-slate-600 uppercase tracking-[0.2em] -mt-1 leading-none">Intelligence Layer Active</p>
                                     </div>
                                 </div>
@@ -176,7 +176,7 @@ export default function SermonsPage() {
                                         />
                                     ) : (
                                         <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center space-y-4">
-                                            <PlayCircle className="w-20 h-20 text-slate-800" />
+                                            <PlayCircle className="w-20 h-20 text-foreground" />
                                             <p className="text-slate-500 font-bold uppercase text-[10px] tracking-widest italic">Digital Stream Encryption Inactive</p>
                                         </div>
                                     )}
@@ -186,7 +186,7 @@ export default function SermonsPage() {
                                 <div className="w-full p-8 bg-slate-900/40 backdrop-blur-3xl rounded-[3rem] border border-white/5 space-y-6 shadow-2xl">
                                     <div className="space-y-3">
                                         <div className="flex items-center gap-3">
-                                            <span className="px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[9px] font-black uppercase tracking-widest rounded-full border border-indigo-500/20">
+                                            <span className="px-3 py-1 bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest rounded-full border border-primary/20">
                                                 {selectedVideo.series || "Message"}
                                             </span>
                                             <div className="w-1 h-1 bg-slate-800 rounded-full" />
@@ -195,10 +195,10 @@ export default function SermonsPage() {
                                             </span>
                                         </div>
                                         <h2 className="text-3xl font-black text-white leading-[0.9] tracking-tighter uppercase italic">{selectedVideo.title}</h2>
-                                        <p className="text-indigo-400 font-black text-xs uppercase tracking-[0.2em] italic underline decoration-indigo-500/30 underline-offset-4">{selectedVideo.preacher || "Senior Pastor"}</p>
+                                        <p className="text-primary font-black text-xs uppercase tracking-[0.2em] italic underline decoration-indigo-500/30 underline-offset-4">{selectedVideo.preacher || "Senior Pastor"}</p>
                                     </div>
 
-                                    <p className="text-slate-400 text-sm leading-relaxed font-medium italic border-l-2 border-indigo-500/20 pl-4 py-1">
+                                    <p className="text-slate-400 text-sm leading-relaxed font-medium italic border-l-2 border-primary/20 pl-4 py-1">
                                         &ldquo;{selectedVideo.description || "Tune in for this life-transforming message. Open your heart to receive the word."}&rdquo;
                                     </p>
                                 </div>

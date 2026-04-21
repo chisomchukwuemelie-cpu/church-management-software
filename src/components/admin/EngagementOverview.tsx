@@ -60,7 +60,7 @@ export function EngagementOverview() {
                     <CardContent className="flex flex-col items-center justify-center py-6 text-center">
                         <div className="relative h-32 w-32 flex items-center justify-center bg-white/10 rounded-full border-4 border-white/20">
                             <span className="text-5xl font-black">{health?.averageScore}</span>
-                            <div className="absolute -bottom-2 bg-white text-indigo-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md">
+                            <div className="absolute -bottom-2 bg-white text-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-md">
                                 {health?.trend}
                             </div>
                         </div>
@@ -96,7 +96,7 @@ export function EngagementOverview() {
                         </CardDescription>
                     </div>
                     <Link href="/admin/reports">
-                        <Button variant="ghost" size="sm" className="text-indigo-600 font-semibold hover:text-indigo-700 hover:bg-indigo-50">
+                        <Button variant="ghost" size="sm" className="text-primary font-semibold hover:text-primary/80 hover:bg-indigo-50">
                             View All
                             <ArrowRight className="h-4 w-4 ml-1" />
                         </Button>
@@ -122,7 +122,7 @@ export function EngagementOverview() {
                                                 {member.name.charAt(0)}
                                             </div>
                                             <div>
-                                                <p className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                                                <p className="font-semibold text-foreground group-hover:text-indigo-600 transition-colors">
                                                     {member.name}
                                                 </p>
                                                 <div className="flex items-center gap-2 mt-0.5">

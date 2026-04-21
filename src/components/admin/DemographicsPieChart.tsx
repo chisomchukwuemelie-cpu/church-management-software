@@ -24,7 +24,7 @@ const renderCustomizedLabel = ({ cx, cy, midAngle, innerRadius, outerRadius, per
 export default function DemographicsPieChart({ data }: DemographicsPieChartProps) {
     return (
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-full">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Demographics</h3>
+            <h3 className="text-lg font-bold text-foreground mb-4">Demographics</h3>
             <div className="h-[250px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                     <PieChart>

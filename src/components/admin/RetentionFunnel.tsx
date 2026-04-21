@@ -31,7 +31,7 @@ export default function RetentionFunnel() {
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-full">
             <div className="flex justify-between items-start mb-6">
                 <div>
-                    <h3 className="text-lg font-bold text-slate-900">Retention Funnel</h3>
+                    <h3 className="text-lg font-bold text-foreground">Retention Funnel</h3>
                     <p className="text-xs text-slate-500">{data.period}</p>
                 </div>
                 <div className="text-right">

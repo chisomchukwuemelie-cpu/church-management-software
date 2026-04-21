@@ -35,7 +35,7 @@ export function QuickTasksWidget() {
                     <CheckCircle2 className="h-5 w-5 text-violet-500" />
                     Pending Tasks
                 </h3>
-                <Link href="/tasks" className="text-xs text-violet-500 hover:text-violet-600 font-medium flex items-center gap-1">
+                <Link href="/admin" className="text-xs text-violet-500 hover:text-violet-600 font-medium flex items-center gap-1">
                     View All <ArrowRight size={12} />
                 </Link>
             </div>
@@ -58,7 +58,7 @@ export function QuickTasksWidget() {
                 )}
             </div>
 
-            <Link href="/tasks">
+            <Link href="/admin">
                 <button className="w-full mt-5 py-2.5 text-sm font-medium text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-colors border border-dashed border-border hover:border-primary/30">
                     Add New Task
                 </button>

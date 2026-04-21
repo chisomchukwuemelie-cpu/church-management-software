@@ -30,7 +30,7 @@ export class HubErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorB
         if (this.state.hasError) {
             return (
                 <div className="flex flex-col items-center justify-center min-h-[60vh] p-8 text-center">
-                    <div className="p-4 bg-rose-500/10 rounded-full mb-4">
+                    <div className="p-4 bg-rose-500/10 rounded-full mb-4 text-white">
                         <AlertTriangle className="w-10 h-10 text-rose-400" />
                     </div>
                     <h2 className="text-xl font-bold text-white mb-2">Something went wrong</h2>
@@ -42,7 +42,7 @@ export class HubErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorB
                             this.setState({ hasError: false, error: undefined });
                             window.location.reload();
                         }}
-                        className="flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-xl transition-all active:scale-95"
+                        className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold rounded-xl transition-all active:scale-95"
                     >
                         <RefreshCw className="w-4 h-4" />
                         Refresh Page

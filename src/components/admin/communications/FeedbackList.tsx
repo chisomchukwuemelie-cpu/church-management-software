@@ -68,7 +68,7 @@ export default function FeedbackList() {
                     <div className="flex-grow">
                         <div className="flex justify-between items-start">
                             <div>
-                                <h4 className="font-bold text-slate-900">
+                                <h4 className="font-bold text-foreground">
                                     {item.isAnonymous ? "Anonymous Member" : `${item.member?.firstName} ${item.member?.lastName}`}
                                 </h4>
                                 <p className="text-xs text-slate-400">
@@ -87,7 +87,7 @@ export default function FeedbackList() {
                             <div className="flex gap-2 mt-3">
                                 <button
                                     onClick={() => handleStatusUpdate(item.id, 'REVIEWED')}
-                                    className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"
+                                    className="flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-primary text-xs font-bold rounded-lg hover:bg-indigo-100 transition-colors"
                                 >
                                     <Check className="w-3 h-3" /> Mark Reviewed
                                 </button>

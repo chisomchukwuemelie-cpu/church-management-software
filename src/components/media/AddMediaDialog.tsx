@@ -57,7 +57,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg overflow-hidden animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-4 border-b border-slate-100 bg-slate-50/50">
-                    <h3 className="font-semibold text-lg text-slate-900">Add New Media</h3>
+                    <h3 className="font-semibold text-lg text-foreground">Add New Media</h3>
                     <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-200 text-slate-500 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
@@ -70,7 +70,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                             <select
                                 value={type}
                                 onChange={e => setType(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                                 <option value="SERMON">Sermon</option>
                                 <option value="VIDEO">Video</option>
@@ -83,7 +83,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                                 required
                                 value={date}
                                 onChange={e => setDate(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                     </div>
@@ -95,7 +95,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                             placeholder="e.g. The Power of Prayer"
                             value={title}
                             onChange={e => setTitle(e.target.value)}
-                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-medium"
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
                         />
                     </div>
 
@@ -109,7 +109,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                                 placeholder="https://youtube.com/watch?v=..."
                                 value={url}
                                 onChange={e => setUrl(e.target.value)}
-                                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                                className="w-full pl-9 pr-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                             />
                         </div>
                     </div>
@@ -121,7 +121,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                                 placeholder="e.g. Speaker Name"
                                 value={preacher}
                                 onChange={e => setPreacher(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                         <div>
@@ -130,7 +130,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                                 placeholder="e.g. Faith Series Vol. 1"
                                 value={series}
                                 onChange={e => setSeries(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                     </div>
@@ -142,7 +142,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                             placeholder="Brief summary..."
                             value={description}
                             onChange={e => setDescription(e.target.value)}
-                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
                         />
                     </div>
 
@@ -157,7 +157,7 @@ export default function AddMediaDialog({ isOpen, onClose }: AddMediaDialogProps)
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="px-6 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all"
+                            className="px-6 py-2 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all"
                         >
                             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                             Add Media

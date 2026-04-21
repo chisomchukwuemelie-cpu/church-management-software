@@ -42,7 +42,7 @@ export default function TemplateSelector({ onSelect }: { onSelect: (body: string
             No templates saved yet.
             <button
                 onClick={handleCreate}
-                className="text-indigo-500 font-bold hover:underline flex items-center gap-1"
+                className="text-primary font-bold hover:underline flex items-center gap-1"
             >
                 <Plus className="w-3 h-3" /> Create First
             </button>
@@ -80,7 +80,7 @@ export default function TemplateSelector({ onSelect }: { onSelect: (body: string
 
             <button
                 onClick={handleCreate}
-                className="flex-shrink-0 w-8 h-8 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-indigo-500 transition-all mb-2"
+                className="flex-shrink-0 w-8 h-8 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-400 hover:border-indigo-500 hover:text-primary/80 transition-all mb-2"
                 title="Add Template"
             >
                 <Plus className="w-4 h-4" />

@@ -48,21 +48,24 @@ export async function registerTenant(formData: FormData) {
 
         // 4. Create 30-Day Premium Free Trial
         // We look for a PREMIUM plan here, or fallback to any plan just to initialize the record.
-        const premiumPlan = await prisma.plan.findFirst({
-            where: { name: 'PREMIUM' }
+        const trialPlan = await prisma.plan.findFirst({
+            where: { slug: 'TRIAL' }
         }) || await prisma.plan.findFirst();
 
-        if (premiumPlan) {
-            const trialEnd = new Date();
-            trialEnd.setDate(trialEnd.getDate() + 30); // 30 Day Free Trial
+        if (trialPlan) {
+            const now = new Date();
+            const trialEnd = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
             await prisma.subscription.create({
                 data: {
                     tenantId: tenant.id,
-                    planId: premiumPlan.id,
+                    planId: trialPlan.id,
                     status: 'TRIALING',
+                    billingCycle: 'TRIAL',
+                    trialStartedAt: now,
                     trialEndsAt: trialEnd,
-                    startDate: new Date(),
+                    currentPeriodStart: now,
+                    currentPeriodEnd: trialEnd,
                 }
             });
         }

@@ -48,13 +48,13 @@ export default function FeedbackTab() {
                 <div className="flex bg-slate-100 p-1 rounded-lg">
                     <button
                         onClick={() => setStatusFilter("PENDING")}
-                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${statusFilter === "PENDING" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${statusFilter === "PENDING" ? "bg-white text-foreground shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                     >
                         Pending
                     </button>
                     <button
                         onClick={() => setStatusFilter("RESOLVED")}
-                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${statusFilter === "RESOLVED" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
+                        className={`px-4 py-1.5 text-sm font-medium rounded-md transition-all ${statusFilter === "RESOLVED" ? "bg-white text-foreground shadow-sm" : "text-slate-500 hover:text-slate-700"}`}
                     >
                         Resolved
                     </button>
@@ -67,7 +67,7 @@ export default function FeedbackTab() {
             ) : feedbackItems.length === 0 ? (
                 <div className="text-center p-12 bg-slate-50 rounded-xl border border-slate-100 border-dashed">
                     <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <h3 className="text-slate-900 font-medium">No {statusFilter.toLowerCase()} feedback</h3>
+                    <h3 className="text-foreground font-medium">No {statusFilter.toLowerCase()} feedback</h3>
                     <p className="text-slate-500 text-sm">Check back later for new submissions.</p>
                 </div>
             ) : (
@@ -96,7 +96,7 @@ export default function FeedbackTab() {
                                 )}
                             </div>
 
-                            <p className="text-slate-800 text-sm leading-relaxed mb-3">{item.content}</p>
+                            <p className="text-foreground text-sm leading-relaxed mb-3">{item.content}</p>
 
                             <div className="flex items-center gap-2 text-xs text-slate-500 border-t border-slate-50 pt-2">
                                 <User className="w-3 h-3" />

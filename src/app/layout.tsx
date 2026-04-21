@@ -13,11 +13,10 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#4f46e5",
+  themeColor: "#1E3A8A",
 };
 
 import { auth } from "@/auth";
-import { getUserPermissions } from "@/lib/permissions";
 
 export default async function RootLayout({
   children,
@@ -25,13 +24,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
-  const permissions = session?.user?.id ? await getUserPermissions(session.user.id) : [];
+  // Pass unitRole to LayoutWrapper for client-side navigation rendering
+  const unitRole = session?.user?.unitRole ?? "CHURCH_ADMIN";
 
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="antialiased h-full font-sans">
+      <body className={`antialiased min-h-screen font-sans`}>
         <Providers>
-          <LayoutWrapper permissions={permissions}>
+          <LayoutWrapper unitRole={unitRole}>
             {children}
           </LayoutWrapper>
         </Providers>
@@ -39,4 +39,3 @@ export default async function RootLayout({
     </html>
   );
 }
-

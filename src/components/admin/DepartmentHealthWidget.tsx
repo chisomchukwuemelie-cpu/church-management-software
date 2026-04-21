@@ -35,7 +35,7 @@ export default function DepartmentHealthWidget() {
                     <Users className="w-5 h-5 text-slate-600" />
                 </div>
                 <div>
-                    <h3 className="text-lg font-bold text-slate-900">Workforce Health</h3>
+                    <h3 className="text-lg font-bold text-foreground">Workforce Health</h3>
                     <p className="text-xs text-slate-500">Staffing levels vs Church Size</p>
                 </div>
             </div>
@@ -44,7 +44,7 @@ export default function DepartmentHealthWidget() {
                 {criticalDepts.length === 0 && (
                     <div className="text-center py-8">
                         <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-3" />
-                        <p className="text-sm font-medium text-slate-900">All Systems Go</p>
+                        <p className="text-sm font-medium text-foreground">All Systems Go</p>
                         <p className="text-xs text-slate-500">Every department is adequately staffed.</p>
                     </div>
                 )}

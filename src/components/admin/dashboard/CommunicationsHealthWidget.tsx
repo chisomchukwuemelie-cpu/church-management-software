@@ -32,7 +32,7 @@ export default function CommunicationsHealthWidget() {
             <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-bold flex items-center justify-between">
                     <span className="flex items-center gap-2">
-                        <MessageSquare className="w-4 h-4 text-indigo-500" />
+                        <MessageSquare className="w-4 h-4 text-primary" />
                         Comms & SMS
                     </span>
                     <Badge variant={isLowBalance ? "destructive" : "default"} className="text-[10px] px-1.5 h-4">
@@ -46,7 +46,7 @@ export default function CommunicationsHealthWidget() {
                         <span>Monthly Usage</span>
                         <span>{usage?.usedSms} / {usage?.smsLimit || '∞'}</span>
                     </div>
-                    <Progress value={percentUsed} className="h-1.5 bg-slate-100" indicatorClassName="bg-indigo-500" />
+                    <Progress value={percentUsed} className="h-1.5 bg-slate-100" indicatorClassName="bg-primary" />
                 </div>
 
                 <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100">
@@ -54,14 +54,14 @@ export default function CommunicationsHealthWidget() {
                         <Wallet className="w-3.5 h-3.5 text-slate-400" />
                         <span className="text-xs font-bold text-slate-700">Wallet</span>
                     </div>
-                    <span className="text-xs font-black text-slate-900">
+                    <span className="text-xs font-black text-foreground">
                         {balance?.currency || 'NGN'} {(balance?.balance || 0).toLocaleString()}
                     </span>
                 </div>
 
                 <Link
                     href="/admin/communications"
-                    className="flex items-center justify-center gap-1 text-[10px] font-black text-indigo-600 uppercase tracking-tighter hover:underline"
+                    className="flex items-center justify-center gap-1 text-[10px] font-black text-primary uppercase tracking-tighter hover:underline"
                 >
                     Management Hub <ArrowRight className="w-3 h-3" />
                 </Link>

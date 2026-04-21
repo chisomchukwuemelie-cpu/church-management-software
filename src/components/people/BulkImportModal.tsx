@@ -127,11 +127,11 @@ export function BulkImportModal() {
                 <div className="space-y-6 py-4">
                     {/* Explanation Section */}
                     <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 space-y-2">
-                        <div className="flex items-center gap-2 text-indigo-700 font-semibold text-sm">
+                        <div className="flex items-center gap-2 text-primary font-semibold text-sm">
                             <AlertCircle className="h-4 w-4" />
                             What is a CSV file?
                         </div>
-                        <p className="text-xs text-indigo-600 leading-relaxed">
+                        <p className="text-xs text-primary leading-relaxed">
                             A CSV (Comma-Separated Values) is a simple text file that looks like an Excel list.
                             Each line is one person, and their details are separated by commas.
                         </p>
@@ -139,7 +139,7 @@ export function BulkImportModal() {
                             variant="ghost"
                             size="sm"
                             onClick={downloadTemplate}
-                            className="text-indigo-700 hover:text-indigo-800 hover:bg-indigo-100 p-0 h-auto font-bold flex items-center gap-1"
+                            className="text-primary hover:text-primary/80 hover:bg-indigo-100 p-0 h-auto font-bold flex items-center gap-1"
                         >
                             <Download className="h-3 w-3" />
                             Download Template

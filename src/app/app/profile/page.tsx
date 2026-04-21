@@ -25,13 +25,32 @@ export default function ProfilePage() {
         setLoading(false);
     };
 
-    if (loading) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-indigo-500" /></div>;
+    if (loading) return (
+        <div className="pt-8 px-6 pb-24 w-full max-w-7xl mx-auto animate-in fade-in duration-500">
+            <div className="flex items-center gap-5 mb-8">
+                <div className="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse shrink-0" />
+                <div className="flex flex-col gap-2 w-full">
+                    <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded-lg animate-pulse" />
+                    <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
+                    <div className="flex gap-2 mt-2">
+                        <div className="h-6 w-16 bg-slate-200 dark:bg-slate-800 rounded-full animate-pulse" />
+                        <div className="h-6 w-24 bg-slate-200 dark:bg-slate-800 rounded-full animate-pulse" />
+                    </div>
+                </div>
+            </div>
+            <div className="h-48 w-full bg-slate-200 dark:bg-slate-900 border border-slate-100 dark:border-white/5 rounded-3xl animate-pulse mb-8" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="h-64 w-full bg-slate-200 dark:bg-slate-900 border border-slate-100 dark:border-white/5 rounded-3xl animate-pulse" />
+                <div className="h-64 w-full bg-slate-200 dark:bg-slate-900 border border-slate-100 dark:border-white/5 rounded-3xl animate-pulse" />
+            </div>
+        </div>
+    );
 
     if (!member) return (
         <div className="p-8 text-center text-slate-400">
             <h2 className="text-xl font-bold text-white mb-2">Profile Not Found</h2>
             <p>We couldn't link your account to a member profile.</p>
-            <button onClick={() => signOut()} className="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-lg">Sign Out</button>
+            <button onClick={() => signOut()} className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-lg">Sign Out</button>
         </div>
     );
 
@@ -48,11 +67,11 @@ export default function ProfilePage() {
                     <h1 className="text-3xl font-bold text-white">{member.firstName} {member.lastName}</h1>
                     <p className="text-slate-400 text-sm font-medium">Member since {format(new Date(member.createdAt), "yyyy")}</p>
                     <div className="flex gap-2 mt-3">
-                        <span className="inline-flex px-3 py-1 bg-emerald-500/10 text-emerald-400 text-[10px] font-bold uppercase rounded-full border border-emerald-500/20 tracking-wider">
+                        <span className="inline-flex px-3 py-1 bg-emerald-500/10 text-[10px] font-bold uppercase rounded-full border border-emerald-500/20 tracking-wider text-white">
                             Active
                         </span>
                         {member.household && (
-                            <span className="inline-flex px-3 py-1 bg-indigo-500/10 text-indigo-400 text-[10px] font-bold uppercase rounded-full border border-indigo-500/20 tracking-wider">
+                            <span className="inline-flex px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold uppercase rounded-full border border-primary/20 tracking-wider">
                                 {member.household.name} Family
                             </span>
                         )}
@@ -110,8 +129,8 @@ export default function ProfilePage() {
                     <MenuItem icon={Shield} label="Privacy & Security" href="/app/profile/settings" />
                 </Section>
 
-                <Link href="/admin" className="w-full p-4 bg-slate-900/50 rounded-2xl flex items-center gap-3 text-indigo-400 font-bold hover:bg-slate-800 transition-colors border border-indigo-500/20 group">
-                    <div className="p-2 bg-indigo-500/10 rounded-lg group-hover:bg-indigo-500/20 transition-colors">
+                <Link href="/admin" className="w-full p-4 bg-slate-900/50 rounded-2xl flex items-center gap-3 text-primary font-bold hover:bg-slate-800 transition-colors border border-primary/20 group">
+                    <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-indigo-500/20 transition-colors text-primary-foreground">
                         <Shield className="w-5 h-5" />
                     </div>
                     Switch to Admin Dashboard
@@ -121,7 +140,7 @@ export default function ProfilePage() {
                     onClick={() => signOut({ callbackUrl: "/login" })}
                     className="w-full p-4 bg-rose-950/20 rounded-2xl flex items-center gap-3 text-rose-400 font-bold hover:bg-rose-950/40 transition-colors border border-rose-500/20 group"
                 >
-                    <div className="p-2 bg-rose-500/10 rounded-lg group-hover:bg-rose-500/20 transition-colors">
+                    <div className="p-2 bg-rose-500/10 rounded-lg group-hover:bg-rose-500/20 transition-colors text-white">
                         <LogOut className="w-5 h-5" />
                     </div>
                     Sign Out

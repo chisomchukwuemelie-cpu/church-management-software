@@ -29,7 +29,7 @@ export default function PendingRequestsList({ requests }: PendingRequestsListPro
 
     return (
         <div className="mb-8 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6">
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-6 text-white">
                 <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold text-amber-700 dark:text-amber-500 flex items-center gap-2">
                         <Clock className="w-5 h-5" />
@@ -52,7 +52,7 @@ export default function PendingRequestsList({ requests }: PendingRequestsListPro
                                 </span>
                             </div>
 
-                            <h4 className="font-bold text-slate-900 dark:text-slate-100 text-lg mb-1">{req.name}</h4>
+                            <h4 className="font-bold text-foreground dark:text-slate-100 text-lg mb-1">{req.name}</h4>
 
                             <div className="space-y-1 mb-4">
                                 <div className="flex items-center gap-2 text-sm text-slate-500">
@@ -84,7 +84,7 @@ export default function PendingRequestsList({ requests }: PendingRequestsListPro
                                 <button
                                     onClick={() => handleAction(req.id, "APPROVED")}
                                     disabled={processingId === req.id}
-                                    className="flex-1 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors flex items-center justify-center gap-1 shadow-sm"
+                                    className="flex-1 py-2 text-xs font-bold text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg transition-colors flex items-center justify-center gap-1 shadow-sm"
                                 >
                                     {processingId === req.id ? (
                                         <Loader2 className="w-3.5 h-3.5 animate-spin" />

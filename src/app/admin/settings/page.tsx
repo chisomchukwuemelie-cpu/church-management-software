@@ -2,7 +2,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Bell, Lock, Shield, Moon, LogOut, Share2, Globe } from "lucide-react";
+import { User, Bell, Lock, Shield, Moon, LogOut, Share2, Globe, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
@@ -47,6 +47,14 @@ export default function SettingsPage() {
     // Localization State
     const [currency, setCurrency] = useState("USD");
 
+    // Community Group Links
+    const [groupLinks, setGroupLinks] = useState({
+        whatsappGroupLink: "",
+        workersGroupLink: "",
+        leadersGroupLink: "",
+        pastorsGroupLink: "",
+    });
+
     const fetchSettings = async () => {
         try {
             const res = await fetch("/api/settings");
@@ -71,6 +79,12 @@ export default function SettingsPage() {
                     twitter: data.twitter || ""
                 });
                 if (data.currency) setCurrency(data.currency);
+                setGroupLinks({
+                    whatsappGroupLink: data.whatsappGroupLink || "",
+                    workersGroupLink: data.workersGroupLink || "",
+                    leadersGroupLink: data.leadersGroupLink || "",
+                    pastorsGroupLink: data.pastorsGroupLink || "",
+                });
             }
         } catch (error) {
             console.error("Failed to load settings");
@@ -95,7 +109,8 @@ export default function SettingsPage() {
                     ...profile,
                     ...notifications,
                     ...socials,
-                    currency, // Save currency
+                    ...groupLinks,
+                    currency,
                 })
             });
             toast.success("Settings saved successfully!");
@@ -203,7 +218,7 @@ export default function SettingsPage() {
                                                 "px-4 py-2 rounded-md text-sm font-medium transition-all capitalize",
                                                 theme === t
                                                     ? "bg-white dark:bg-gray-700 text-violet-600 dark:text-violet-400 shadow-sm"
-                                                    : "text-gray-500 hover:text-gray-900 dark:hover:text-gray-300"
+                                                    : "text-gray-500 hover:text-foreground dark:hover:text-gray-300"
                                             )}
                                         >
                                             {t}
@@ -239,7 +254,7 @@ export default function SettingsPage() {
                                             <Bell size={20} className="text-violet-600" />
                                         </div>
                                         <div>
-                                            <h4 className="font-medium text-gray-900 dark:text-gray-100">{item.title}</h4>
+                                            <h4 className="font-medium text-foreground dark:text-gray-100">{item.title}</h4>
                                             <p className="text-sm text-gray-500">{item.desc}</p>
                                         </div>
                                     </div>
@@ -317,6 +332,42 @@ export default function SettingsPage() {
                         </div>
                     </div>
                 );
+            case "Community Groups":
+                return (
+                    <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm animate-in fade-in slide-in-from-right-4">
+                        <div className="flex justify-between items-center mb-6">
+                            <div>
+                                <h2 className="text-xl font-bold">Community Group Links</h2>
+                                <p className="text-sm text-gray-500">Configure WhatsApp links sent to members via the Community Bot.</p>
+                            </div>
+                            <button onClick={handleSave} disabled={loading} className="px-4 py-2 bg-violet-600 text-white rounded-lg text-sm font-medium hover:bg-violet-700 disabled:opacity-50">
+                                {loading ? "Saving..." : "Save Changes"}
+                            </button>
+                        </div>
+                        <div className="space-y-5 max-w-2xl">
+                            {[
+                                { id: "whatsappGroupLink", label: "Main Church Community", desc: "Shown to all members.", placeholder: "https://chat.whatsapp.com/..." },
+                                { id: "workersGroupLink", label: "Workers Group", desc: "Shown to Workers, Leaders & Pastors.", placeholder: "https://chat.whatsapp.com/..." },
+                                { id: "leadersGroupLink", label: "Leaders Group", desc: "Shown to Leaders & Pastors.", placeholder: "https://chat.whatsapp.com/..." },
+                                { id: "pastorsGroupLink", label: "Pastors Group", desc: "Shown to Pastors only.", placeholder: "https://chat.whatsapp.com/..." },
+                            ].map((item) => (
+                                <div key={item.id} className="space-y-1.5">
+                                    <label className="text-sm font-bold flex items-center gap-2">
+                                        <MessageSquare className="w-4 h-4 text-emerald-500" />
+                                        {item.label}
+                                    </label>
+                                    <p className="text-xs text-gray-500">{item.desc}</p>
+                                    <input
+                                        className="w-full p-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:ring-2 focus:ring-violet-500/50 text-sm"
+                                        placeholder={item.placeholder}
+                                        value={groupLinks[item.id as keyof typeof groupLinks]}
+                                        onChange={(e) => setGroupLinks({ ...groupLinks, [item.id]: e.target.value })}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                );
             case "Team Access":
                 return (
                     <div className="bg-white dark:bg-gray-800 p-8 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm animate-in fade-in slide-in-from-right-4">
@@ -356,7 +407,7 @@ export default function SettingsPage() {
         <div className="space-y-8 p-8 pb-32 max-w-5xl mx-auto">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Settings</h1>
+                    <h1 className="text-3xl font-bold text-foreground dark:text-gray-100">Settings</h1>
                     <p className="text-gray-500 dark:text-gray-400 mt-2">Manage your account and application preferences</p>
                 </div>
             </div>
@@ -368,6 +419,7 @@ export default function SettingsPage() {
                         { label: "General", icon: User },
                         { label: "Notifications", icon: Bell },
                         { label: "Social Hub", icon: Share2 },
+                        { label: "Community Groups", icon: MessageSquare },
                         { label: "Security", icon: Lock },
                         { label: "Team Access", icon: Shield },
                     ].map((item, i) => (

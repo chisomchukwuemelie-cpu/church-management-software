@@ -108,7 +108,7 @@ export default function SmsTemplateManager({ isOpen, onClose, template, onSucces
                     <div className="grid gap-2">
                         <label className="text-sm font-bold text-slate-700 flex justify-between">
                             Message Body
-                            <span className="text-[10px] text-indigo-500 font-black">Tags: {"{{firstName}}"}, {"{{lastName}}"}, {"{{churchName}}"}</span>
+                            <span className="text-[10px] text-primary font-black">Tags: {"{{firstName}}"}, {"{{lastName}}"}, {"{{churchName}}"}</span>
                         </label>
                         <Textarea
                             placeholder="Type your message here..."
@@ -116,7 +116,7 @@ export default function SmsTemplateManager({ isOpen, onClose, template, onSucces
                             onChange={(e) => setBody(e.target.value)}
                             className="h-32 rounded-xl resize-none"
                         />
-                        <div className="flex items-center gap-1.5 p-2 bg-indigo-50 rounded-lg text-indigo-700 text-[10px] border border-indigo-100 italic">
+                        <div className="flex items-center gap-1.5 p-2 bg-indigo-50 rounded-lg text-primary text-[10px] border border-indigo-100 italic">
                             <Info className="w-3 h-3" />
                             Placeholders will be automatically replaced with recipient data.
                         </div>
@@ -141,7 +141,7 @@ export default function SmsTemplateManager({ isOpen, onClose, template, onSucces
                         <Button
                             onClick={handleSave}
                             disabled={loading || deleting}
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl px-8 shadow-lg shadow-indigo-200"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-xl px-8 shadow-lg shadow-indigo-200"
                         >
                             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (template ? "Update" : "Create")}
                         </Button>

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { PeopleService } from "@/services/PeopleService";
 import { wrapAction } from "@/lib/action-utils";
+import { sendFirstTimerWelcomeSms, sendMemberLoginSms, sendMembershipCardSms } from "./onboarding";
 
 export async function getPeople(params: {
     page?: number;
@@ -160,6 +161,12 @@ export async function createPerson(data: Prisma.MemberCreateInput) {
             tenantId: session.user.tenantId || undefined
         });
 
+        // Send Onboarding SMS + Login Credentials
+        if (session.user.tenantId) {
+            await sendFirstTimerWelcomeSms(member.id, session.user.tenantId);
+            await sendMemberLoginSms(member.id, session.user.tenantId);
+        }
+
         revalidatePath("/admin/people");
         return { success: true, member };
     } catch (error) {
@@ -173,6 +180,10 @@ export async function updatePerson(id: string, data: Prisma.MemberUpdateInput) {
     if (!session) return { success: false, error: "Unauthorized" };
 
     try {
+        const existingMember = await prisma.member.findUnique({ 
+            where: { id, tenantId: session.user.tenantId } 
+        });
+
         const member = await prisma.member.update({
             where: {
                 id,
@@ -180,6 +191,11 @@ export async function updatePerson(id: string, data: Prisma.MemberUpdateInput) {
             },
             data
         });
+
+        // Trigger membership card on status promotion
+        if (existingMember && existingMember.status !== "MEMBER" && data.status === "MEMBER" && session.user.tenantId) {
+            await sendMembershipCardSms(member.id, session.user.tenantId);
+        }
 
         await logAudit({
             action: "UPDATE",

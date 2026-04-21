@@ -104,7 +104,7 @@ export default function PastoralCarePage() {
                     <CardContent className="pt-6">
                         <div className="flex items-center justify-between mb-4">
                             <div className="p-2 bg-indigo-50 rounded-xl">
-                                <Clock className="h-6 w-6 text-indigo-600" />
+                                <Clock className="h-6 w-6 text-primary" />
                             </div>
                         </div>
                         <div className="space-y-1">
@@ -145,7 +145,7 @@ export default function PastoralCarePage() {
                     <div className="relative w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                         <input
-                            className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-medium"
+                            className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all font-medium"
                             placeholder="Filter by name..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -176,7 +176,7 @@ export default function PastoralCarePage() {
                                                     </AvatarFallback>
                                                 </Avatar>
                                                 <div>
-                                                    <p className="font-bold text-slate-900">{member.name}</p>
+                                                    <p className="font-bold text-foreground">{member.name}</p>
                                                     <p className="text-xs text-slate-400 font-medium">{member.status}</p>
                                                 </div>
                                             </div>
@@ -211,7 +211,7 @@ export default function PastoralCarePage() {
                                                 <Button
                                                     size="icon"
                                                     variant="ghost"
-                                                    className="h-8 w-8 rounded-lg hover:bg-indigo-50 hover:text-indigo-600 transition-colors"
+                                                    className="h-8 w-8 rounded-lg hover:bg-indigo-50 hover:text-primary/80 transition-colors"
                                                     onClick={() => handleAction(member.id, "CALL")}
                                                     disabled={member.hasPendingFollowUp}
                                                     title="Assign Follow-up Call"
@@ -249,7 +249,7 @@ export default function PastoralCarePage() {
                         {filteredMembers.length === 0 && (
                             <div className="p-12 text-center">
                                 <Users className="mx-auto h-12 w-12 text-slate-200 mb-4" />
-                                <h3 className="text-lg font-bold text-slate-900">All clear!</h3>
+                                <h3 className="text-lg font-bold text-foreground">All clear!</h3>
                                 <p className="text-slate-500">Every member has been active recently.</p>
                             </div>
                         )}

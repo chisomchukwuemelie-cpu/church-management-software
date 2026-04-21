@@ -51,12 +51,12 @@ export default function ActiveRoster({ eventId, refreshTrigger }: ActiveRosterPr
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-[600px] flex flex-col">
             <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                 <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-slate-800">Active Roster</h3>
+                    <h3 className="font-semibold text-foreground">Active Roster</h3>
                     <span className="bg-emerald-100 text-emerald-700 text-xs font-bold px-2 py-0.5 rounded-full">
                         {kids.length} Present
                     </span>
                 </div>
-                <button onClick={loadKids} className="p-2 hover:bg-white rounded-full transition-colors text-slate-400 hover:text-indigo-500">
+                <button onClick={loadKids} className="p-2 hover:bg-white rounded-full transition-colors text-slate-400 hover:text-primary/80">
                     <RefreshCw className="w-4 h-4" />
                 </button>
             </div>
@@ -74,7 +74,7 @@ export default function ActiveRoster({ eventId, refreshTrigger }: ActiveRosterPr
                                     <User className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="font-medium text-slate-900">{record.member.firstName} {record.member.lastName}</h4>
+                                    <h4 className="font-medium text-foreground">{record.member.firstName} {record.member.lastName}</h4>
                                     <p className="text-xs text-slate-500">
                                         In: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                                         {/* Mocking Check-in time since specific createdAt on Attendance wasn't verified, relying on live feel */}

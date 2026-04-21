@@ -11,6 +11,7 @@ export class SubscriptionService {
 
     static async getPlans() {
         return await prisma.plan.findMany({
+            where: { isActive: true },
             orderBy: { price: "asc" }
         });
     }
@@ -19,15 +20,16 @@ export class SubscriptionService {
         const plan = await prisma.plan.findUnique({ where: { id: planId } });
         const existingSub = await prisma.subscription.findUnique({ where: { tenantId } });
 
-        const isPaidPlan = plan && plan.price > 0;
+        const isPaidPlan = plan && Number(plan.price) > 0;
 
         // Rule: Mandatory 30-day trial for all NEW paid subscriptions
-        // If they don't have a subscription or are on FREE, and they pick a paid plan, they get a trial.
         const trialDays = 30;
         const now = new Date();
         const trialEndDate = new Date(now.getTime() + trialDays * 24 * 60 * 60 * 1000);
 
-        const shouldGetTrial = isPaidPlan && (!existingSub || existingSub.planId === 'FREE');
+        const shouldGetTrial = isPaidPlan && (!existingSub || existingSub.planId === 'TRIAL');
+
+        const periodEnd = new Date(now.getTime() + (plan?.durationDays ?? 30) * 24 * 60 * 60 * 1000);
 
         return await prisma.subscription.upsert({
             where: { tenantId },
@@ -35,16 +37,35 @@ export class SubscriptionService {
                 tenantId,
                 planId,
                 status: shouldGetTrial ? "TRIALING" : "ACTIVE",
-                startDate: now,
+                billingCycle: plan?.billingCycle ?? "MONTHLY",
+                trialStartedAt: now,
                 trialEndsAt: shouldGetTrial ? trialEndDate : null,
-                endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
+                currentPeriodStart: now,
+                currentPeriodEnd: periodEnd,
             },
             update: {
                 planId,
-                status: shouldGetTrial ? "TRIALING" : (isPaidPlan ? "ACTIVE" : "ACTIVE"),
+                status: shouldGetTrial ? "TRIALING" : "ACTIVE",
+                billingCycle: plan?.billingCycle ?? "MONTHLY",
                 trialEndsAt: shouldGetTrial ? trialEndDate : (existingSub?.status === 'TRIALING' ? existingSub.trialEndsAt : null),
-                endDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000)
+                currentPeriodStart: now,
+                currentPeriodEnd: periodEnd,
             }
         });
+    }
+
+    static async getActivePlan(tenantId: string) {
+        const sub = await prisma.subscription.findUnique({
+            where: { tenantId },
+            include: { plan: true },
+        });
+
+        if (!sub || !sub.plan) return null;
+
+        return {
+            ...sub.plan,
+            status: sub.status,
+            currentPeriodEnd: sub.currentPeriodEnd,
+        };
     }
 }

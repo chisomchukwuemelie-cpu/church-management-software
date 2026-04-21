@@ -35,7 +35,7 @@ export default function SystemAdminPage() {
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="w-10 h-10 animate-spin text-indigo-500" />
+                <Loader2 className="w-10 h-10 animate-spin text-primary" />
             </div>
         );
     }
@@ -44,7 +44,7 @@ export default function SystemAdminPage() {
         <div className="p-6 max-w-7xl mx-auto space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                    <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-2">
                         <ShieldAlert className="w-8 h-8 text-red-600" />
                         Creator Center
                     </h1>
@@ -64,7 +64,7 @@ export default function SystemAdminPage() {
                     value={stats?.totalTenants || 0}
                     trend="Stable"
                     icon={ExternalLink}
-                    color="text-indigo-600"
+                    color="text-primary"
                     bg="bg-indigo-50"
                 />
                 <StatCard
@@ -72,7 +72,7 @@ export default function SystemAdminPage() {
                     value={stats?.totalUsers || 0}
                     trend="Live"
                     icon={Users}
-                    color="text-indigo-600"
+                    color="text-primary"
                     bg="bg-indigo-50"
                 />
                 <StatCard
@@ -101,7 +101,7 @@ export default function SystemAdminPage() {
                         onClick={() => setActiveTab(tab)}
                         className={`px-6 py-3 text-sm font-bold border-b-2 transition-colors ${activeTab === tab
                             ? "border-red-600 text-red-600"
-                            : "border-transparent text-slate-500 hover:text-slate-800 hover:border-slate-300"
+                            : "border-transparent text-slate-500 hover:text-foreground hover:border-slate-300"
                             }`}
                     >
                         {tab}
@@ -122,7 +122,7 @@ function StatCard({ label, value, trend, icon: Icon, color, bg }: any) {
             <div>
                 <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">{label}</p>
                 <div className="flex items-end gap-2 mt-1">
-                    <h3 className="text-3xl font-black text-slate-900">{value}</h3>
+                    <h3 className="text-3xl font-black text-foreground">{value}</h3>
                     <span className="text-[10px] font-black uppercase tracking-tighter text-emerald-600 mb-1">{trend}</span>
                 </div>
             </div>
@@ -137,8 +137,8 @@ function OverviewDashboard() {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-slate-900 mb-6 flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-indigo-500" />
+                <h3 className="font-bold text-foreground mb-6 flex items-center gap-2">
+                    <Activity className="w-5 h-5 text-primary" />
                     System Health
                 </h3>
                 <div className="space-y-4">
@@ -154,7 +154,7 @@ function OverviewDashboard() {
             </div>
 
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <h3 className="font-bold text-slate-900 mb-6 flex items-center gap-2">
+                <h3 className="font-bold text-foreground mb-6 flex items-center gap-2">
                     <AlertTriangle className="w-5 h-5 text-orange-500" />
                     Recent Security Alerts
                 </h3>
@@ -184,8 +184,8 @@ function OverviewDashboard() {
 function ModerationFeed() {
     return (
         <div className="space-y-6">
-            <div className="bg-indigo-50 border border-indigo-200 p-4 rounded-xl flex items-center gap-3 text-indigo-800 text-sm font-medium">
-                <CheckCircle className="w-5 h-5 text-indigo-600" />
+            <div className="bg-indigo-50 border border-indigo-200 p-4 rounded-xl flex items-center gap-3 text-primary text-sm font-medium">
+                <CheckCircle className="w-5 h-5 text-primary" />
                 Your moderation queue is clear. No items require review currently.
             </div>
 
@@ -200,7 +200,7 @@ function AccountsTable({ tenants }: { tenants: any[] }) {
     return (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
             <div className="p-4 border-b border-slate-200 flex gap-4 bg-slate-50/50">
-                <h3 className="font-black text-slate-900 uppercase tracking-widest text-xs">Recent Church Expansions</h3>
+                <h3 className="font-black text-foreground uppercase tracking-widest text-xs">Recent Church Expansions</h3>
             </div>
             <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-medium">
@@ -218,12 +218,12 @@ function AccountsTable({ tenants }: { tenants: any[] }) {
                             <td className="px-6 py-4">
                                 <div className="flex items-center gap-3">
                                     <Avatar className="w-8 h-8">
-                                        <AvatarFallback className="bg-indigo-100 text-indigo-700 font-bold">
+                                        <AvatarFallback className="bg-indigo-100 text-primary font-bold">
                                             {tenant.name.substring(0, 2).toUpperCase()}
                                         </AvatarFallback>
                                     </Avatar>
                                     <div>
-                                        <p className="font-bold text-slate-900">{tenant.name}</p>
+                                        <p className="font-bold text-foreground">{tenant.name}</p>
                                         <p className="text-xs text-slate-500">{tenant.domain}</p>
                                     </div>
                                 </div>
@@ -235,7 +235,7 @@ function AccountsTable({ tenants }: { tenants: any[] }) {
                             </td>
                             <td className="px-6 py-4 text-slate-600 font-bold">{tenant.subscription?.plan?.name || "Free"}</td>
                             <td className="px-6 py-4 text-slate-500">
-                                <span className="text-indigo-600 font-bold">{tenant._count.members} Members</span>
+                                <span className="text-primary font-bold">{tenant._count.members} Members</span>
                             </td>
                             <td className="px-6 py-4 text-right">
                                 <button className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition-colors shadow-lg shadow-slate-900/20">

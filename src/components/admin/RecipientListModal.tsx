@@ -82,7 +82,7 @@ export function RecipientListModal({ isOpen, onClose, recipients, channel, manua
                             <div key={member.id} className="bg-white/5 hover:bg-white/10 p-3 rounded-2xl flex items-center gap-4 transition-all">
                                 <Avatar className="w-10 h-10 border border-white/10">
                                     <AvatarImage src={member.avatar} />
-                                    <AvatarFallback className="bg-indigo-600 text-white font-black text-xs">{member.firstName[0]}{member.lastName[0]}</AvatarFallback>
+                                    <AvatarFallback className="bg-primary text-primary-foreground font-black text-xs">{member.firstName[0]}{member.lastName[0]}</AvatarFallback>
                                 </Avatar>
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold text-slate-100 truncate">{member.firstName} {member.lastName}</p>

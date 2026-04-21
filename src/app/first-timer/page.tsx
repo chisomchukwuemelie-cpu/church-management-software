@@ -95,14 +95,14 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
         }
     };
 
-    const inputClasses = "w-full bg-slate-800/50 border border-slate-700/50 rounded-2xl px-5 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-600 appearance-none";
+    const inputClasses = "w-full bg-slate-800/50 border border-slate-700/50 rounded-2xl px-5 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-slate-600 appearance-none";
     const labelClasses = "text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] ml-2 mb-2 block";
 
     return (
         <div className="min-h-screen bg-[#020617] text-slate-200 flex flex-col items-center justify-center p-6 relative overflow-hidden selection:bg-indigo-500/30">
             {/* Background elements */}
-            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/5 blur-[120px] rounded-full" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full" />
+            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/5 blur-[120px] rounded-full text-primary-foreground" />
+            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full text-white" />
             <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.02] pointer-events-none" />
 
             <div className="max-w-xl w-full relative z-10">
@@ -134,13 +134,13 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             className="text-center space-y-10 py-12"
                         >
                             <div className="relative inline-block">
-                                <div className="absolute inset-0 bg-indigo-500/20 blur-3xl rounded-full scale-150 animate-pulse" />
+                                <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-150 animate-pulse text-primary-foreground" />
                                 <div className="w-28 h-28 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-[2.5rem] flex items-center justify-center relative shadow-2xl shadow-indigo-500/40">
                                     <UserPlus className="w-14 h-14 text-white" />
                                 </div>
                             </div>
                             <div className="space-y-4">
-                                <h1 className="text-5xl font-black tracking-tight text-white italic">MEMBERSHIP <span className="text-indigo-500 uppercase not-italic">PORTAL</span></h1>
+                                <h1 className="text-5xl font-black tracking-tight text-white italic">MEMBERSHIP <span className="text-primary uppercase not-italic">PORTAL</span></h1>
                                 <p className="text-slate-400 font-medium leading-relaxed max-w-sm mx-auto">Welcome! We are excited that you've decided to officially join our family. Please take a moment to provide your details.</p>
                             </div>
                             <button
@@ -161,7 +161,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             exit={{ opacity: 0, x: -20 }}
                             className="space-y-8 bg-slate-900/40 backdrop-blur-2xl p-10 rounded-[3rem] border border-white/5 shadow-2xl"
                         >
-                            <StepHeader title="Basic Information" subtitle="Let's start with your contact details" icon={<Sparkles className="w-6 h-6 text-indigo-400" />} />
+                            <StepHeader title="Basic Information" subtitle="Let's start with your contact details" icon={<Sparkles className="w-6 h-6 text-primary" />} />
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div>
                                     <label className={labelClasses}>Title</label>
@@ -210,7 +210,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             </div>
                             <div className="flex gap-4 pt-4">
                                 <button onClick={prevStep} className="flex-1 py-4 bg-slate-800/50 text-slate-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"><ArrowLeft className="w-4 h-4" /> Back</button>
-                                <button onClick={nextStep} className="flex-[2] py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-500 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
+                                <button onClick={nextStep} className="flex-[2] py-4 bg-primary text-primary-foreground rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
                             </div>
                         </motion.div>
                     )}
@@ -260,7 +260,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             </div>
                             <div className="flex gap-4 pt-4">
                                 <button onClick={prevStep} className="flex-1 py-4 bg-slate-800/50 text-slate-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"><ArrowLeft className="w-4 h-4" /> Back</button>
-                                <button onClick={nextStep} className="flex-[2] py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-500 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
+                                <button onClick={nextStep} className="flex-[2] py-4 bg-primary text-primary-foreground rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
                             </div>
                         </motion.div>
                     )}
@@ -292,7 +292,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             </div>
                             <div className="flex gap-4 pt-4">
                                 <button onClick={prevStep} className="flex-1 py-4 bg-slate-800/50 text-slate-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"><ArrowLeft className="w-4 h-4" /> Back</button>
-                                <button onClick={nextStep} className="flex-[2] py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-500 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
+                                <button onClick={nextStep} className="flex-[2] py-4 bg-primary text-primary-foreground rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
                             </div>
                         </motion.div>
                     )}
@@ -305,7 +305,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             exit={{ opacity: 0, x: -20 }}
                             className="space-y-8 bg-slate-900/40 backdrop-blur-2xl p-10 rounded-[3rem] border border-white/5 shadow-2xl"
                         >
-                            <StepHeader title="Service Units" subtitle="Which departments would you like to join?" icon={<ShieldCheck className="w-6 h-6 text-indigo-400" />} />
+                            <StepHeader title="Service Units" subtitle="Which departments would you like to join?" icon={<ShieldCheck className="w-6 h-6 text-primary" />} />
                             <div className="grid grid-cols-1 gap-3 max-h-[350px] overflow-y-auto pr-2 custom-scrollbar">
                                 {departments.length === 0 ? (
                                     <p className="text-slate-500 text-sm font-medium py-4 italic">No departments available for enrollment yet.</p>
@@ -315,20 +315,20 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                                             key={dept.id}
                                             type="button"
                                             onClick={() => toggleDept(dept.id)}
-                                            className={`p-5 rounded-2xl border flex items-center justify-between transition-all text-left ${selectedDepts.includes(dept.id) ? "bg-indigo-600/20 border-indigo-500 text-white" : "bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-slate-600"}`}
+                                            className={`p-5 rounded-2xl border flex items-center justify-between transition-all text-left ${selectedDepts.includes(dept.id) ? "bg-primary/20 border-primary text-primary-foreground" : "bg-slate-800/30 border-slate-700/50 text-slate-400 hover:border-slate-600"}`}
                                         >
                                             <div>
                                                 <p className="font-bold text-sm tracking-tight">{dept.name}</p>
                                                 {dept.description && <p className="text-[10px] font-medium text-slate-500 mt-1 line-clamp-1">{dept.description}</p>}
                                             </div>
-                                            {selectedDepts.includes(dept.id) && <CheckCircle2 className="w-5 h-5 text-indigo-500" />}
+                                            {selectedDepts.includes(dept.id) && <CheckCircle2 className="w-5 h-5 text-primary" />}
                                         </button>
                                     ))
                                 )}
                             </div>
                             <div className="flex gap-4 pt-4">
                                 <button onClick={prevStep} className="flex-1 py-4 bg-slate-800/50 text-slate-400 rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-slate-800 transition-all"><ArrowLeft className="w-4 h-4" /> Back</button>
-                                <button onClick={nextStep} className="flex-[2] py-4 bg-indigo-600 text-white rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-indigo-500 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
+                                <button onClick={nextStep} className="flex-[2] py-4 bg-primary text-primary-foreground rounded-2xl font-bold flex items-center justify-center gap-2 hover:bg-primary/90 transition-all">Next Step <ChevronRight className="w-4 h-4" /></button>
                             </div>
                         </motion.div>
                     )}
@@ -368,7 +368,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                                 <button
                                     onClick={handleSubmit}
                                     disabled={loading}
-                                    className="flex-[2] py-5 bg-indigo-600 text-white rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-indigo-500 transition-all active:scale-95 shadow-xl shadow-indigo-600/20"
+                                    className="flex-[2] py-5 bg-primary text-primary-foreground rounded-3xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-primary/90 transition-all active:scale-95 shadow-xl shadow-indigo-600/20"
                                 >
                                     {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "COMPLETE MEMBERSHIP"}
                                 </button>
@@ -384,7 +384,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             className="text-center space-y-8"
                         >
                             <div className="relative inline-block">
-                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-150" />
+                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-150 text-white" />
                                 <div className="w-28 h-28 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto border border-emerald-500/20 relative">
                                     <CheckCircle2 className="w-14 h-14 text-emerald-500" />
                                 </div>
@@ -395,7 +395,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             </div>
 
                             {/* Auto-check-in confirmation */}
-                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-xs font-black uppercase tracking-widest">
+                            <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-black uppercase tracking-widest text-white">
                                 <ShieldCheck className="w-4 h-4" />
                                 Checked In Automatically
                             </div>
@@ -413,7 +413,7 @@ export default function FirstTimerRegistrationPage({ searchParams }: { searchPar
                             )}
 
                             <div className="grid grid-cols-1 gap-4 pt-4">
-                                <LandingCard icon={<Calendar className="w-5 h-5 text-indigo-400" />} title="Foundation School" subtitle="Learn our core beliefs and values" />
+                                <LandingCard icon={<Calendar className="w-5 h-5 text-primary" />} title="Foundation School" subtitle="Learn our core beliefs and values" />
                                 <LandingCard icon={<Users className="w-5 h-5 text-emerald-400" />} title="Service Groups" subtitle="Find a place to serve and contribute" />
                             </div>
                         </motion.div>

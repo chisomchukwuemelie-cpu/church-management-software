@@ -8,7 +8,7 @@ const MemberHeatmapClient = dynamic(() => import("./MemberHeatmapClient"), {
     ssr: false,
     loading: () => (
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-full flex flex-col items-center justify-center min-h-[300px]">
-            <Loader2 className="w-8 h-8 text-indigo-500 animate-spin mb-2" />
+            <Loader2 className="w-8 h-8 text-primary animate-spin mb-2" />
             <p className="text-sm text-slate-500">Loading Map (Enugu)...</p>
         </div>
     ),

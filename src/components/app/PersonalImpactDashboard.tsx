@@ -13,7 +13,7 @@ const ICON_MAP = {
 const COLOR_MAP = {
     CLOCK: "text-amber-400 bg-amber-500/10 border-amber-500/20",
     HEART: "text-rose-400 bg-rose-500/10 border-rose-500/20",
-    USERS: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+    USERS: "text-primary bg-primary/10 border-primary/20",
     ACTIVITY: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
 };
 
@@ -35,7 +35,7 @@ export function PersonalImpactDashboard({ stats }: PersonalImpactDashboardProps)
         <div className="px-6 space-y-4">
             <div className="flex items-center justify-between mb-2">
                 <h3 className="text-xs font-black text-slate-500 uppercase tracking-[0.2em]">Your Impact</h3>
-                {!stats?.length && <span className="text-[10px] font-bold text-indigo-400 animate-pulse">Start Serving 🚀</span>}
+                {!stats?.length && <span className="text-[10px] font-bold text-primary animate-pulse">Start Serving 🚀</span>}
             </div>
             <div className="grid grid-cols-2 gap-4">
                 {displayStats.map((stat, idx) => {

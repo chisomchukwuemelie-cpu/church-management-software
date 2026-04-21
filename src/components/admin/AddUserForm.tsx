@@ -112,7 +112,7 @@ export function AddUserForm({ roles }: AddUserFormProps) {
             </div>
 
             <div className="pt-4 flex justify-end">
-                <Button type="submit" disabled={isLoading} className="bg-indigo-600 hover:bg-indigo-700">
+                <Button type="submit" disabled={isLoading} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                     Create User
                 </Button>

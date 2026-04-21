@@ -56,12 +56,12 @@ export default function DevotionalsPage() {
         <div className="p-8 max-w-5xl mx-auto space-y-8 animate-in fade-in duration-500">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-3xl font-bold text-slate-900">Daily Devotionals</h1>
+                    <h1 className="text-3xl font-bold text-foreground">Daily Devotionals</h1>
                     <p className="text-slate-500 mt-1">Inspire the congregation with a daily word.</p>
                 </div>
                 <button
                     onClick={() => setIsCreating(true)}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold flex items-center gap-2 hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-200"
+                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors shadow-lg shadow-indigo-200"
                 >
                     <Plus className="w-4 h-4" /> New Devotional
                 </button>
@@ -69,7 +69,7 @@ export default function DevotionalsPage() {
 
             {isCreating && (
                 <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 animate-in fade-in slide-in-from-top-4">
-                    <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
                         <Sun className="w-5 h-5 text-orange-500" />
                         Drafting for {format(new Date(), "MMMM do, yyyy")}
                     </h2>
@@ -91,7 +91,7 @@ export default function DevotionalsPage() {
                                 required
                                 value={formData.scripture}
                                 onChange={e => setFormData({ ...formData, scripture: e.target.value })}
-                                className="w-full p-2 border border-slate-300 rounded-lg font-mono text-sm text-indigo-600"
+                                className="w-full p-2 border border-slate-300 rounded-lg font-mono text-sm text-primary"
                                 placeholder="e.g. Hebrews 11:1"
                             />
                         </div>
@@ -119,7 +119,7 @@ export default function DevotionalsPage() {
                             <button
                                 type="submit"
                                 disabled={isPending}
-                                className="px-6 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                                className="px-6 py-2 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                             >
                                 {isPending ? "Publishing..." : "Publish Now"}
                             </button>
@@ -147,8 +147,8 @@ export default function DevotionalsPage() {
                             </div>
                             <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
-                                    <h3 className="text-xl font-bold text-slate-900">{item.title}</h3>
-                                    <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 text-[10px] font-bold uppercase rounded-full tracking-wider border border-indigo-100">
+                                    <h3 className="text-xl font-bold text-foreground">{item.title}</h3>
+                                    <span className="px-2 py-0.5 bg-indigo-50 text-primary text-[10px] font-bold uppercase rounded-full tracking-wider border border-indigo-100">
                                         {item.scripture}
                                     </span>
                                 </div>

@@ -58,7 +58,7 @@ export default function CalendarPage() {
 
     // Combine and Filter for display
     const allItems = [
-        ...events.map(e => ({ ...e, category: 'EVENT', color: 'bg-indigo-600' })),
+        ...events.map(e => ({ ...e, category: 'EVENT', color: 'bg-primary' })),
         ...appointments.map(a => ({ ...a, date: a.startTime, category: 'APPOINTMENT', color: 'bg-purple-500' }))
     ];
 
@@ -68,13 +68,13 @@ export default function CalendarPage() {
         <div className="p-6 h-[calc(100vh-80px)] overflow-hidden flex flex-col animate-in fade-in duration-500">
             <div className="flex justify-between items-center mb-6">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Calendar & Schedule</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground ">Calendar & Schedule</h1>
                     <p className="text-slate-500">Manage appointments, services, and facility usage.</p>
                 </div>
                 <div className="flex gap-2">
                     <button
                         onClick={() => setIsDialogOpen(true)}
-                        className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white pb-3 rounded-lg font-medium flex items-center gap-2 transition-all shadow-sm"
+                        className="px-4 py-2 bg-primary hover:bg-primary/90 text-primary-foreground pb-3 rounded-lg font-medium flex items-center gap-2 transition-all shadow-sm"
                     >
                         <Plus className="w-4 h-4" /> New Event
                     </button>
@@ -103,8 +103,8 @@ export default function CalendarPage() {
                 {/* Calendar Grid */}
                 <div className="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden flex flex-col">
                     <div className="flex justify-between items-center mb-6">
-                        <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-                            <CalendarIcon className="w-5 h-5 text-indigo-500" />
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                            <CalendarIcon className="w-5 h-5 text-primary" />
                             {format(currentDate, "MMMM yyyy")}
                         </h2>
                         <div className="flex gap-1">
@@ -130,12 +130,12 @@ export default function CalendarPage() {
                                     key={day.toString()}
                                     onClick={() => setSelectedDate(day)}
                                     className={`relative bg-white p-3 hover:bg-slate-50 transition-colors text-left flex flex-col gap-1
-                                        ${!isSameMonth(day, currentDate) ? 'text-slate-300 bg-slate-50/30' : 'text-slate-900'}
-                                        ${isSelected ? 'ring-2 ring-inset ring-indigo-500 z-10' : ''}
+                                        ${!isSameMonth(day, currentDate) ? 'text-slate-300 bg-slate-50/30' : 'text-foreground'}
+                                        ${isSelected ? 'ring-2 ring-inset ring-primary z-10' : ''}
                                     `}
                                 >
                                     <span className={`text-sm font-medium w-7 h-7 flex items-center justify-center rounded-full
-                                        ${isToday ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-700'}
+                                        ${isToday ? 'bg-primary text-primary-foreground shadow-md' : 'text-slate-700'}
                                     `}>
                                         {format(day, 'd')}
                                     </span>
@@ -158,7 +158,7 @@ export default function CalendarPage() {
                 {/* Side Panel: Agenda */}
                 <div className="w-full lg:w-96 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
                     <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-                        <h3 className="text-lg font-bold text-slate-800">
+                        <h3 className="text-lg font-bold text-foreground">
                             {isSameDay(selectedDate, new Date()) ? "Today's Schedule" : format(selectedDate, "EEEE, MMM do")}
                         </h3>
                         <p className="text-slate-500 text-sm mt-1">
@@ -174,7 +174,7 @@ export default function CalendarPage() {
                                 <div className="flex gap-2 justify-center mt-4">
                                     <button
                                         onClick={() => setIsDialogOpen(true)}
-                                        className="text-indigo-600 text-sm font-medium hover:underline"
+                                        className="text-primary text-sm font-medium hover:underline"
                                     >
                                         Add Event
                                     </button>
@@ -205,7 +205,7 @@ export default function CalendarPage() {
                                                             generateEventQR(item.id, item.name);
                                                         }
                                                     }}
-                                                    className={`p-1.5 rounded-lg transition-all ${item.qrCode ? 'text-indigo-600 hover:bg-indigo-50' : 'text-slate-300 hover:text-slate-500 hover:bg-slate-50'}`}
+                                                    className={`p-1.5 rounded-lg transition-all ${item.qrCode ? 'text-primary hover:bg-indigo-50' : 'text-slate-300 hover:text-slate-500 hover:bg-slate-50'}`}
                                                     title={item.qrCode ? 'View QR Code' : 'Generate QR Code'}
                                                 >
                                                     <QrCode className="w-4 h-4" />
@@ -213,7 +213,7 @@ export default function CalendarPage() {
                                             )}
                                         </div>
                                     </div>
-                                    <h4 className="font-bold text-slate-800">{item.name || item.title}</h4>
+                                    <h4 className="font-bold text-foreground">{item.name || item.title}</h4>
                                     <div className="flex items-center gap-4 mt-3 text-xs text-slate-500 font-medium">
                                         <div className="flex items-center gap-1.5">
                                             <Clock className="w-3.5 h-3.5" /> {format(new Date(item.date), "h:mm a")}
@@ -249,7 +249,7 @@ export default function CalendarPage() {
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200 space-y-6" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">{eventQrModal.name}</h3>
+                                <h3 className="text-lg font-bold text-foreground">{eventQrModal.name}</h3>
                                 <p className="text-xs text-slate-500">Event QR Code — Scan to check in</p>
                             </div>
                             <button onClick={() => setEventQrModal(null)} className="p-2 hover:bg-slate-100 rounded-lg">
@@ -280,7 +280,7 @@ export default function CalendarPage() {
                                 </button>
                                 <button
                                     onClick={() => window.print()}
-                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
+                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold transition-colors"
                                 >
                                     Print QR
                                 </button>

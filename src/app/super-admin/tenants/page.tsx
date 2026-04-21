@@ -42,8 +42,8 @@ export default async function TenantsListPage() {
                                 <tr key={tenant.id} className="hover:bg-white/[0.02] transition-colors group">
                                     <td className="px-8 py-5">
                                         <div className="flex items-center gap-3">
-                                            <div className="h-10 w-10 bg-indigo-500/10 rounded-lg flex items-center justify-center">
-                                                <Church className="h-5 w-5 text-indigo-500" />
+                                            <div className="h-10 w-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary-foreground">
+                                                <Church className="h-5 w-5 text-primary" />
                                             </div>
                                             <span className="text-white font-medium">{tenant.name}</span>
                                         </div>

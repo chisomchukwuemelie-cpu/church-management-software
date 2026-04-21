@@ -72,12 +72,12 @@ export default function AnnouncementsTab() {
         <div className="space-y-6">
             <div className="flex justify-between items-center bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
                 <div>
-                    <h2 className="text-xl font-bold text-slate-900">Announcements & Banners</h2>
+                    <h2 className="text-xl font-bold text-foreground">Announcements & Banners</h2>
                     <p className="text-slate-500 text-sm">Manage news feeds and dashboard banners.</p>
                 </div>
                 <button
                     onClick={() => setIsCreating(true)}
-                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg font-bold flex items-center gap-2 hover:bg-indigo-700 transition-colors"
+                    className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-bold flex items-center gap-2 hover:bg-primary/90 transition-colors"
                 >
                     <Plus className="w-4 h-4" /> New Announcement
                 </button>
@@ -144,7 +144,7 @@ export default function AnnouncementsTab() {
                             <button
                                 type="submit"
                                 disabled={isPending}
-                                className="px-6 py-2 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                                className="px-6 py-2 bg-primary text-primary-foreground font-bold rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50"
                             >
                                 {isPending ? "Publishing..." : "Publish Now"}
                             </button>
@@ -168,12 +168,12 @@ export default function AnnouncementsTab() {
                     {announcements.map((item) => (
                         <div key={item.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-start group hover:border-indigo-200 transition-all">
                             <div className="flex gap-4">
-                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${item.scope === 'BANNER' ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-indigo-600'}`}>
+                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0 ${item.scope === 'BANNER' ? 'bg-amber-50 text-amber-600' : 'bg-indigo-50 text-primary'}`}>
                                     <Megaphone className="w-6 h-6" />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
-                                        <h3 className="font-bold text-slate-900">{item.title}</h3>
+                                        <h3 className="font-bold text-foreground">{item.title}</h3>
                                         {item.scope === 'BANNER' && <span className="text-[10px] px-2 py-0.5 bg-amber-100 text-amber-800 rounded-full font-bold">BANNER</span>}
                                         <span className="text-[10px] px-2 py-0.5 bg-slate-100 text-slate-500 rounded-full font-bold uppercase">{item.scope}</span>
                                     </div>

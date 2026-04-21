@@ -18,7 +18,7 @@ interface Props {
 export function ConversionFunnel({ visitors, secondTimers, newMembers }: Props) {
     const steps: FunnelStep[] = [
         { label: "First Timers", count: visitors, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/20" },
-        { label: "Return Visits", count: secondTimers ?? Math.round(visitors * 0.45), color: "text-indigo-400", bg: "bg-indigo-500/10 border-indigo-500/20" },
+        { label: "Return Visits", count: secondTimers ?? Math.round(visitors * 0.45), color: "text-primary", bg: "bg-primary/10 border-primary/20" },
         { label: "New Members", count: newMembers, color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
     ];
 

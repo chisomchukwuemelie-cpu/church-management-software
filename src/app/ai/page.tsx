@@ -39,7 +39,7 @@ export default function AIAssistantPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
-                    <div className="p-3 bg-indigo-600 rounded-2xl shadow-xl shadow-indigo-500/20 ring-1 ring-white/10 animate-pulse">
+                    <div className="p-3 bg-primary rounded-2xl shadow-xl shadow-indigo-500/20 ring-1 ring-white/10 animate-pulse text-primary-foreground">
                         <Sparkles className="h-6 w-6 text-white" />
                     </div>
                     <div>
@@ -54,7 +54,7 @@ export default function AIAssistantPage() {
                 <div className="lg:col-span-2 space-y-6">
                     <div className="bg-slate-900/50 border border-slate-800 rounded-2xl p-8 backdrop-blur-md shadow-2xl relative overflow-hidden">
                         <div className="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
-                            <Sparkles className="h-48 w-48 text-indigo-500" />
+                            <Sparkles className="h-48 w-48 text-primary" />
                         </div>
 
                         <h2 className="text-lg font-bold text-white mb-6">What would you like to build today?</h2>
@@ -65,12 +65,12 @@ export default function AIAssistantPage() {
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     placeholder="e.g., 'Draft a warm welcome email for first-time visitors' or 'Give me a sermon outline on Joseph's persistence'..."
-                                    className="w-full bg-slate-950/80 border border-slate-800 rounded-2xl px-6 py-4 text-white placeholder:text-slate-600 focus:ring-4 focus:ring-indigo-500/20 outline-none transition-all resize-none font-medium h-32"
+                                    className="w-full bg-slate-950/80 border border-slate-800 rounded-2xl px-6 py-4 text-white placeholder:text-slate-600 focus:ring-4 focus:ring-primary/20 outline-none transition-all resize-none font-medium h-32"
                                 />
                                 <button
                                     onClick={() => handleAction("custom")}
                                     disabled={!query || loading}
-                                    className="absolute bottom-4 right-4 p-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 rounded-xl transition-all shadow-lg shadow-indigo-500/20"
+                                    className="absolute bottom-4 right-4 p-2 bg-primary hover:bg-primary/90 disabled:bg-slate-800 rounded-xl transition-all shadow-lg shadow-indigo-500/20 text-primary-foreground"
                                 >
                                     {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
                                 </button>
@@ -92,9 +92,9 @@ export default function AIAssistantPage() {
 
                     {/* AI Output Area */}
                     {result && (
-                        <div className="bg-slate-900 border border-indigo-500/20 rounded-2xl p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div className="bg-slate-900 border border-primary/20 rounded-2xl p-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
                             <div className="flex justify-between items-start mb-6">
-                                <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-widest">
+                                <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-widest">
                                     <Sparkles className="h-4 w-4" /> AI Generated Content
                                 </div>
                                 <div className="flex gap-2">

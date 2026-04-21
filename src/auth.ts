@@ -28,7 +28,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
 
                     const user = await prisma.user.findUnique({
                         where: { email },
-                        include: { tenant: true }
+                        include: { tenant: true },
                     });
 
                     if (!user) return null;
@@ -41,7 +41,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
                         name: user.name,
                         email: user.email,
                         role: user.role,
+                        unitRole: (user as any).unitRole ?? "CHURCH_ADMIN",
                         tenantId: (user as any).tenantId,
+                        unitType: (user as any).tenant?.unitType ?? "LOCAL_CHURCH",
                     };
                 } catch (error) {
                     console.error("AUTH ERROR: Database connection failed during authorize.", error);
@@ -68,10 +70,11 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         },
         jwt({ token, user }) {
             if (user) {
-                // console.log("AUTH DEBUG >>> JWT Callback (Initial). User Role:", user.role);
                 token.id = user.id;
                 token.role = user.role;
-                token.tenantId = user.tenantId;
+                token.unitRole = (user as any).unitRole;
+                token.tenantId = (user as any).tenantId;
+                token.unitType = (user as any).unitType;
             }
             return token;
         },
@@ -79,7 +82,9 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
             if (session.user && token.id) {
                 session.user.id = token.id as string;
                 session.user.role = token.role as string;
+                session.user.unitRole = token.unitRole as string;
                 session.user.tenantId = token.tenantId as string;
+                session.user.unitType = token.unitType as string;
             }
             return session;
         }

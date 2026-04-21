@@ -35,7 +35,7 @@ export default function AnalyticsPage() {
     if (!data) return null;
 
     return (
-        <div className="p-6 max-w-[1600px] mx-auto space-y-8 animate-in fade-in">
+        <div className="p-6 w-full space-y-8 animate-in fade-in">
             {/* HEADER & CONTROLS */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
@@ -43,7 +43,7 @@ export default function AnalyticsPage() {
                     <p className="text-muted-foreground">Detailed insights into church performance.</p>
                 </div>
 
-                <div className="bg-muted p-1 rounded-lg flex gap-1">
+                <div className="bg-slate-900 border border-white/5 p-1 rounded-lg flex gap-1 shadow-sm">
                     {(['week', 'month', 'quarter', 'year'] as TimeFrame[]).map((t) => (
                         <button
                             key={t}
@@ -140,7 +140,7 @@ export default function AnalyticsPage() {
                             </div>
                             <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                                 <div
-                                    className="h-full bg-emerald-500 rounded-full"
+                                    className="h-full bg-emerald-500 rounded-full text-white"
                                     style={{ width: `${Math.min(parseFloat(data.attendance.conversionRate), 100)}%` }}
                                 />
                             </div>
@@ -153,7 +153,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* 3. FINANCE BREAKDOWN */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-6 pb-12">
                 <div className="bg-card border rounded-xl p-6 shadow-sm">
                     <h3 className="font-semibold text-lg mb-4">Income Breakdown</h3>
                     <div className="h-[250px] w-full flex items-center justify-center">
@@ -162,8 +162,8 @@ export default function AnalyticsPage() {
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.3} />
                                 <XAxis type="number" hide />
                                 <YAxis dataKey="name" type="category" width={100} />
-                                <Tooltip contentStyle={{ borderRadius: '8px' }} />
-                                <Bar dataKey="value" fill="#10b981" radius={[0, 4, 4, 0]} barSize={20} />
+                                <Tooltip contentStyle={{ borderRadius: '8px', backgroundColor: '#0f172a', borderColor: 'rgba(255,255,255,0.1)', color: '#f1f5f9' }} />
+                                <Bar dataKey="value" fill="#6366f1" radius={[0, 4, 4, 0]} barSize={30} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>

@@ -56,7 +56,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
             <div className="bg-white rounded-xl shadow-2xl w-full max-w-md overflow-hidden animate-in zoom-in-95 duration-200" onClick={e => e.stopPropagation()}>
                 <div className="flex justify-between items-center p-4 border-b border-slate-100">
-                    <h3 className="font-semibold text-lg text-slate-900">New Event</h3>
+                    <h3 className="font-semibold text-lg text-foreground">New Event</h3>
                     <button onClick={onClose} className="p-1 rounded-full hover:bg-slate-100 text-slate-500 transition-colors">
                         <X className="w-5 h-5" />
                     </button>
@@ -70,7 +70,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                             placeholder="e.g. Sunday Service"
                             value={name}
                             onChange={e => setName(e.target.value)}
-                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                         />
                     </div>
 
@@ -80,7 +80,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                             <select
                                 value={type}
                                 onChange={e => setType(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                                 <option value="SERVICE">Service</option>
                                 <option value="MEETING">Meeting</option>
@@ -95,7 +95,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                                 placeholder="e.g. Main Hall"
                                 value={location}
                                 onChange={e => setLocation(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                     </div>
@@ -108,7 +108,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                                 required
                                 value={date}
                                 onChange={e => setDate(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                         <div>
@@ -118,7 +118,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                                 required
                                 value={time}
                                 onChange={e => setTime(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                                className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20"
                             />
                         </div>
                     </div>
@@ -130,7 +130,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                             placeholder="Add details..."
                             value={description}
                             onChange={e => setDescription(e.target.value)}
-                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all resize-none"
+                            className="w-full px-3 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
                         />
                     </div>
 
@@ -145,7 +145,7 @@ export default function CreateEventDialog({ isOpen, onClose, defaultDate }: Crea
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-indigo-500/20"
+                            className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-indigo-500/20"
                         >
                             {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                             Create Event

@@ -60,10 +60,10 @@ export default function MemberHeatmapClient({ members = [] }: MemberHeatmapClien
     return (
         <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm h-full flex flex-col">
             <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-bold text-slate-800">Member Distribution (Enugu)</h3>
+                <h3 className="text-lg font-bold text-foreground">Member Distribution (Enugu)</h3>
                 <div className="flex gap-2 text-xs">
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-indigo-500"></span> Member</span>
-                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500"></span> Visitor</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-primary text-primary-foreground"></span> Member</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 text-white"></span> Visitor</span>
                 </div>
             </div>
 

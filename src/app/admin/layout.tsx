@@ -1,9 +1,9 @@
-import SubscriptionGate from "@/components/admin/SubscriptionGate";
+import { SubscriptionGuard } from "@/components/billing/SubscriptionGuard";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     return (
-        <SubscriptionGate>
+        <SubscriptionGuard>
             {children}
-        </SubscriptionGate>
+        </SubscriptionGuard>
     );
 }

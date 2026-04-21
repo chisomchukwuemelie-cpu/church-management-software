@@ -34,7 +34,7 @@ export default function LeaderPortalPage() {
     if (loading) {
         return (
             <div className="flex items-center justify-center min-h-[50vh]">
-                <Loader2 className="w-8 h-8 text-indigo-500 animate-spin" />
+                <Loader2 className="w-8 h-8 text-primary animate-spin" />
             </div>
         );
     }
@@ -54,7 +54,7 @@ export default function LeaderPortalPage() {
             <HubErrorBoundary>
                 <div className="pb-32 animate-in fade-in">
                     <div className="pt-12 px-6 pb-6 bg-gradient-to-b from-indigo-950/30 to-transparent">
-                        <button onClick={() => setSelectedGroup(null)} className="text-indigo-400 text-sm font-bold mb-4 flex items-center gap-2">
+                        <button onClick={() => setSelectedGroup(null)} className="text-primary text-sm font-bold mb-4 flex items-center gap-2">
                             &larr; Back to Groups
                         </button>
                         <h1 className="text-3xl font-black text-white tracking-tighter mb-2">{selectedGroup.name}</h1>
@@ -63,7 +63,7 @@ export default function LeaderPortalPage() {
 
                     <div className="px-6 space-y-3 pt-4">
                         {loadingRoster ? (
-                            <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-500" /></div>
+                            <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
                         ) : roster.length === 0 ? (
                             <p className="text-slate-500 text-center py-10 mt-4">No members found in this group.</p>
                         ) : (
@@ -71,7 +71,7 @@ export default function LeaderPortalPage() {
                                 <div key={member.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 flex items-center gap-4">
                                     <Avatar className="w-12 h-12">
                                         <AvatarImage src={member.avatar || ""} />
-                                        <AvatarFallback className="bg-indigo-600 text-white font-bold">{member.firstName[0]}{member.lastName[0]}</AvatarFallback>
+                                        <AvatarFallback className="bg-primary text-primary-foreground font-bold">{member.firstName[0]}{member.lastName[0]}</AvatarFallback>
                                     </Avatar>
                                     <div>
                                         <h3 className="font-bold text-white">{member.firstName} {member.lastName}</h3>
@@ -91,8 +91,8 @@ export default function LeaderPortalPage() {
             <div className="pb-32 animate-in fade-in">
                 <div className="pt-12 px-6 pb-6 bg-gradient-to-b from-indigo-950/30 to-transparent">
                     <div className="flex items-center gap-3 mb-2">
-                        <div className="p-2 bg-indigo-500/20 rounded-xl">
-                            <Shield className="w-6 h-6 text-indigo-400" />
+                        <div className="p-2 bg-primary/20 rounded-xl text-primary-foreground">
+                            <Shield className="w-6 h-6 text-primary" />
                         </div>
                         <h1 className="text-3xl font-black text-white tracking-tighter">Leader Portal</h1>
                     </div>
@@ -108,8 +108,8 @@ export default function LeaderPortalPage() {
                             className="w-full text-left bg-gradient-to-r from-slate-900 to-slate-900/50 border border-white/10 rounded-[2rem] p-5 flex items-center justify-between group-hover:border-indigo-500/50 transition-all hover:scale-[1.02]"
                         >
                             <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center">
-                                    <Users className="w-6 h-6 text-indigo-400" />
+                                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary-foreground">
+                                    <Users className="w-6 h-6 text-primary" />
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-bold text-white">{group.name}</h3>

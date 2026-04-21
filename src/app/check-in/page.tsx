@@ -161,8 +161,8 @@ function PublicCheckInContent() {
     return (
         <div className="min-h-screen bg-[#020617] text-white flex flex-col items-center justify-center p-6 relative overflow-hidden selection:bg-indigo-500/30">
             {/* Background Elements */}
-            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/5 blur-[120px] rounded-full" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full" />
+            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/5 blur-[120px] rounded-full text-primary-foreground" />
+            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full text-white" />
 
             <div className="max-w-lg w-full relative z-10">
                 <AnimatePresence mode="wait">
@@ -179,7 +179,7 @@ function PublicCheckInContent() {
                             {/* Hero */}
                             <div className="space-y-6">
                                 <div className="relative inline-block">
-                                    <div className="absolute inset-0 bg-indigo-500/20 blur-3xl rounded-full scale-150 animate-pulse" />
+                                    <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-150 animate-pulse text-primary-foreground" />
                                     <div className="w-24 h-24 bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-[2rem] flex items-center justify-center relative shadow-2xl shadow-indigo-500/40">
                                         <ShieldCheck className="w-12 h-12 text-white" />
                                     </div>
@@ -201,7 +201,7 @@ function PublicCheckInContent() {
                                         onChange={e => setQuery(e.target.value)}
                                         onKeyDown={e => e.key === "Enter" && handleSearch()}
                                         placeholder="Phone number or name..."
-                                        className="w-full bg-slate-800/50 border border-slate-700/50 rounded-2xl pl-14 pr-6 py-5 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                                        className="w-full bg-slate-800/50 border border-slate-700/50 rounded-2xl pl-14 pr-6 py-5 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-slate-600"
                                     />
                                 </div>
 
@@ -217,7 +217,7 @@ function PublicCheckInContent() {
                             {/* I'm New Here */}
                             <button
                                 onClick={() => setStep("register")}
-                                className="text-indigo-400 text-sm font-bold hover:text-indigo-300 transition-colors flex items-center gap-2 mx-auto"
+                                className="text-primary text-sm font-bold hover:text-indigo-300 transition-colors flex items-center gap-2 mx-auto"
                             >
                                 <UserPlus className="w-4 h-4" /> I&apos;m new here
                             </button>
@@ -252,7 +252,7 @@ function PublicCheckInContent() {
                                             setRegForm({ ...regForm, phone: /^\d+$/.test(query) ? query : "", firstName: /^\d+$/.test(query) ? "" : query, lastName: "", gender: "" });
                                             setStep("register");
                                         }}
-                                        className="w-full py-5 bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-indigo-500 transition-all active:scale-95"
+                                        className="w-full py-5 bg-primary text-primary-foreground rounded-2xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-primary/90 transition-all active:scale-95"
                                     >
                                         <UserPlus className="w-5 h-5" /> Let&apos;s Get You Set Up
                                     </button>
@@ -272,18 +272,18 @@ function PublicCheckInContent() {
                                                 key={member.id}
                                                 onClick={() => toggleSelect(member.id)}
                                                 className={`w-full p-5 rounded-2xl border flex items-center gap-4 transition-all text-left ${selected.has(member.id)
-                                                    ? "bg-indigo-600/20 border-indigo-500 ring-1 ring-indigo-500"
+                                                    ? "bg-primary/20 border-primary ring-1 ring-primary"
                                                     : "bg-slate-800/30 border-slate-700/50 hover:border-slate-600"
                                                     }`}
                                             >
-                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-black ${selected.has(member.id) ? "bg-indigo-600 text-white" : "bg-slate-700 text-slate-300"}`}>
+                                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-lg font-black ${selected.has(member.id) ? "bg-primary text-primary-foreground" : "bg-slate-700 text-slate-300"}`}>
                                                     {member.firstName[0]}
                                                 </div>
                                                 <div className="flex-1">
                                                     <p className="font-bold text-white">{member.firstName} {member.lastName}</p>
                                                     {member.phone && <p className="text-xs text-slate-500">{member.phone}</p>}
                                                 </div>
-                                                {selected.has(member.id) && <CheckCircle2 className="w-6 h-6 text-indigo-500" />}
+                                                {selected.has(member.id) && <CheckCircle2 className="w-6 h-6 text-primary" />}
                                             </button>
                                         ))}
                                     </div>
@@ -299,17 +299,17 @@ function PublicCheckInContent() {
                                                     key={member.id}
                                                     onClick={() => toggleSelect(member.id)}
                                                     className={`w-full p-4 rounded-2xl border flex items-center gap-4 transition-all text-left ${selected.has(member.id)
-                                                        ? "bg-indigo-600/15 border-indigo-500/50"
+                                                        ? "bg-primary/15 border-primary/50"
                                                         : "bg-slate-800/20 border-slate-700/30 hover:border-slate-600"
                                                         }`}
                                                 >
-                                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black ${selected.has(member.id) ? "bg-indigo-600 text-white" : "bg-slate-700/50 text-slate-400"}`}>
+                                                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-sm font-black ${selected.has(member.id) ? "bg-primary text-primary-foreground" : "bg-slate-700/50 text-slate-400"}`}>
                                                         {member.firstName[0]}
                                                     </div>
                                                     <div className="flex-1">
                                                         <p className="font-bold text-slate-300 text-sm">{member.firstName} {member.lastName}</p>
                                                     </div>
-                                                    {selected.has(member.id) && <CheckCircle2 className="w-5 h-5 text-indigo-400" />}
+                                                    {selected.has(member.id) && <CheckCircle2 className="w-5 h-5 text-primary" />}
                                                 </button>
                                             ))}
                                         </div>
@@ -336,8 +336,8 @@ function PublicCheckInContent() {
                             animate={{ opacity: 1 }}
                             className="text-center py-20 space-y-6"
                         >
-                            <div className="w-20 h-20 bg-indigo-600/20 rounded-[2rem] flex items-center justify-center mx-auto animate-pulse">
-                                <Loader2 className="w-10 h-10 text-indigo-400 animate-spin" />
+                            <div className="w-20 h-20 bg-primary/20 rounded-[2rem] flex items-center justify-center mx-auto animate-pulse text-primary-foreground">
+                                <Loader2 className="w-10 h-10 text-primary animate-spin" />
                             </div>
                             <p className="text-xl font-black text-white">Checking you in...</p>
                         </motion.div>
@@ -352,7 +352,7 @@ function PublicCheckInContent() {
                             className="text-center space-y-8"
                         >
                             <div className="relative inline-block">
-                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-150" />
+                                <div className="absolute inset-0 bg-emerald-500/20 blur-3xl rounded-full scale-150 text-white" />
                                 <div className="w-28 h-28 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto border border-emerald-500/20 relative">
                                     <CheckCircle2 className="w-14 h-14 text-emerald-500" />
                                 </div>
@@ -366,7 +366,7 @@ function PublicCheckInContent() {
                             {/* Checked-in names */}
                             <div className="space-y-2">
                                 {checkedInNames.map((name, i) => (
-                                    <div key={i} className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-emerald-400 text-sm font-bold mx-1">
+                                    <div key={i} className="inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-sm font-bold mx-1 text-white">
                                         <CheckCircle2 className="w-4 h-4" /> {name}
                                     </div>
                                 ))}
@@ -426,7 +426,7 @@ function PublicCheckInContent() {
                                             value={regForm.firstName}
                                             onChange={e => setRegForm({ ...regForm, firstName: e.target.value })}
                                             placeholder="First Name"
-                                            className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                                            className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-slate-600"
                                         />
                                     </div>
                                     <div className="space-y-1">
@@ -435,7 +435,7 @@ function PublicCheckInContent() {
                                             value={regForm.lastName}
                                             onChange={e => setRegForm({ ...regForm, lastName: e.target.value })}
                                             placeholder="Last Name"
-                                            className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                                            className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-slate-600"
                                         />
                                     </div>
                                 </div>
@@ -447,7 +447,7 @@ function PublicCheckInContent() {
                                         onChange={e => setRegForm({ ...regForm, phone: e.target.value })}
                                         placeholder="+234 800 000 0000"
                                         type="tel"
-                                        className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                                        className="w-full bg-slate-800/50 border border-slate-700/50 rounded-xl px-4 py-4 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-slate-600"
                                     />
                                 </div>
 
@@ -457,14 +457,14 @@ function PublicCheckInContent() {
                                         <button
                                             type="button"
                                             onClick={() => setRegForm({ ...regForm, gender: "MALE" })}
-                                            className={`py-3 rounded-xl text-sm font-bold transition-all ${regForm.gender === "MALE" ? "bg-indigo-600 text-white" : "bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:border-slate-600"}`}
+                                            className={`py-3 rounded-xl text-sm font-bold transition-all ${regForm.gender === "MALE" ? "bg-primary text-primary-foreground" : "bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:border-slate-600"}`}
                                         >
                                             Male
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setRegForm({ ...regForm, gender: "FEMALE" })}
-                                            className={`py-3 rounded-xl text-sm font-bold transition-all ${regForm.gender === "FEMALE" ? "bg-indigo-600 text-white" : "bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:border-slate-600"}`}
+                                            className={`py-3 rounded-xl text-sm font-bold transition-all ${regForm.gender === "FEMALE" ? "bg-primary text-primary-foreground" : "bg-slate-800/50 text-slate-400 border border-slate-700/50 hover:border-slate-600"}`}
                                         >
                                             Female
                                         </button>
@@ -490,7 +490,7 @@ function PublicCheckInContent() {
 
 export default function PublicCheckInPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#020617] flex items-center justify-center"><Loader2 className="w-10 h-10 text-indigo-500 animate-spin" /></div>}>
+        <Suspense fallback={<div className="min-h-screen bg-[#020617] flex items-center justify-center"><Loader2 className="w-10 h-10 text-primary animate-spin" /></div>}>
             <PublicCheckInContent />
         </Suspense>
     );

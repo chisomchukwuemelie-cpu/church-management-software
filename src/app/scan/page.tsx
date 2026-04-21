@@ -94,7 +94,7 @@ function ScanPageContent() {
     if (loadingTarget) {
         return (
             <div className="min-h-screen bg-[#020617] flex flex-col items-center justify-center text-white space-y-4">
-                <Loader2 className="w-10 h-10 text-indigo-500 animate-spin" />
+                <Loader2 className="w-10 h-10 text-primary animate-spin" />
                 <p className="text-slate-400 animate-pulse font-medium">Reading QR Code...</p>
             </div>
         );
@@ -108,7 +108,7 @@ function ScanPageContent() {
                 </div>
                 <h1 className="text-2xl font-black">{error}</h1>
                 <p className="text-slate-500 text-sm">Please ask an administrator for the correct link.</p>
-                <button onClick={() => router.push("/")} className="mt-8 text-indigo-400 text-sm font-bold">Go to Homepage</button>
+                <button onClick={() => router.push("/")} className="mt-8 text-primary text-sm font-bold">Go to Homepage</button>
             </div>
         );
     }
@@ -119,8 +119,8 @@ function ScanPageContent() {
 
     return (
         <div className="min-h-screen bg-[#020617] text-white flex flex-col items-center justify-center p-6 relative overflow-hidden">
-            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/5 blur-[120px] rounded-full" />
-            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full" />
+            <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/5 blur-[120px] rounded-full text-primary-foreground" />
+            <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/5 blur-[120px] rounded-full text-white" />
 
             <div className="max-w-md w-full relative z-10">
                 <AnimatePresence mode="wait">
@@ -149,7 +149,7 @@ function ScanPageContent() {
                                             onChange={e => setQuery(e.target.value)}
                                             onKeyDown={e => e.key === "Enter" && handleSearch()}
                                             placeholder="Phone number..."
-                                            className="w-full bg-slate-800 border border-slate-700 rounded-2xl pl-14 pr-6 py-4 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:text-slate-600"
+                                            className="w-full bg-slate-800 border border-slate-700 rounded-2xl pl-14 pr-6 py-4 text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-primary transition-all placeholder:text-slate-600"
                                         />
                                     </div>
                                     <button
@@ -193,7 +193,7 @@ function ScanPageContent() {
                                             <button
                                                 key={member.id}
                                                 onClick={() => setSelectedMember(member.id)}
-                                                className={`w-full p-4 rounded-xl border flex items-center gap-4 transition-all text-left ${selectedMember === member.id ? "bg-indigo-600 border-indigo-500 ring-2 ring-indigo-500/50" : "bg-slate-800 border-slate-700"}`}
+                                                className={`w-full p-4 rounded-xl border flex items-center gap-4 transition-all text-left ${selectedMember === member.id ? "bg-primary border-primary ring-2 ring-primary/50" : "bg-slate-800 border-slate-700"}`}
                                             >
                                                 <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white">
                                                     {member.firstName[0]}
@@ -208,7 +208,7 @@ function ScanPageContent() {
                                     <button
                                         onClick={handleAction}
                                         disabled={!selectedMember || processing}
-                                        className="w-full py-4 bg-indigo-600 text-white rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-indigo-500 transition-all active:scale-95 disabled:opacity-50"
+                                        className="w-full py-4 bg-primary text-primary-foreground rounded-xl font-black text-sm uppercase tracking-widest flex items-center justify-center gap-3 hover:bg-primary/90 transition-all active:scale-95 disabled:opacity-50"
                                     >
                                         {processing ? <Loader2 className="w-5 h-5 animate-spin" /> : "CONFIRM & GO"}
                                     </button>
@@ -221,7 +221,7 @@ function ScanPageContent() {
                     {step === "success" && (
                         <motion.div key="success" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-8 bg-slate-900/50 p-8 rounded-[2.5rem] border border-white/5 backdrop-blur-xl">
                             <div className="inline-flex">
-                                <div className="absolute inset-0 bg-emerald-500/20 blur-2xl rounded-full scale-110" />
+                                <div className="absolute inset-0 bg-emerald-500/20 blur-2xl rounded-full scale-110 text-white" />
                                 <div className="w-24 h-24 bg-emerald-500/10 rounded-full flex items-center justify-center border border-emerald-500/30 relative">
                                     <CheckCircle2 className="w-12 h-12 text-emerald-500" />
                                 </div>
@@ -262,7 +262,7 @@ function ScanPageContent() {
 
 export default function GenericScanPage() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-[#020617] flex items-center justify-center"><Loader2 className="w-10 h-10 text-indigo-500 animate-spin" /></div>}>
+        <Suspense fallback={<div className="min-h-screen bg-[#020617] flex items-center justify-center"><Loader2 className="w-10 h-10 text-primary animate-spin" /></div>}>
             <ScanPageContent />
         </Suspense>
     );

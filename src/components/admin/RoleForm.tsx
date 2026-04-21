@@ -100,15 +100,15 @@ export function RoleForm({ initialData, availablePermissions }: RoleFormProps) {
             {/* Header / Actions */}
             <div className="flex items-center justify-between">
                 <div>
-                    <Link href="/admin/settings/roles" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-indigo-600 mb-2 transition-colors">
+                    <Link href="/admin/settings/roles" className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-primary/80 mb-2 transition-colors">
                         <ArrowLeft className="w-4 h-4" />
                         Back to Roles
                     </Link>
-                    <h1 className="text-2xl font-bold text-slate-900">
+                    <h1 className="text-2xl font-bold text-foreground">
                         {initialData ? "Edit Role" : "Create New Role"}
                     </h1>
                 </div>
-                <Button type="submit" disabled={isLoading} className="gap-2 bg-indigo-600 hover:bg-indigo-700">
+                <Button type="submit" disabled={isLoading} className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground">
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                     Save Role
                 </Button>
@@ -141,7 +141,7 @@ export function RoleForm({ initialData, availablePermissions }: RoleFormProps) {
             </div>
 
             <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-slate-900">Permissions</h3>
+                <h3 className="text-lg font-semibold text-foreground">Permissions</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {availablePermissions.map((group) => {
@@ -159,7 +159,7 @@ export function RoleForm({ initialData, availablePermissions }: RoleFormProps) {
                                         <Switch
                                             checked={isAllSelected}
                                             onCheckedChange={() => handleGroupToggle(groupActions)}
-                                            className={cn(isIndeterminate && "bg-indigo-300")}
+                                            className={cn(isIndeterminate && "bg-primary")}
                                         />
                                     </div>
                                 </div>

@@ -1,72 +1,107 @@
 import { NextResponse } from "next/server";
-import Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
-import { headers } from "next/headers";
+import { createHmac } from "crypto";
+import { creditOnPayment } from "@/lib/sms-credits";
 
-let _stripe: Stripe | null = null;
+const PAYSTACK_SECRET = process.env.PAYSTACK_SECRET_KEY ?? "";
 
-function getStripe(): Stripe {
-    if (!_stripe) {
-        _stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
-            apiVersion: "2026-01-28.clover" as any,
-        });
-    }
-    return _stripe;
-}
-
-const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
+/**
+ * Paystack Webhook Handler
+ * Listens for charge.success events to activate subscriptions.
+ * Verifies the x-paystack-signature header to prevent spoofing.
+ */
 export async function POST(req: Request) {
     const body = await req.text();
-    const signature = (await headers()).get("stripe-signature") as string;
-    const stripe = getStripe();
+    const signature = req.headers.get("x-paystack-signature") ?? "";
 
-    let event: Stripe.Event;
+    // Verify signature
+    const hash = createHmac("sha512", PAYSTACK_SECRET)
+        .update(body)
+        .digest("hex");
 
-    try {
-        if (!webhookSecret) {
-            console.warn("Stripe Webhook Secret not set. Skipping signature verification (Not recommended for prod).");
-            event = JSON.parse(body);
-        } else {
-            event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-        }
-    } catch (err: any) {
-        console.error(`Webhook signature verification failed: ${err.message}`);
-        return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    if (hash !== signature) {
+        console.error("[Billing Webhook] Invalid Paystack signature");
+        return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
-    const session = event.data.object as Stripe.Checkout.Session;
+    let event: any;
+    try {
+        event = JSON.parse(body);
+    } catch {
+        return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
-    if (event.type === "checkout.session.completed") {
-        const metadata = session.metadata;
-        if (!metadata || !metadata.tenantId || !metadata.planId) {
-            console.error("Missing metadata in Stripe session", session.id);
+    const { event: eventType, data } = event;
+
+    if (eventType === "charge.success") {
+        const { reference, metadata, status } = data;
+
+        if (status !== "success") {
+            return NextResponse.json({ received: true });
+        }
+
+        const { tenantId, planId } = metadata ?? {};
+
+        if (!tenantId || !planId) {
+            console.error("[Billing Webhook] Missing tenantId or planId in metadata", { reference });
             return NextResponse.json({ error: "Missing metadata" }, { status: 400 });
         }
 
-        const { tenantId, planId } = metadata;
-
         try {
+            const plan = await prisma.plan.findUnique({ where: { id: planId } });
+            if (!plan) {
+                console.error("[Billing Webhook] Plan not found", planId);
+                return NextResponse.json({ error: "Plan not found" }, { status: 400 });
+            }
+
+            const now = new Date();
+            const periodEnd = new Date(now.getTime() + plan.durationDays * 24 * 60 * 60 * 1000);
+
+            // Activate / upgrade subscription
             await prisma.subscription.upsert({
                 where: { tenantId },
                 create: {
                     tenantId,
                     planId,
                     status: "ACTIVE",
-                    startDate: new Date(),
-                    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                    billingCycle: plan.billingCycle,
+                    currentPeriodStart: now,
+                    currentPeriodEnd: periodEnd,
+                    trialStartedAt: now,
                 },
                 update: {
                     planId,
                     status: "ACTIVE",
-                    startDate: new Date(),
-                    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+                    billingCycle: plan.billingCycle,
+                    currentPeriodStart: now,
+                    currentPeriodEnd: periodEnd,
+                    cancelAtPeriodEnd: false,
+                    cancelledAt: null,
                 }
             });
-        } catch (error) {
-            console.error("Failed to update subscription via webhook:", error);
-            return NextResponse.json({ error: "Database update failed" }, { status: 500 });
+
+            // ✅ Provider Channel: Credit SMS units based on plan
+            // Paystack fires this → units are automatically deposited
+            await creditOnPayment(tenantId, plan.slug);
+
+            // Mark the invoice as PAID
+            await prisma.invoice.updateMany({
+                where: { reference },
+                data: { status: "PAID", paidAt: now }
+            });
+
+            console.info(`[Billing Webhook] Activated ${plan.name} for tenant ${tenantId}`);
+        } catch (err) {
+            console.error("[Billing Webhook] DB error:", err);
+            return NextResponse.json({ error: "Database error" }, { status: 500 });
         }
+    }
+
+    if (eventType === "subscription.disable") {
+        // Paystack subscription cancelled
+        const { subscription_code, customer } = data ?? {};
+        console.info(`[Billing Webhook] Subscription disabled: ${subscription_code}`);
+        // Future: look up tenant by gatewaySubId and mark as CANCELLED
     }
 
     return NextResponse.json({ received: true });

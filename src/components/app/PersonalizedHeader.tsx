@@ -30,7 +30,7 @@ export function PersonalizedHeader({ member }: PersonalizedHeaderProps) {
                         </div>
                     </div>
                     {/* Status Dot */}
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-[3px] border-[#020617] shadow-lg" />
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-[3px] border-[#020617] shadow-lg text-white" />
                 </div>
 
                 <div className="flex flex-col">
@@ -46,7 +46,7 @@ export function PersonalizedHeader({ member }: PersonalizedHeaderProps) {
             <div className="flex items-center gap-3">
                 <Link
                     href="/admin"
-                    className="w-12 h-12 flex items-center justify-center bg-white/5 backdrop-blur-md rounded-2xl text-slate-400 hover:text-indigo-400 hover:bg-white/10 transition-all border border-white/5 active:scale-90"
+                    className="w-12 h-12 flex items-center justify-center bg-white/5 backdrop-blur-md rounded-2xl text-slate-400 hover:text-primary/80 hover:bg-white/10 transition-all border border-white/5 active:scale-90"
                     title="Switch to Admin"
                 >
                     <LayoutDashboard className="w-5 h-5" />
@@ -56,7 +56,7 @@ export function PersonalizedHeader({ member }: PersonalizedHeaderProps) {
                     className="w-12 h-12 flex items-center justify-center bg-white/5 backdrop-blur-md rounded-2xl text-slate-400 hover:text-white hover:bg-white/10 transition-all relative border border-white/5 active:scale-90"
                 >
                     <Bell className="w-5 h-5" />
-                    <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-[#020617] animate-pulse" />
+                    <span className="absolute top-3.5 right-3.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-[#020617] animate-pulse text-white" />
                 </Link>
             </div>
         </div>

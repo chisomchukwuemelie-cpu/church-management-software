@@ -104,7 +104,7 @@ export function AttendanceImportModal() {
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
                 <Button variant="outline" className="flex items-center gap-2 border-indigo-200 hover:bg-indigo-50">
-                    <CheckSquare className="h-4 w-4 text-indigo-600" />
+                    <CheckSquare className="h-4 w-4 text-primary" />
                     Mark Attendance (CSV)
                 </Button>
             </DialogTrigger>
@@ -126,7 +126,7 @@ export function AttendanceImportModal() {
                             variant="ghost"
                             size="sm"
                             onClick={downloadTemplate}
-                            className="text-indigo-600 p-0 h-auto font-bold flex items-center gap-1"
+                            className="text-primary p-0 h-auto font-bold flex items-center gap-1"
                         >
                             <Download className="h-3 w-3" />
                             Download Template
@@ -177,7 +177,7 @@ export function AttendanceImportModal() {
                         <Button
                             disabled={!file || isUploading}
                             onClick={handleImport}
-                            className="bg-indigo-600 hover:bg-indigo-700"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground"
                         >
                             {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Process List"}
                         </Button>

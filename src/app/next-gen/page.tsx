@@ -20,7 +20,7 @@ export default function NextGenPage() {
     }, []);
 
     if (loading) {
-        return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+        return <div className="min-h-screen flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
     }
 
     if (!event) {
@@ -31,9 +31,9 @@ export default function NextGenPage() {
         <div className="p-6 max-w-[1600px] mx-auto min-h-screen space-y-8">
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Next Gen Check-in</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Next Gen Check-in</h1>
                     <p className="text-slate-500 mt-1">
-                        Active Session: <span className="font-semibold text-indigo-600">{event.name}</span>
+                        Active Session: <span className="font-semibold text-primary">{event.name}</span>
                     </p>
                 </div>
                 <div className="text-sm text-slate-400">

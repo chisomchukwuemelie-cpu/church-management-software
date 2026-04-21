@@ -117,7 +117,7 @@ export default function UnitsPage() {
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-slate-900">Organization & Units</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Organization & Units</h1>
                     <p className="text-slate-500">Manage structure, departments, and small groups.</p>
                 </div>
             </div>
@@ -130,13 +130,13 @@ export default function UnitsPage() {
                     <div className="flex items-center gap-4 border-b border-slate-200">
                         <button
                             onClick={() => setActiveTab("DEPARTMENTS")}
-                            className={`pb-3 px-1 text-sm font-medium transition-all ${activeTab === "DEPARTMENTS" ? "text-indigo-600 border-b-2 border-indigo-600" : "text-slate-500 hover:text-slate-800"}`}
+                            className={`pb-3 px-1 text-sm font-medium transition-all ${activeTab === "DEPARTMENTS" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-foreground"}`}
                         >
                             Departments ({departments.length})
                         </button>
                         <button
                             onClick={() => setActiveTab("HOMECELLS")}
-                            className={`pb-3 px-1 text-sm font-medium transition-all ${activeTab === "HOMECELLS" ? "text-indigo-600 border-b-2 border-indigo-600" : "text-slate-500 hover:text-slate-800"}`}
+                            className={`pb-3 px-1 text-sm font-medium transition-all ${activeTab === "HOMECELLS" ? "text-primary border-b-2 border-primary" : "text-slate-500 hover:text-foreground"}`}
                         >
                             Homecells ({homeCells.length})
                         </button>
@@ -154,7 +154,7 @@ export default function UnitsPage() {
                                         value={newName}
                                         onChange={(e) => setNewName(e.target.value)}
                                         placeholder={activeTab === "DEPARTMENTS" ? "e.g. Media Team" : "e.g. Downtown Cell"}
-                                        className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                                        className="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                     />
                                 </div>
                             </div>
@@ -164,7 +164,7 @@ export default function UnitsPage() {
                                     value={newDesc}
                                     onChange={(e) => setNewDesc(e.target.value)}
                                     placeholder={activeTab === "DEPARTMENTS" ? "e.g. Handles all projection..." : "e.g. 123 Main St"}
-                                    className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                                    className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                                 />
                             </div>
                             {activeTab === "DEPARTMENTS" && (
@@ -174,7 +174,7 @@ export default function UnitsPage() {
                                         value={newWhatsappLink}
                                         onChange={(e) => setNewWhatsappLink(e.target.value)}
                                         placeholder="https://chat.whatsapp.com/..."
-                                        className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-green-500 transition-all"
+                                        className="w-full px-4 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-green-500 transition-all"
                                     />
                                 </div>
                             )}
@@ -198,17 +198,17 @@ export default function UnitsPage() {
                                     <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-50 rounded-bl-[100px] -mr-8 -mt-8 transition-transform group-hover:scale-110" />
 
                                     <div className="relative z-10 flex justify-between items-start mb-4">
-                                        <div className="p-3 bg-indigo-50 rounded-xl text-indigo-600">
+                                        <div className="p-3 bg-indigo-50 rounded-xl text-primary">
                                             <Briefcase className="w-6 h-6" />
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-2xl font-bold text-slate-900">{dept._count.members}</span>
+                                            <span className="text-2xl font-bold text-foreground">{dept._count.members}</span>
                                             <p className="text-[10px] text-slate-500 font-bold uppercase">Members</p>
                                         </div>
                                     </div>
 
                                     <div className="relative z-10 mb-4 h-12">
-                                        <h3 className="text-lg font-bold text-slate-900 leading-tight line-clamp-1">{dept.name}</h3>
+                                        <h3 className="text-lg font-bold text-foreground leading-tight line-clamp-1">{dept.name}</h3>
                                         <p className="text-xs text-slate-500 line-clamp-2 mt-1">{dept.description || "No description provided."}</p>
                                     </div>
 
@@ -230,12 +230,12 @@ export default function UnitsPage() {
                                                         generateDeptQR(dept.id, dept.name);
                                                     }
                                                 }}
-                                                className={`p-2 rounded-lg transition-colors ${dept.qrCode ? 'bg-indigo-50 text-indigo-600 hover:bg-indigo-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
+                                                className={`p-2 rounded-lg transition-colors ${dept.qrCode ? 'bg-indigo-50 text-primary hover:bg-indigo-100' : 'bg-slate-50 text-slate-400 hover:bg-slate-100 hover:text-slate-600'}`}
                                                 title={dept.qrCode ? 'View QR Code' : 'Generate QR Code'}
                                             >
                                                 <QrCode className="w-4 h-4" />
                                             </button>
-                                            <button className="text-xs font-bold text-indigo-600 flex items-center gap-1 hover:underline">Manage <ArrowRight className="w-3 h-3" /></button>
+                                            <button className="text-xs font-bold text-primary flex items-center gap-1 hover:underline">Manage <ArrowRight className="w-3 h-3" /></button>
                                         </div>
                                     </div>
                                 </div>
@@ -250,13 +250,13 @@ export default function UnitsPage() {
                                             <Home className="w-6 h-6" />
                                         </div>
                                         <div className="text-right">
-                                            <span className="text-2xl font-bold text-slate-900">{cell._count.members}</span>
+                                            <span className="text-2xl font-bold text-foreground">{cell._count.members}</span>
                                             <p className="text-[10px] text-slate-500 font-bold uppercase">Members</p>
                                         </div>
                                     </div>
 
                                     <div className="relative z-10 mb-4 h-12">
-                                        <h3 className="text-lg font-bold text-slate-900 leading-tight line-clamp-1">{cell.name}</h3>
+                                        <h3 className="text-lg font-bold text-foreground leading-tight line-clamp-1">{cell.name}</h3>
                                         <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
                                             <MapPin className="w-3 h-3" />
                                             {cell.address || "No location set"}
@@ -292,7 +292,7 @@ export default function UnitsPage() {
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8 animate-in zoom-in-95 duration-200 space-y-6" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between">
                             <div>
-                                <h3 className="text-lg font-bold text-slate-900">{qrModal.name}</h3>
+                                <h3 className="text-lg font-bold text-foreground">{qrModal.name}</h3>
                                 <p className="text-xs text-slate-500">Department QR Code for Check-in</p>
                             </div>
                             <button onClick={() => setQrModal(null)} className="p-2 hover:bg-slate-100 rounded-lg transition-colors">
@@ -325,7 +325,7 @@ export default function UnitsPage() {
                                 </button>
                                 <button
                                     onClick={() => window.print()}
-                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-colors"
+                                    className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl text-sm font-bold transition-colors"
                                 >
                                     Print QR
                                 </button>

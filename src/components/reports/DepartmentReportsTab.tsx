@@ -97,7 +97,7 @@ export default function DepartmentReportsTab() {
             ) : reports.length === 0 ? (
                 <div className="text-center p-12 bg-slate-50 rounded-xl border border-slate-100 border-dashed">
                     <FileText className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-                    <h3 className="text-slate-900 font-medium">No reports yet</h3>
+                    <h3 className="text-foreground font-medium">No reports yet</h3>
                     <p className="text-slate-500 text-sm">Submit your first weekly department report above.</p>
                 </div>
             ) : (
@@ -106,7 +106,7 @@ export default function DepartmentReportsTab() {
                         <div key={report.id} className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow cursor-default">
                             <div className="flex justify-between items-start mb-2">
                                 <div>
-                                    <h4 className="font-semibold text-slate-900">{report.title}</h4>
+                                    <h4 className="font-semibold text-foreground">{report.title}</h4>
                                     <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
                                         <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {format(new Date(report.date), "MMM d, yyyy")}</span>
                                         <span className="flex items-center gap-1"><User className="w-3 h-3" /> {report.authorId || "Unknown"}</span>
@@ -178,7 +178,7 @@ export default function DepartmentReportsTab() {
                                 <button
                                     type="submit"
                                     disabled={isPending}
-                                    className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50 flex items-center gap-2"
+                                    className="px-4 py-2 text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 rounded-lg disabled:opacity-50 flex items-center gap-2"
                                 >
                                     {isPending && <Loader2 className="w-4 h-4 animate-spin" />}
                                     Submit Report

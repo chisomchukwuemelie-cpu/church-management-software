@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { registerTenant } from '@/app/actions/tenants';
-import { Church, ArrowRight, Loader2, Sparkles, Building2, User, Mail, Lock } from 'lucide-react';
+import { Church, ArrowRight, Loader2, Sparkles, Building2, User, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import Link from 'next/link';
 
 export default function RegisterChurchPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
     const router = useRouter();
 
     async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -31,14 +32,14 @@ export default function RegisterChurchPage() {
         <div className="min-h-screen bg-[#020617] text-white relative overflow-hidden flex items-center justify-center p-4">
             {/* Animated Background Gradients */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-                <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-indigo-600/20 rounded-full blur-[120px] animate-pulse" />
-                <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/20 rounded-full blur-[120px] animate-pulse delay-700" />
+                <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-primary/20 rounded-full blur-[120px] animate-pulse text-primary-foreground" />
+                <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[60%] bg-purple-600/20 rounded-full blur-[120px] animate-pulse delay-700 text-white" />
             </div>
 
             <div className="relative z-10 w-full max-w-2xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
                 {/* Branding / Info Side */}
                 <div className="hidden lg:block space-y-8 pr-8">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-indigo-400 text-sm font-medium">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-primary text-sm font-medium">
                         <Sparkles size={16} />
                         Join 500+ Churches
                     </div>
@@ -56,7 +57,7 @@ export default function RegisterChurchPage() {
                             'Tiered Subscription Plans'
                         ].map((feature) => (
                             <li key={feature} className="flex items-center gap-3 text-slate-300">
-                                <div className="h-2 w-2 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
+                                <div className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_rgba(99,102,241,0.5)] text-primary-foreground" />
                                 {feature}
                             </li>
                         ))}
@@ -65,7 +66,7 @@ export default function RegisterChurchPage() {
 
                 {/* Form Side */}
                 <div className="bg-white/5 backdrop-blur-2xl border border-white/10 p-8 rounded-[2rem] shadow-2xl relative">
-                    <div className="absolute -top-6 -right-6 p-4 bg-indigo-600 rounded-2xl shadow-xl shadow-indigo-600/20 animate-bounce group cursor-default">
+                    <div className="absolute -top-6 -right-6 p-4 bg-primary rounded-2xl shadow-xl shadow-indigo-600/20 animate-bounce group cursor-default text-primary-foreground">
                         <Church className="h-8 w-8 text-white transition-transform group-hover:scale-110" />
                     </div>
 
@@ -82,7 +83,7 @@ export default function RegisterChurchPage() {
                                     name="name"
                                     type="text"
                                     required
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all font-medium"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
                                     placeholder="Organization Name"
                                 />
                             </div>
@@ -93,7 +94,7 @@ export default function RegisterChurchPage() {
                                         name="subdomain"
                                         type="text"
                                         required
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all font-medium"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
                                         placeholder="Subdomain"
                                     />
                                 </div>
@@ -112,7 +113,7 @@ export default function RegisterChurchPage() {
                                     name="adminName"
                                     type="text"
                                     required
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all font-medium"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
                                     placeholder="Admin Full Name"
                                 />
                             </div>
@@ -123,7 +124,7 @@ export default function RegisterChurchPage() {
                                     name="email"
                                     type="email"
                                     required
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all font-medium"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
                                     placeholder="Admin Email Address"
                                 />
                             </div>
@@ -132,16 +133,23 @@ export default function RegisterChurchPage() {
                                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 h-5 w-5" />
                                 <input
                                     name="password"
-                                    type="password"
+                                    type={showPassword ? 'text' : 'password'}
                                     required
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-all font-medium"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-12 py-3 text-white placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all font-medium"
                                     placeholder="Strong Password"
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                </button>
                             </div>
                         </div>
 
                         {error && (
-                            <div className="p-4 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-xl text-sm text-center font-bold animate-pulse">
+                            <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-sm text-center font-bold animate-pulse text-white">
                                 {error}
                             </div>
                         )}
@@ -157,7 +165,7 @@ export default function RegisterChurchPage() {
 
                     <p className="text-center text-slate-400 text-sm mt-8 border-t border-white/5 pt-6">
                         Already part of the movement?{' '}
-                        <Link href="/login" className="text-white hover:text-indigo-400 font-bold transition-colors">
+                        <Link href="/login" className="text-white hover:text-primary/80 font-bold transition-colors">
                             Log in here
                         </Link>
                     </p>

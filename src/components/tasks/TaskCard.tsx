@@ -50,7 +50,7 @@ export default function TaskCard({ task }: TaskCardProps) {
                 </div>
             </div>
 
-            <h4 className={cn("font-semibold text-slate-800 mb-1", task.status === "COMPLETED" && "line-through text-slate-500")}>
+            <h4 className={cn("font-semibold text-foreground mb-1", task.status === "COMPLETED" && "line-through text-slate-500")}>
                 {task.title}
             </h4>
 

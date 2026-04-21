@@ -39,19 +39,19 @@ export default function TaskBoard() {
                 <div className="flex items-center gap-2 bg-white p-1 rounded-lg border border-slate-200">
                     <button
                         onClick={() => setFilterType("ALL")}
-                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "ALL" ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-700"}`}
+                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "ALL" ? "bg-slate-100 text-foreground" : "text-slate-500 hover:text-slate-700"}`}
                     >
                         All
                     </button>
                     <button
                         onClick={() => setFilterType("DAILY")}
-                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "DAILY" ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-700"}`}
+                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "DAILY" ? "bg-slate-100 text-foreground" : "text-slate-500 hover:text-slate-700"}`}
                     >
                         Daily
                     </button>
                     <button
                         onClick={() => setFilterType("WEEKLY")}
-                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "WEEKLY" ? "bg-slate-100 text-slate-900" : "text-slate-500 hover:text-slate-700"}`}
+                        className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${filterType === "WEEKLY" ? "bg-slate-100 text-foreground" : "text-slate-500 hover:text-slate-700"}`}
                     >
                         Weekly
                     </button>
@@ -59,7 +59,7 @@ export default function TaskBoard() {
 
                 <button
                     onClick={() => setIsCreateOpen(true)}
-                    className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-500/20"
+                    className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-lg shadow-indigo-500/20"
                 >
                     <Plus className="w-4 h-4" />
                     New Task
@@ -75,7 +75,7 @@ export default function TaskBoard() {
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-amber-500" />
+                                <span className="w-2 h-2 rounded-full bg-amber-500 text-white" />
                                 To Do
                                 <span className="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full">{pendingTasks.length}</span>
                             </h3>
@@ -97,7 +97,7 @@ export default function TaskBoard() {
                     <div className="space-y-4">
                         <div className="flex items-center justify-between">
                             <h3 className="font-semibold text-slate-700 flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                                <span className="w-2 h-2 rounded-full bg-emerald-500 text-white" />
                                 Completed
                                 <span className="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full">{completedTasks.length}</span>
                             </h3>

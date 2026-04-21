@@ -1,152 +1,159 @@
-
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Check, Loader2, Sparkles, CreditCard, Globe, Zap } from "lucide-react";
-import { toast } from "sonner";
-import { createCheckoutSession } from "@/app/actions/subscription";
-import { PaymentGateway } from "@/lib/payments/factory";
+import { initiateUpgrade } from "@/app/actions/billing";
 
 interface Plan {
     id: string;
     name: string;
-    price: number;
-    interval: string;
+    slug: string;
+    price: any;
+    billingCycle: string;
+    smsUnits: number;
+    memberLimit: number;
     features: string | null;
+    isFeatured: boolean;
 }
 
 interface PricingTableProps {
     plans: Plan[];
-    currentPlanId?: string;
-    userEmail: string;
+    currentPlanSlug?: string;
 }
 
-export function PricingTable({ plans, currentPlanId, userEmail }: PricingTableProps) {
+export function PricingTable({ plans, currentPlanSlug }: PricingTableProps) {
     const [loading, setLoading] = useState<string | null>(null);
-    const [selectedGateway, setSelectedGateway] = useState<PaymentGateway>("PAYSTACK");
+    const [error, setError] = useState<string | null>(null);
 
-    const handleUpgrade = async (plan: Plan) => {
-        setLoading(plan.id);
+    const handleUpgrade = async (slug: string) => {
+        if (slug === "TRIAL") return;
+        setLoading(slug);
+        setError(null);
 
         try {
-            const result = await createCheckoutSession(plan.id, selectedGateway);
-
-            if ('error' in result && result.error) {
-                toast.error(result.error);
-                setLoading(null);
-                return;
+            const result = await initiateUpgrade(slug);
+            if ("url" in result && result.url) {
+                window.location.href = result.url;
+                return; // navigating away
             }
-
-            if (result.data?.url) {
-                window.location.href = result.data.url;
-            } else {
-                toast.error("Failed to start payment");
+            if ("error" in result) {
+                setError(result.error ?? "Something went wrong");
             }
-
-        } catch (error) {
-            toast.error("Something went wrong");
+        } catch {
+            setError("Failed to start payment");
         } finally {
-            if (!window.location.href?.includes("paystack") &&
-                !window.location.href?.includes("stripe") &&
-                !window.location.href?.includes("flutterwave")) {
-                setLoading(null);
-            }
+            setLoading(null);
         }
     };
 
     return (
-        <div className="space-y-12">
-            {/* Global Gateway Selector */}
-            <div className="flex flex-col items-center gap-4">
-                <p className="text-sm font-bold text-slate-500 uppercase tracking-widest">Select Payment Method</p>
-                <div className="flex p-1 bg-slate-100 rounded-2xl border border-slate-200 shadow-sm">
-                    {[
-                        { id: "PAYSTACK", name: "Paystack", icon: Zap, color: "text-emerald-500" },
-                        { id: "STRIPE", name: "Stripe", icon: Globe, color: "text-indigo-500" },
-                        { id: "FLUTTERWAVE", name: "Flutterwave", icon: CreditCard, color: "text-orange-500" }
-                    ].map((g) => (
-                        <button
-                            key={g.id}
-                            onClick={() => setSelectedGateway(g.id as PaymentGateway)}
-                            className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm transition-all ${selectedGateway === g.id
-                                ? "bg-white text-slate-900 shadow-md ring-1 ring-slate-200"
-                                : "text-slate-500 hover:text-slate-700"
-                                }`}
-                        >
-                            <g.icon className={`h-4 w-4 ${selectedGateway === g.id ? g.color : "text-slate-400"}`} />
-                            {g.name}
-                        </button>
-                    ))}
-                </div>
-            </div>
+        <div style={{ display: "grid", gap: "1.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+            {plans.map((plan) => {
+                const isCurrent = currentPlanSlug === plan.slug;
+                const features: string[] = plan.features ? JSON.parse(plan.features) : [];
+                const priceNum = Number(plan.price);
+                const isFree = priceNum === 0;
+                const isAnnual = plan.billingCycle === "ANNUAL";
 
-            <div className="grid gap-8 lg:grid-cols-3">
-                {plans.map((plan) => {
-                    const isCurrent = currentPlanId === plan.id;
-                    const features = plan.features ? JSON.parse(plan.features as string) : [];
-                    const isPremium = plan.name === 'PREMIUM';
-
-                    return (
-                        <div
-                            key={plan.id}
-                            className={`group relative flex flex-col p-8 rounded-[2.5rem] transition-all duration-500 hover:scale-[1.02] border ${isPremium
-                                ? 'bg-[#0f172a] text-white border-indigo-500/50 shadow-2xl shadow-indigo-500/20'
-                                : 'bg-white text-slate-900 border-slate-200 hover:border-indigo-200 hover:shadow-xl'
-                                }`}
-                        >
-                            {isPremium && (
-                                <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full text-[10px] font-bold tracking-widest uppercase flex items-center gap-2 shadow-lg">
-                                    <Sparkles size={12} /> Most Popular
-                                </div>
-                            )}
-
-                            <div className="mb-8">
-                                <h3 className={`text-sm font-bold tracking-widest uppercase mb-4 ${isPremium ? 'text-indigo-400' : 'text-slate-500'}`}>
-                                    {plan.name}
-                                </h3>
-                                <div className="flex items-baseline gap-1">
-                                    <span className="text-5xl font-extrabold tracking-tight">${plan.price}</span>
-                                    <span className={`text-sm font-medium ${isPremium ? 'text-slate-400' : 'text-slate-500'}`}>/{plan.interval.toLowerCase()}</span>
-                                </div>
+                return (
+                    <div
+                        key={plan.id}
+                        style={{
+                            background: plan.isFeatured
+                                ? "linear-gradient(160deg, rgba(124,58,237,0.18) 0%, rgba(109,40,217,0.08) 100%)"
+                                : "rgba(255,255,255,0.025)",
+                            border: `1px solid ${isCurrent ? "rgba(52,211,153,0.4)" : plan.isFeatured ? "rgba(167,139,250,0.35)" : "rgba(255,255,255,0.08)"}`,
+                            borderRadius: "20px",
+                            padding: "1.75rem",
+                            position: "relative",
+                            transform: plan.isFeatured ? "translateY(-8px)" : "none",
+                            boxShadow: plan.isFeatured ? "0 20px 60px rgba(124,58,237,0.2)" : "0 2px 16px rgba(0,0,0,0.15)",
+                        }}
+                    >
+                        {plan.isFeatured && !isCurrent && (
+                            <div style={{
+                                position: "absolute", top: "-12px", left: "50%", transform: "translateX(-50%)",
+                                background: "linear-gradient(135deg, #7c3aed, #a78bfa)",
+                                borderRadius: "999px", padding: "0.25rem 1rem",
+                                fontSize: "0.7rem", fontWeight: 700, color: "#fff", letterSpacing: "0.06em",
+                                whiteSpace: "nowrap", boxShadow: "0 4px 16px rgba(124,58,237,0.4)"
+                            }}>
+                                ⭐ BEST VALUE
                             </div>
+                        )}
+                        {isCurrent && (
+                            <div style={{
+                                position: "absolute", top: "1rem", right: "1rem",
+                                background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.3)",
+                                borderRadius: "999px", padding: "0.2rem 0.7rem",
+                                fontSize: "0.7rem", fontWeight: 600, color: "#34d399"
+                            }}>
+                                ✓ Current
+                            </div>
+                        )}
 
-                            <div className={`h-px w-full mb-8 ${isPremium ? 'bg-white/10' : 'bg-slate-100'}`} />
+                        <p style={{ color: "rgba(255,255,255,0.35)", fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.1em", marginBottom: "0.4rem" }}>
+                            {plan.billingCycle === "TRIAL" ? "30-Day Free Trial" : `${plan.billingCycle.charAt(0)}${plan.billingCycle.slice(1).toLowerCase()} Plan`}
+                        </p>
+                        <h3 style={{ color: "#fff", fontSize: "1.35rem", fontWeight: 700, marginBottom: "0.4rem" }}>{plan.name}</h3>
 
-                            <ul className="space-y-4 mb-10 flex-1">
-                                {features.map((feature: string, i: number) => (
-                                    <li key={i} className="flex items-start gap-3">
-                                        <div className={`mt-1 h-5 w-5 rounded-full flex items-center justify-center shrink-0 ${isPremium ? 'bg-indigo-500/20 text-indigo-400' : 'bg-indigo-50 text-indigo-600'}`}>
-                                            <Check className="h-3 w-3" />
-                                        </div>
-                                        <span className={`text-sm font-medium ${isPremium ? 'text-slate-300' : 'text-slate-600'}`}>{feature}</span>
-                                    </li>
-                                ))}
-                            </ul>
-
-                            <Button
-                                className={`w-full py-8 rounded-2xl font-bold transition-all text-base ${isCurrent
-                                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20 hover:bg-emerald-500/20'
-                                    : (isPremium
-                                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg shadow-indigo-600/30 hover:shadow-indigo-600/50 hover:scale-[1.01]'
-                                        : 'bg-slate-100 text-slate-900 hover:bg-slate-200 border-transparent')
-                                    }`}
-                                variant={isCurrent ? "outline" : "default"}
-                                disabled={isCurrent || loading !== null}
-                                onClick={() => handleUpgrade(plan)}
-                            >
-                                {loading === plan.id ? (
-                                    <Loader2 className="h-5 w-5 animate-spin" />
-                                ) : isCurrent ? (
-                                    "Active Plan"
-                                ) : (
-                                    `Upgrade to ${plan.name}`
-                                )}
-                            </Button>
+                        <div style={{ marginBottom: "1rem" }}>
+                            <span style={{ color: "#fff", fontSize: "2.2rem", fontWeight: 800 }}>
+                                {isFree ? "Free" : `₦${(priceNum / 1000).toFixed(0)}k`}
+                            </span>
+                            {!isFree && (
+                                <span style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.875rem" }}>
+                                    /{isAnnual ? "year" : "month"}
+                                </span>
+                            )}
+                            {isAnnual && (
+                                <p style={{ color: "#a78bfa", fontSize: "0.75rem", fontWeight: 600, marginTop: "0.2rem" }}>
+                                    ≈ ₦12.5k/month · Save 2 months
+                                </p>
+                            )}
                         </div>
-                    );
-                })}
-            </div>
+
+                        <ul style={{ listStyle: "none", padding: 0, margin: "0 0 1.5rem", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                            {features.map((feat, i) => (
+                                <li key={i} style={{ display: "flex", gap: "0.6rem", color: "rgba(255,255,255,0.65)", fontSize: "0.82rem", lineHeight: 1.4 }}>
+                                    <span style={{ color: "#34d399", flexShrink: 0 }}>✓</span> {feat}
+                                </li>
+                            ))}
+                        </ul>
+
+                        <button
+                            onClick={() => !isCurrent && handleUpgrade(plan.slug)}
+                            disabled={isCurrent || loading !== null || plan.slug === "TRIAL"}
+                            style={{
+                                width: "100%", padding: "0.8rem", borderRadius: "12px", border: "none",
+                                cursor: isCurrent || plan.slug === "TRIAL" ? "default" : "pointer",
+                                fontWeight: 700, fontSize: "0.9rem", transition: "opacity 0.2s",
+                                opacity: loading && loading !== plan.slug ? 0.5 : 1,
+                                background: isCurrent
+                                    ? "rgba(52,211,153,0.1)"
+                                    : plan.isFeatured
+                                        ? "linear-gradient(135deg, #7c3aed, #6d28d9)"
+                                        : "rgba(255,255,255,0.08)",
+                                color: isCurrent ? "#34d399" : "#fff",
+                                boxShadow: plan.isFeatured && !isCurrent ? "0 4px 20px rgba(124,58,237,0.35)" : "none",
+                            }}
+                        >
+                            {loading === plan.slug
+                                ? "Opening Paystack..."
+                                : isCurrent
+                                    ? "✓ Current Plan"
+                                    : plan.slug === "TRIAL"
+                                        ? "Trial Only"
+                                        : `Choose ${plan.name}`}
+                        </button>
+
+                        {error && (
+                            <p style={{ color: "#f87171", fontSize: "0.78rem", marginTop: "0.5rem", textAlign: "center" }}>
+                                {error}
+                            </p>
+                        )}
+                    </div>
+                );
+            })}
         </div>
     );
 }

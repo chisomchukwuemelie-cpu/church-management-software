@@ -28,7 +28,7 @@ export default function FundPieChart() {
 
     return (
         <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm h-full flex flex-col">
-            <h3 className="text-lg font-bold text-slate-900 mb-2">Income Sources</h3>
+            <h3 className="text-lg font-bold text-foreground mb-2">Income Sources</h3>
             <p className="text-xs text-slate-500 mb-6">Breakdown by Fund Type (This Month)</p>
 
             <div className="flex-1 min-h-[250px] w-full">

@@ -1,18 +1,17 @@
-
 'use client';
 
 import { useState, Suspense } from 'react';
-import { Church, Loader2, ArrowRight, ShieldCheck, Mail, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { Loader2, ArrowRight, Mail, Lock, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
+import Image from 'next/image';
 
-function LinkWithSuspense() {
+function SuccessMessage() {
     const searchParams = useSearchParams();
     const message = searchParams.get('message');
-
     return message ? (
-        <div className="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-sm font-medium">
+        <div className="mb-5 p-3.5 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-sm font-medium text-emerald-400">
             {message}
         </div>
     ) : null;
@@ -34,21 +33,15 @@ export default function LoginPage() {
         const password = formData.get('password') as string;
 
         try {
-            const result = await signIn('credentials', {
-                email,
-                password,
-                redirect: false,
-            });
-
+            const result = await signIn('credentials', { email, password, redirect: false });
             if (result?.error) {
-                setError("Invalid email or password");
+                setError("Invalid email or password. Please try again.");
                 setLoading(false);
             } else {
-                // Redirect will be handled by middleware or manually here
                 router.refresh();
-                router.push('/');
+                router.push('/admin');
             }
-        } catch (err) {
+        } catch {
             setError("Something went wrong. Please try again.");
             setLoading(false);
         }
@@ -56,72 +49,82 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-[#020617] text-white relative overflow-hidden p-4">
-            {/* Background Effects */}
-            <div className="absolute top-0 left-0 w-full h-full overflow-hidden z-0 pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-violet-600/10 rounded-full blur-[120px]" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-indigo-600/10 rounded-full blur-[120px]" />
+            {/* Ambient glow */}
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-blue-600/8 rounded-full blur-[130px]" />
+                <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] bg-indigo-600/10 rounded-full blur-[120px]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-md">
-                <div className="text-center mb-10">
-                    <Link href="/" className="inline-flex items-center justify-center p-4 bg-white/5 rounded-2xl mb-6 shadow-2xl backdrop-blur-md border border-white/10 group hover:scale-105 transition-transform duration-300">
-                        <Church size={40} className="text-indigo-400 group-hover:text-white transition-colors" />
+            <div className="relative z-10 w-full max-w-[420px]">
+                {/* Branding */}
+                <div className="flex flex-col items-center mb-8">
+                    <Link href="/" className="flex items-center gap-3 mb-6 group">
+                        <div className="w-10 h-10 rounded-xl overflow-hidden relative bg-white shadow-lg shadow-blue-500/10 group-hover:scale-105 transition-transform">
+                            <Image src="/logo.png" alt="Rhema Suite" fill className="object-cover" priority />
+                        </div>
+                        <span className="text-xl font-bold text-white tracking-tight">Rhema Suite</span>
                     </Link>
-                    <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">Rhema Suite</h1>
-                    <p className="text-lg text-slate-400">Sign in to manage your ministry</p>
+                    <h1 className="text-2xl font-bold text-white tracking-tight">Welcome back</h1>
+                    <p className="text-slate-500 text-sm mt-1">Sign in to your church dashboard</p>
                 </div>
 
-                <div className="bg-white p-8 rounded-3xl shadow-xl w-full">
+                {/* Glassmorphism card */}
+                <div className="bg-white/[0.04] backdrop-blur-2xl border border-white/[0.08] rounded-2xl p-8 shadow-2xl shadow-black/60">
+                    <Suspense fallback={null}>
+                        <SuccessMessage />
+                    </Suspense>
+
                     {error && (
-                        <div className="mb-6 p-4 rounded-xl bg-red-50 text-red-600 flex items-start gap-3 text-sm font-medium">
-                            <AlertCircle className="w-5 h-5 shrink-0" />
+                        <div className="mb-5 p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-sm text-red-400 flex items-start gap-3">
+                            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                             <p>{error}</p>
                         </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-slate-700">Email Address</label>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Email</label>
                             <div className="relative">
-                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
                                 <input
                                     type="email"
                                     name="email"
                                     required
-                                    className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition-all placeholder:text-slate-400"
-                                    placeholder="admin@example.com"
+                                    autoComplete="email"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-slate-700 text-white text-sm"
+                                    placeholder="admin@yourchurch.org"
                                 />
                             </div>
                         </div>
 
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-slate-700">Password</label>
+                        <div className="space-y-1.5">
+                            <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">Password</label>
                             <div className="relative">
-                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-600" />
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     name="password"
                                     required
-                                    className="w-full pl-11 pr-12 py-3 rounded-xl border border-slate-200 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition-all placeholder:text-slate-400"
-                                    placeholder="••••••••"
+                                    autoComplete="current-password"
+                                    className="w-full pl-10 pr-12 py-2.5 rounded-xl bg-white/[0.05] border border-white/[0.08] focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all placeholder:text-slate-700 text-white text-sm"
+                                    placeholder="••••••••••"
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-600 transition-colors"
+                                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-300 transition-colors"
                                 >
-                                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between pt-2">
+                        <div className="flex items-center justify-between pt-1">
                             <label className="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600" />
-                                <span className="text-sm font-medium text-slate-600">Remember me</span>
+                                <input type="checkbox" className="w-4 h-4 rounded accent-primary bg-white/5 border-slate-700" />
+                                <span className="text-sm text-slate-500 select-none">Remember me</span>
                             </label>
-
-                            <Link href="/forgot-password" className="text-sm font-bold text-indigo-600 hover:text-indigo-700">
+                            <Link href="/forgot-password" className="text-xs text-slate-500 hover:text-primary transition-colors">
                                 Forgot password?
                             </Link>
                         </div>
@@ -129,30 +132,27 @@ export default function LoginPage() {
                         <button
                             type="submit"
                             disabled={loading}
-                            className={`w-full py-3.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${loading ? 'opacity-70 cursor-not-allowed' : 'shadow-lg hover:shadow-indigo-600/25'}`}
+                            className="w-full py-3 px-4 bg-primary hover:bg-primary/90 text-white rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-primary/20 disabled:opacity-60 disabled:cursor-not-allowed mt-1"
                         >
-                            {loading ? (
-                                <Loader2 className="w-5 h-5 animate-spin" />
-                            ) : (
-                                <>
-                                    Sign In <ArrowRight className="w-5 h-5" />
-                                </>
-                            )}
+                            {loading
+                                ? <Loader2 className="w-4 h-4 animate-spin" />
+                                : <><span>Sign In</span><ArrowRight className="w-4 h-4" /></>
+                            }
                         </button>
                     </form>
 
-                    <div className="mt-8 pt-6 border-t border-slate-100 text-center">
-                        <p className="text-slate-500">
-                            <span className="text-slate-400 text-sm font-medium">New to Rhema Suite? </span>
-                            <Link href="/register-church" className="text-sm font-bold text-indigo-600 hover:text-indigo-700">
+                    <div className="mt-6 pt-5 border-t border-white/[0.06] text-center">
+                        <p className="text-sm text-slate-600">
+                            New here?{' '}
+                            <Link href="/register-church" className="text-primary font-semibold hover:text-primary/80 transition-colors">
                                 Register your church
                             </Link>
                         </p>
                     </div>
                 </div>
 
-                <p className="mt-8 text-center text-slate-400 text-sm font-medium">
-                    &copy; {new Date().getFullYear()} Rhema Suite. All rights reserved.
+                <p className="mt-6 text-center text-slate-700 text-xs">
+                    © {new Date().getFullYear()} Rhema Suite. All rights reserved.
                 </p>
             </div>
         </div>

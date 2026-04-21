@@ -13,6 +13,7 @@ export default function SelfCheckInPage() {
     const [memberId, setMemberId] = useState<string | null>(null);
     const [memberName, setMemberName] = useState("");
     const [memberCode, setMemberCode] = useState("");
+    const [loadingProfile, setLoadingProfile] = useState(true);
     const [checking, setChecking] = useState(false);
     const [checkedIn, setCheckedIn] = useState(false);
     const [checkedInTo, setCheckedInTo] = useState("");
@@ -32,6 +33,7 @@ export default function SelfCheckInPage() {
                     }
                 }
             } catch { /* will show fallback */ }
+            finally { setLoadingProfile(false); }
         }
         fetchMember();
     }, []);
@@ -61,7 +63,7 @@ export default function SelfCheckInPage() {
             {/* Header */}
             <div className="p-6 border-b border-white/5 bg-slate-900/40">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-indigo-600 rounded-2xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-primary rounded-2xl flex items-center justify-center text-primary-foreground">
                         <Scan className="w-5 h-5 text-white" />
                     </div>
                     <div>
@@ -78,7 +80,7 @@ export default function SelfCheckInPage() {
                 {checkedIn ? (
                     /* Success State */
                     <div className="text-center space-y-6 animate-in fade-in zoom-in duration-500">
-                        <div className="w-24 h-24 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto">
+                        <div className="w-24 h-24 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto text-white">
                             <CheckCircle2 className="w-12 h-12 text-emerald-500" />
                         </div>
                         <div>
@@ -86,7 +88,7 @@ export default function SelfCheckInPage() {
                             <p className="text-slate-400 font-medium">
                                 Welcome, <span className="text-white font-bold">{memberName}</span>
                             </p>
-                            <p className="text-xs text-indigo-400 font-bold uppercase tracking-widest mt-2">
+                            <p className="text-xs text-primary font-bold uppercase tracking-widest mt-2">
                                 {checkedInTo}
                             </p>
                         </div>
@@ -132,10 +134,16 @@ export default function SelfCheckInPage() {
                                     <p className="text-sm font-bold text-white">{memberName}</p>
                                     <p className="text-[10px] text-slate-500 font-mono">{memberCode}</p>
                                 </div>
-                            ) : (
+                            ) : loadingProfile ? (
                                 <div className="p-12 bg-slate-900/60 rounded-[2.5rem] border border-white/10 flex flex-col items-center gap-4">
-                                    <Loader2 className="w-8 h-8 animate-spin text-indigo-500" />
+                                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
                                     <p className="text-sm text-slate-400">Loading your membership card...</p>
+                                </div>
+                            ) : (
+                                <div className="p-8 bg-slate-900/60 rounded-[2.5rem] border border-red-500/20 flex flex-col items-center gap-4 text-center">
+                                    <Shield className="w-10 h-10 text-red-500/50" />
+                                    <h3 className="text-white font-bold text-lg">Profile Not Found</h3>
+                                    <p className="text-sm text-slate-400">Your account isn't linked to a valid member profile. Please contact an admin.</p>
                                 </div>
                             )}
                         </div>

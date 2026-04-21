@@ -75,26 +75,75 @@ export default function BiblePage() {
     const fetchChapter = useCallback(async (b = book, c = chapter) => {
         setLoading(true);
         try {
-            // Standard format: John+3
-            const cleanRef = b.trim().replace(/ /g, "+") + "+" + c;
-            const url = `https://bible-api.com/${cleanRef}?translation=kjv`;
-            const res = await fetch(url);
+            // Helper for fetch with timeout to prevent hanging on body download
+            const fetchJsonWithTimeout = async (url: string, timeout = 5000) => {
+                const controller = new AbortController();
+                const id = setTimeout(() => controller.abort(), timeout);
+                try {
+                    const response = await fetch(url, { signal: controller.signal });
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const data = await response.json();
+                    clearTimeout(id);
+                    return data;
+                } catch (err) {
+                    clearTimeout(id);
+                    throw err;
+                }
+            };
 
-            if (!res.ok) {
-                // Fallback to default translation
-                const fallbackRes = await fetch(`https://bible-api.com/${cleanRef}`);
-                if (!fallbackRes.ok) throw new Error(`API response status: ${fallbackRes.status}`);
-                const data = await fallbackRes.json();
-                handleData(data, b, c);
-            } else {
-                const data = await res.json();
-                handleData(data, b, c);
+            // 1. Try primary API (bolls.life)
+            const bookId = BOOKS.indexOf(b) + 1;
+            if (bookId > 0) {
+                try {
+                    const bollsUrl = `https://bolls.life/get-chapter/KJV/${bookId}/${c}/`;
+                    const data = await fetchJsonWithTimeout(bollsUrl, 4000);
+
+                    if (Array.isArray(data) && data.length > 0) {
+                        setVerses(data.map((v: any) => ({
+                            verse: v.verse || 0,
+                            text: (v.text || "").replace(/<S>.*?<\/S>/g, "").replace(/<\/?[^>]+(>|$)/g, "").trim()
+                        })));
+                        setChapterTitle(`${b} ${c}`);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("Primary Bible API (bolls.life) failed, trying fallback...", err);
+                }
             }
+
+            // 2. Try fallback API (bible-api.com)
+            try {
+                const cleanRef = encodeURIComponent(`${b} ${c}`);
+                const url = `https://bible-api.com/${cleanRef}?translation=kjv`;
+                const data = await fetchJsonWithTimeout(url, 4000);
+
+                handleData(data, b, c);
+                return;
+            } catch (err) {
+                console.warn("Fallback Bible API failed...", err);
+            }
+
+            // 3. Try fallback API without translation param (as last resort)
+            try {
+                const cleanRef = b.trim().replace(/ /g, "+") + "+" + c;
+                const url = `https://bible-api.com/${cleanRef}`;
+                const data = await fetchJsonWithTimeout(url, 4000);
+
+                handleData(data, b, c);
+                return;
+            } catch (err) {
+                console.warn("All Bible APIs failed...", err);
+            }
+
+            throw new Error("Failed to fetch Bible data from all sources");
+
         } catch (err) {
             console.error("Bible Fetch Error:", err);
             setVerses([{
                 verse: 0,
-                text: "The ancient scrolls are temporarily unreachable. This selection may be invalid or the connection might be interrupted."
+                text: "The ancient scrolls are temporarily unreachable. Please check your connection or try again later. The heavenly bandwidth might be crowded."
             }]);
             setChapterTitle(`${b} ${c}`);
         } finally {
@@ -162,19 +211,19 @@ export default function BiblePage() {
             <div className="p-4 border-b border-white/5 bg-[#020617] sticky top-0 z-20 space-y-4">
                 <div className="flex items-center justify-between">
                     <h1 className="text-xl font-black tracking-tighter flex items-center gap-2">
-                        <Bookmark className="w-5 h-5 text-indigo-500" />
+                        <Bookmark className="w-5 h-5 text-primary" />
                         SCRIPTORIUM
                     </h1>
                     <div className="flex bg-slate-900/50 p-1 rounded-xl border border-white/5">
                         <button
                             onClick={() => setActiveTab("reader")}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "reader" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:text-white"}`}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "reader" ? "bg-primary text-primary-foreground shadow-lg" : "text-slate-400 hover:text-white"}`}
                         >
                             READER
                         </button>
                         <button
                             onClick={() => setActiveTab("plans")}
-                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "plans" ? "bg-indigo-600 text-white shadow-lg" : "text-slate-400 hover:text-white"}`}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${activeTab === "plans" ? "bg-primary text-primary-foreground shadow-lg" : "text-slate-400 hover:text-white"}`}
                         >
                             PLANS
                         </button>
@@ -201,7 +250,7 @@ export default function BiblePage() {
                     <div className="p-6 max-w-2xl mx-auto">
                         {loading ? (
                             <div className="flex flex-col items-center justify-center py-24 gap-4">
-                                <Loader2 className="w-10 h-10 animate-spin text-indigo-500" />
+                                <Loader2 className="w-10 h-10 animate-spin text-primary" />
                                 <p className="text-slate-500 text-sm font-bold uppercase tracking-widest animate-pulse">Summoning Scripture</p>
                             </div>
                         ) : (
@@ -213,7 +262,7 @@ export default function BiblePage() {
                                     {verses.map((v, i) => (
                                         <p key={i} className="relative pl-8">
                                             {v.verse > 0 && (
-                                                <span className="absolute left-0 top-1 text-[10px] font-black text-indigo-500/60 font-sans tracking-tighter">
+                                                <span className="absolute left-0 top-1 text-[10px] font-black text-primary/60 font-sans tracking-tighter">
                                                     {v.verse}
                                                 </span>
                                             )}
@@ -266,14 +315,14 @@ export default function BiblePage() {
 
                                                     <div className="flex items-center gap-3">
                                                         <div className="flex-1 h-2 bg-white/5 rounded-full overflow-hidden">
-                                                            <div className="h-full bg-indigo-500 rounded-full transition-all duration-1000" style={{ width: `${percent}%` }} />
+                                                            <div className="h-full bg-primary rounded-full transition-all duration-1000 text-primary-foreground" style={{ width: `${percent}%` }} />
                                                         </div>
-                                                        <span className="text-xs font-black text-indigo-400">{percent}%</span>
+                                                        <span className="text-xs font-black text-primary">{percent}%</span>
                                                     </div>
 
                                                     <button
                                                         onClick={() => jumpToPlanDay(dailyScripture)}
-                                                        className="w-full py-4 bg-white text-slate-900 rounded-2xl font-black text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all active:scale-95"
+                                                        className="w-full py-4 bg-white text-foreground rounded-2xl font-black text-sm flex items-center justify-center gap-2 hover:bg-indigo-50 transition-all active:scale-95"
                                                     >
                                                         READ {dailyScripture.toUpperCase()}
                                                         <ArrowRight className="w-4 h-4" />
@@ -295,13 +344,13 @@ export default function BiblePage() {
                                         <h4 className="text-lg font-bold text-white mb-2">{plan.name}</h4>
                                         <p className="text-slate-400 text-sm mb-4 line-clamp-2">{plan.description}</p>
                                         <div className="flex items-center justify-between">
-                                            <div className="flex items-center gap-2 text-[10px] font-black text-indigo-400 uppercase tracking-widest">
+                                            <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest">
                                                 <TrendingUp className="w-3 h-3" />
                                                 {plan.totalDays} Days
                                             </div>
                                             <button
                                                 onClick={() => handleJoinPlan(plan.id)}
-                                                className="px-4 py-2 bg-indigo-600/20 text-indigo-300 border border-indigo-500/20 rounded-xl text-xs font-black hover:bg-indigo-600 hover:text-white transition-all"
+                                                className="px-4 py-2 bg-primary/20 text-indigo-300 border border-primary/20 rounded-xl text-xs font-black hover:bg-primary/90 hover:text-primary-foreground transition-all"
                                             >
                                                 START PATH
                                             </button>
@@ -337,7 +386,7 @@ export default function BiblePage() {
                                     key={b}
                                     onClick={() => selectBook(b)}
                                     className={`text-left p-4 rounded-2xl text-sm font-bold tracking-tight transition-all border ${b === book
-                                        ? "bg-indigo-600 border-indigo-500 text-white shadow-lg shadow-indigo-500/20"
+                                        ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-indigo-500/20"
                                         : "bg-slate-900/50 border-white/5 text-slate-400 hover:bg-slate-800 hover:text-white"
                                         }`}
                                 >
